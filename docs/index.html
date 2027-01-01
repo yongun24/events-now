@@ -523,6 +523,26 @@
   .preview { margin-top: 18px; background: var(--fill); border-radius: 14px; padding: 13px 14px; font-size: 13.5px; color: var(--quiet); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   .preview b { color: var(--text); font-size: 16px; }
   .alert-save { margin-top: 14px; width: 100%; height: 50px; border-radius: 16px; background: var(--key); color: var(--on-key); font-weight: 700; font-size: 15px; }
+  .sect-title .sect-sub { margin-left: 6px; font-weight: 600; font-size: 11.5px; color: var(--faint); letter-spacing: 0; }
+  .kw-add { display: flex; gap: 8px; }
+  .kw-add input { flex: 1 1 auto; min-width: 0; height: 44px; border-radius: 14px; background: var(--fill); color: var(--text); padding: 0 14px; font-size: 14px; }
+  .kw-add input::placeholder { color: var(--faint); }
+  .kw-add-btn { flex: 0 0 auto; height: 44px; padding: 0 16px; border-radius: 14px; background: var(--fill); color: var(--text); font-size: 14px; font-weight: 700; }
+  .kw-add-btn:active { transform: scale(.96); }
+  .kw-msg { margin: 6px 2px 0; min-height: 16px; font-size: 12px; color: var(--quiet); }
+  .kw-msg.err { color: var(--red); }
+  .kw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .kw-chip { display: inline-flex; align-items: center; gap: 2px; height: 38px; padding: 0 4px 0 12px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; }
+  .kw-x { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; color: inherit; font-size: 12px; opacity: .85; }
+  .kw-x:active { transform: scale(.9); }
+  .kw-empty { font-size: 12.5px; color: var(--faint); }
+  .alert-preview { display: block; }
+  .pv-txt { font-size: 13.5px; color: var(--quiet); line-height: 1.45; }
+  .pv-txt b { color: var(--text); font-size: 16px; }
+  .pv-txt small { display: block; margin-top: 2px; font-size: 12px; color: var(--faint); }
+  .pv-go { margin-top: 10px; width: 100%; height: 44px; border-radius: 14px; background: var(--fill); color: var(--key); font-size: 14px; font-weight: 700; }
+  .pv-go:active { transform: scale(.97); }
+  .pv-go:disabled { opacity: .4; }
 
   /* ---------- date filter ---------- */
   .date-badge .x { font-size: 11px; opacity: .72; margin-left: 3px; }
@@ -803,6 +823,7 @@
         <span class="lbl">빠른 필터</span>
         <div class="strip">
           <div class="toggles" id="toggleRow" role="group" aria-label="빠른 필터">
+            <button class="toggle" id="interestOnly" aria-pressed="false">내 관심사</button>
             <button class="toggle" id="closingOnly" aria-pressed="false">곧 마감</button>
             <button class="toggle" id="newOnly" aria-pressed="false">NEW</button>
             <button class="toggle" id="freeOnly" aria-pressed="false">무료만</button>
@@ -1012,18 +1033,28 @@
       <span class="mark" aria-hidden="true">!</span>
       <div>
         <b>안드로이드 앱 출시 시 이 조건으로 새 행사 알림</b>
-        <span>지금은 미리보기예요. 토스 미니앱 버전에서는 알림을 보내지 않고, 구글 플레이(Android) 앱이 나오면 여기서 고른 조건으로 FCM 알림이 연결돼요.</span>
+        <span>관심 주제·키워드와 지역을 골라 두면 안드로이드 정식 앱 출시 때 해당 새 행사만 골라 알림을 보내드려요.</span>
       </div>
     </div>
     <label class="switch-row" for="alertOn">
       <span>새 행사 알림 받기 (미리보기)</span>
       <span class="switch"><input type="checkbox" id="alertOn"><i></i></span>
     </label>
-    <h3 class="sect-title">관심 분야</h3>
-    <div class="checks" id="alertCats"></div>
-    <h3 class="sect-title">관심 지역</h3>
+    <h3 class="sect-title">관심 주제<span class="sect-sub">취미·관심사 · 여러 개 선택</span></h3>
+    <div class="checks" id="alertTopics"></div>
+    <h3 class="sect-title">내 키워드<span class="sect-sub">직접 추가</span></h3>
+    <div class="kw-add">
+      <input id="alertKwInput" type="text" autocomplete="off" enterkeyhint="done" maxlength="20" placeholder="예: 수초, 포켓몬, 재즈, 난초" aria-label="알림 키워드 직접 입력">
+      <button type="button" class="kw-add-btn" id="alertKwAdd">추가</button>
+    </div>
+    <p class="kw-msg" id="alertKwMsg" aria-live="polite"></p>
+    <div class="kw-chips" id="alertKws"></div>
+    <h3 class="sect-title">지역<span class="sect-sub">선택 안 하면 전국</span></h3>
     <div class="checks" id="alertRegs"></div>
-    <div class="preview"><span>이 조건에 맞는 지금 행사</span><span><b id="alertMatch">0</b>개</span></div>
+    <div class="preview alert-preview">
+      <div class="pv-txt">지금 열린 행사 중 <b id="alertMatch">0</b>건이 조건에 맞아요<small id="alertMatchNote"></small></div>
+      <button type="button" class="pv-go" id="alertShowMatches">맞는 행사 보기</button>
+    </div>
     <button type="button" class="alert-save" id="alertDone">저장하고 닫기</button>
   </div>
 </div>
@@ -1204,16 +1235,76 @@
   const isFav = id => store.get(favKey(id)) === '1';
   function setFav(id, on) { if (on) store.set(favKey(id), '1'); else store.del(favKey(id)); }
 
-  const alertKey = { on: 'alert.on', cat: c => 'alert.cat.' + c, reg: r => 'alert.region.' + r };
-  const alertState = { on: false, cats: new Set(), regs: new Set() };
+  // ---------- 관심사 알림 (관심 주제 + 직접 키워드 + 지역) ----------
+  // 카테고리(전시·공연…) 전체를 거는 대신 '관심사 주제'로 해당 행사만 골라 알림을 받는다.
+  // 각 주제는 행사 글(제목·설명·프로그램·장소·분류·장르)에서 찾을 정확한 단어 목록을 갖는다.
+  // 한 글자 단어나 너무 넓은 단어는 오탐이 커서 넣지 않았다
+  //   (예: '박람회'는 모든 박람회 분류에, '팝업스토어'는 모든 팝업에, '콘서트'는 교향악단·국악 공연에까지 걸려 제외).
+  const ALERT_FIELDS = ['title', 'description', 'program', 'venue', 'genre', 'category'];
+  const ALERT_TOPICS = [
+    { id: 'pet', label: '반려동물', kws: ['반려동물', '애완', '강아지', '고양이', '펫', '반려견', '반려묘', '케이펫', '펫페어', '캣페어'] },
+    { id: 'aqua', label: '관상어·수족관', kws: ['관상어', '수족관', '아쿠아', '수초', '비바리움', '열대어', '물고기', '아쿠아리움', '금붕어'] },
+    { id: 'auto', label: '자동차·모빌리티', kws: ['자동차', '모터쇼', '모빌리티', '튜닝', '슈퍼카', '전기차', '오토살롱', '드론', '바이크'] },
+    { id: 'camp', label: '캠핑·아웃도어', kws: ['캠핑', '아웃도어', '등산', '트레킹', '낚시', '백패킹', '차박', '골프'] },
+    { id: 'kids', label: '육아·키즈', kws: ['육아', '키즈', '어린이', '유아', '베이비', '아동', '동화', '장난감', '체험전'] },
+    { id: 'food', label: '푸드·베이커리', kws: ['푸드', '베이커리', '빵', '디저트', '커피', '맥주', '와인', '미식', '먹거리', '요리'] },
+    { id: 'beauty', label: '뷰티·패션', kws: ['뷰티', '화장품', '코스메틱', '패션', '향수', '올리브영', '스타일', '주얼리'] },
+    { id: 'living', label: '리빙·인테리어', kws: ['인테리어', '가구', '홈데코', '건축', '소품', '도자기', '공예', '가드닝', '식물', '원예'] },
+    { id: 'game', label: '게임·애니', kws: ['게임', '애니', '캐릭터', '닌텐도', '포켓몬', '치이카와', '피규어', '코믹', '웹툰', '보드게임', '캡콤'] },
+    { id: 'art', label: '사진·미술', kws: ['사진', '미술', '회화', '조각', '드로잉', '전시회', '아트페어', '갤러리', '현대미술'] },
+    { id: 'biz', label: '재테크·창업', kws: ['재테크', '창업', '프랜차이즈', '부동산', '투자', '스타트업', '비즈니스'] },
+    { id: 'kpop', label: 'K-POP·아이돌', kws: ['K-POP', '케이팝', '아이돌', '팬미팅', '팬콘', '쇼케이스', 'BT21', 'BTS', '방탄', '스트레이', '블랙핑크', '트와이스', '엔시티', '세븐틴'] },
+    // 지금 411건에서 실제로 많이·정확히 잡히는 주제 4종 추가(공연 장르·전시 분야 중심)
+    { id: 'theater', label: '연극·뮤지컬', kws: ['뮤지컬', '연극', '아동극', '마당극', '넌버벌'] },
+    { id: 'classic', label: '클래식·재즈', kws: ['클래식', '교향악', '오케스트라', '필하모닉', '재즈', '실내악', '소나타', '협주곡', '심포니', '리사이틀', '피아노', '바이올린', '첼로', '성악', '현악', '관현악'] },
+    { id: 'trad', label: '전통·국악', kws: ['국악', '한국음악', '판소리', '사물놀이', '민요', '가야금', '해금', '농악', '한국무용', '전통무용', '한옥', '한복', '서예', '궁중'] },
+    { id: 'sci', label: '과학·IT·AI', kws: ['인공지능', 'AI', '로봇', '과학', '미디어아트', '디지털', '우주', '메타버스', '가상현실', 'VR', 'AR'] }
+  ];
+  const ALERT_KW_MIN = 2;         // 한 글자 키워드는 너무 넓게 걸려 받지 않는다
+  const ALERT_KW_MAX_LEN = 20;    // 키워드 한 개 최대 길이
+  const ALERT_KW_LIMIT = 15;      // 직접 추가 키워드 최대 개수
+  // 저장 키 — 모두 alert.* 아래에 둔다(기존 fav.* · loc.* 와 겹치지 않는다).
+  //   alert.topic.<주제id> = '1'   · alert.keywords = 추가한 키워드 순서(JSON 배열)
+  //   alert.kw.<키워드> = '1'      · alert.region.<지역> = '1' · alert.near = '1' · alert.on = '1'
+  // 구버전 alert.cat.*(분류 전체 선택) 키는 이제 읽지 않는다 — 남아 있어도 무시하고 에러 없이 지나간다.
+  const alertKey = {
+    on: 'alert.on',
+    topic: id => 'alert.topic.' + id,
+    kw: k => 'alert.kw.' + k,
+    kwList: 'alert.keywords',
+    reg: r => 'alert.region.' + r,
+    near: 'alert.near'
+  };
+  const alertState = { on: false, topics: new Set(), keywords: [], regs: new Set(), near: false };
+  function normKw(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function topicById(id) { for (let i = 0; i < ALERT_TOPICS.length; i++) if (ALERT_TOPICS[i].id === id) return ALERT_TOPICS[i]; return null; }
+  function saveAlertKwList() {
+    if (alertState.keywords.length) store.set(alertKey.kwList, JSON.stringify(alertState.keywords));
+    else store.del(alertKey.kwList);
+  }
   function loadAlert() {
     alertState.on = store.get(alertKey.on) === '1';
-    CATS_ALL.forEach(c => { if (store.get(alertKey.cat(c)) === '1') alertState.cats.add(c); });
+    alertState.topics = new Set();
+    ALERT_TOPICS.forEach(t => { if (store.get(alertKey.topic(t.id)) === '1') alertState.topics.add(t.id); });
+    alertState.regs = new Set();
     REGIONS.forEach(r => { if (store.get(alertKey.reg(r)) === '1') alertState.regs.add(r); });
+    alertState.near = store.get(alertKey.near) === '1';
+    // 직접 추가한 키워드: 순서 목록(alert.keywords)을 읽고, 개별 키(alert.kw.<키워드>)가 있는 것만 살린다.
+    alertState.keywords = [];
+    let list = [];
+    try { list = JSON.parse(store.get(alertKey.kwList) || '[]'); } catch (e) { list = []; }
+    if (Array.isArray(list)) {
+      list.forEach(raw => {
+        const k = normKw(raw);
+        if (!k || alertState.keywords.indexOf(k) >= 0) return;
+        if (store.get(alertKey.kw(k)) === '1') alertState.keywords.push(k);
+      });
+    }
+    if (alertState.keywords.length > ALERT_KW_LIMIT) alertState.keywords = alertState.keywords.slice(0, ALERT_KW_LIMIT);
   }
 
   // ---------- state ----------
-  const state = { cat: '전체', reg: '전국', freeOnly: false, favOnly: false, closingOnly: false, newOnly: false, theme: null, view: 'list', q: '', shown: PAGE, dateMode: 'all', date: null, near: false, filterOpen: false };
+  const state = { cat: '전체', reg: '전국', freeOnly: false, favOnly: false, closingOnly: false, newOnly: false, theme: null, view: 'list', q: '', shown: PAGE, dateMode: 'all', date: null, near: false, alertOnly: false, interestOnly: false, filterOpen: false };
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 외부 이미지·링크 주소는 http(s)만 허용(웹은 ev.imageUrl 원본 주소를 브라우저가 직접 불러온다).
@@ -1659,6 +1750,8 @@
   }
   // 날짜 필터를 뺀 나머지 조건(분류·지역/내 주변·무료만·저장만·곧 마감·NEW·테마·검색어)
   function matchesFilters(ev) {
+    if (state.alertOnly && !alertEventMatch(ev)) return false;
+    if (state.interestOnly && !alertInterestMatch(ev)) return false;
     if (state.cat !== '전체' && ev.category !== state.cat) return false;
     if (state.near) {
       if (!nearMatch(ev)) return false;
@@ -1690,11 +1783,7 @@
     return false;
   }
   function matches(ev, useAlert) {
-    if (useAlert) {
-      if (alertState.cats.size && !alertState.cats.has(ev.category)) return false;
-      if (alertState.regs.size && !alertState.regs.has(ev.region)) return false;
-      return true;
-    }
+    if (useAlert) return alertEventMatch(ev);
     return matchesFilters(ev) && dateMatch(ev);
   }
   const RANK = { closing: 0, ongoing: 1, upcoming: 2, ended: 9 };
@@ -1800,7 +1889,7 @@
   function resetAllFilters() {
     state.cat = '전체'; state.reg = '전국'; state.freeOnly = false; state.favOnly = false; state.q = '';
     state.closingOnly = false; state.newOnly = false; state.theme = null;
-    state.dateMode = 'all'; state.date = null; state.near = false; state.shown = PAGE;
+    state.dateMode = 'all'; state.date = null; state.near = false; state.alertOnly = false; state.interestOnly = false; state.shown = PAGE;
     $('q').value = ''; $('searchBox').classList.remove('has-text');
     $('freeOnly').setAttribute('aria-pressed', 'false'); $('favOnly').setAttribute('aria-pressed', 'false');
     $('closingOnly').setAttribute('aria-pressed', 'false'); $('newOnly').setAttribute('aria-pressed', 'false');
@@ -1954,6 +2043,11 @@
       $('countLine').innerHTML = nearTag + ' · 조건에 맞는 행사 <b>' + currentList.length + '</b>개 <span style="color:var(--faint)">/ 전체 ' + totalNow + '개</span>';
       $('emptyTitle').textContent = nearTag + ' 안에 조건에 맞는 행사가 없어요';
       $('sortNote').textContent = '가까운 순';
+    } else if (state.alertOnly) {
+      const totalNow = EVENTS.filter(e => statusOf(e, TODAY).key !== 'ended').length;
+      $('countLine').innerHTML = '알림 조건에 맞는 지금 행사 <b>' + currentList.length + '</b>개 <span style="color:var(--faint)">/ 전체 ' + totalNow + '개</span>';
+      $('emptyTitle').textContent = '알림 조건에 맞는 지금 행사가 없어요';
+      $('sortNote').textContent = '마감 임박 · 진행중 · 곧 시작 순';
     } else {
       const totalNow = EVENTS.filter(e => statusOf(e, TODAY).key !== 'ended').length;
       $('countLine').innerHTML = currentList.length === totalNow
@@ -2017,6 +2111,8 @@
   // 지금 켜져 있는 필터를 작은 요약 칩 1줄로 (탭하면 즉시 해제)
   function filterChips() {
     const list = [];
+    if (state.interestOnly) list.push({ k: 'interestOnly', label: '내 관심사' });
+    if (state.alertOnly) list.push({ k: 'alertOnly', label: '알림 조건' });
     if (state.cat && state.cat !== '전체') list.push({ k: 'cat', label: state.cat });
     if (state.near && hasLoc()) list.push({ k: 'near', label: '내 주변 ' + radLabel(locState.radius) });
     else if (state.reg && state.reg !== '전국') list.push({ k: 'reg', label: state.reg });
@@ -2035,6 +2131,8 @@
   }
   function activeFilterCount() { return filterChips().length; }
   function renderFilterSummary() {
+    const itb = $('interestOnly');
+    if (itb) itb.setAttribute('aria-pressed', state.interestOnly ? 'true' : 'false');
     const chips = filterChips();
     const n = chips.length;
     const badge = $('filterCount'), btn = $('filterToggle'), el = $('activeFilters'), strip = $('activeStrip');
@@ -2051,6 +2149,8 @@
   }
   function clearFilter(kind) {
     if (kind === 'all') { resetAllFilters(); return true; }
+    if (kind === 'alertOnly') { state.alertOnly = false; state.shown = PAGE; renderList(); return true; }
+    if (kind === 'interestOnly') { state.interestOnly = false; state.shown = PAGE; renderList(); return true; }
     if (kind === 'cat') { state.cat = '전체'; state.shown = PAGE; renderChips(); renderList(); return true; }
     if (kind === 'near') { if (state.near) { state.near = false; state.shown = PAGE; renderChips(); renderList(); } return true; }
     if (kind === 'reg') { state.reg = '전국'; state.shown = PAGE; renderChips(); renderList(); return true; }
@@ -2823,36 +2923,223 @@
   }
 
   // ---------- alert settings ----------
+  // 알림 조건 매칭: 관심 주제·직접 키워드 중 하나라도 걸리면(OR) 관심 있음, 지역은 고른 곳(시·도 또는 내 주변) 중 하나면 맞음.
+  // 관심 주제·키워드를 하나도 안 골랐으면 관심 조건은 '전체'다.
+  function alertHay(ev) {
+    let s = '';
+    for (let i = 0; i < ALERT_FIELDS.length; i++) {
+      const v = ev[ALERT_FIELDS[i]];
+      if (v) s += ' ' + v;
+    }
+    return s.toLowerCase();
+  }
+  function alertHasInterest() { return alertState.topics.size > 0 || alertState.keywords.length > 0; }
+  function alertHasRegion() { return alertState.regs.size > 0 || (alertState.near && hasLoc()); }
+  // 영문·숫자만으로 된 키워드는 단어 경계로 찾는다 — 'AI' 가 daily·email 안의 ai 에 걸리지 않게.
+  function isAsciiTerm(k) { return /^[a-z0-9][a-z0-9 .\-]*$/.test(k); }
+  function hayHasTerm(hay, term) {
+    const k = String(term == null ? '' : term).toLowerCase();
+    if (!k) return false;
+    if (!isAsciiTerm(k)) return hay.indexOf(k) >= 0;
+    let i = hay.indexOf(k);
+    while (i >= 0) {
+      const a = i > 0 ? hay.charAt(i - 1) : ' ';
+      const b = i + k.length < hay.length ? hay.charAt(i + k.length) : ' ';
+      if (!/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b)) return true;
+      i = hay.indexOf(k, i + 1);
+    }
+    return false;
+  }
+  function alertTopicHayMatch(hay, topicId) {
+    const t = topicById(topicId);
+    if (!t) return false;
+    for (let i = 0; i < t.kws.length; i++) {
+      if (hayHasTerm(hay, t.kws[i])) return true;
+    }
+    return false;
+  }
+  function alertInterestMatch(ev) {
+    if (!alertHasInterest()) return true;
+    const hay = alertHay(ev);
+    const ids = Array.from(alertState.topics);
+    for (let i = 0; i < ids.length; i++) if (alertTopicHayMatch(hay, ids[i])) return true;
+    for (let i = 0; i < alertState.keywords.length; i++) {
+      if (hayHasTerm(hay, alertState.keywords[i])) return true;
+    }
+    return false;
+  }
+  function alertRegionMatch(ev) {
+    const nearOn = alertState.near && hasLoc();
+    if (!alertState.regs.size && !nearOn) return true;
+    if (nearOn && nearMatch(ev)) return true;
+    if (alertState.regs.size && alertState.regs.has(ev.region)) return true;
+    return false;
+  }
+  function alertEventMatch(ev) {
+    return alertInterestMatch(ev) && alertRegionMatch(ev);
+  }
   function alertMatchesCount() {
-    return EVENTS.filter(e => statusOf(e, TODAY).key !== 'ended' && matches(e, true)).length;
+    return EVENTS.filter(e => statusOf(e, TODAY).key !== 'ended' && alertEventMatch(e)).length;
+  }
+  function alertTopicCount(topicId) {
+    let n = 0;
+    EVENTS.forEach(e => { if (statusOf(e, TODAY).key !== 'ended' && alertTopicHayMatch(alertHay(e), topicId)) n++; });
+    return n;
+  }
+  function renderAlertKwChips() {
+    const el = $('alertKws');
+    if (!el) return;
+    el.innerHTML = alertState.keywords.length
+      ? alertState.keywords.map(k => '<span class="kw-chip"><span>' + esc(k) + '</span><button type="button" class="kw-x" data-akwdel="' + esc(k) + '" aria-label="' + esc(k) + ' 키워드 빼기">✕</button></span>').join('')
+      : '<span class="kw-empty">아직 추가한 키워드가 없어요. 예: 수초, 포켓몬, 재즈</span>';
+  }
+  function setAlertKwMsg(msg, isErr) {
+    const el = $('alertKwMsg');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('err', !!isErr);
+  }
+  function addAlertKeyword(raw) {
+    const k = normKw(raw);
+    if (!k) { setAlertKwMsg('키워드를 입력해 주세요.', true); return false; }
+    if (k.length < ALERT_KW_MIN) { setAlertKwMsg('두 글자 이상 입력해 주세요.', true); return false; }
+    if (k.length > ALERT_KW_MAX_LEN) { setAlertKwMsg('키워드는 ' + ALERT_KW_MAX_LEN + '자까지 넣을 수 있어요.', true); return false; }
+    if (alertState.keywords.some(x => x.toLowerCase() === k.toLowerCase())) { setAlertKwMsg('이미 추가한 키워드예요.', true); return false; }
+    if (alertState.keywords.length >= ALERT_KW_LIMIT) { setAlertKwMsg('키워드는 최대 ' + ALERT_KW_LIMIT + '개까지 추가할 수 있어요.', true); return false; }
+    alertState.keywords.push(k);
+    store.set(alertKey.kw(k), '1');
+    saveAlertKwList();
+    const inp = $('alertKwInput'); if (inp) inp.value = '';
+    setAlertKwMsg('"' + k + '" 키워드를 추가했어요.', false);
+    renderAlertKwChips();
+    updateAlertMatch();
+    return true;
+  }
+  function removeAlertKeyword(k) {
+    const i = alertState.keywords.indexOf(k);
+    if (i < 0) return false;
+    alertState.keywords.splice(i, 1);
+    store.del(alertKey.kw(k));
+    saveAlertKwList();
+    setAlertKwMsg('"' + k + '" 키워드를 뺐어요.', false);
+    renderAlertKwChips();
+    updateAlertMatch();
+    return true;
+  }
+  // 칩·스위치 조작은 모두 이 함수들을 거친다(change 핸들러에서 호출). 저장과 화면 갱신을 한 곳에서 처리한다.
+  function setAlertOn(on) {
+    alertState.on = !!on;
+    if (on) store.set(alertKey.on, '1'); else store.del(alertKey.on);
+    updateAlertMatch();
+    return alertState.on;
+  }
+  function setAlertTopic(id, on) {
+    if (!topicById(id)) return false;
+    if (on) { alertState.topics.add(id); store.set(alertKey.topic(id), '1'); }
+    else { alertState.topics.delete(id); store.del(alertKey.topic(id)); }
+    updateAlertMatch();
+    return !!on;
+  }
+  function setAlertRegion(r, on) {
+    if (!REGIONS.some(x => x === r)) return false;
+    if (on) { alertState.regs.add(r); store.set(alertKey.reg(r), '1'); }
+    else { alertState.regs.delete(r); store.del(alertKey.reg(r)); }
+    updateAlertMatch();
+    return !!on;
+  }
+  function setAlertNear(on) {
+    if (on && !hasLoc()) return false;  // 등록된 위치가 없으면 '내 주변'은 켤 수 없다
+    alertState.near = !!on;
+    if (on) store.set(alertKey.near, '1'); else store.del(alertKey.near);
+    updateAlertMatch();
+    return alertState.near;
+  }
+  function alertConditionParts() {
+    const interest = [];
+    ALERT_TOPICS.forEach(t => { if (alertState.topics.has(t.id)) interest.push(t.label); });
+    alertState.keywords.forEach(k => interest.push(k));
+    const locs = [];
+    if (alertState.near && hasLoc()) locs.push('내 주변 ' + radLabel(locState.radius));
+    Array.from(alertState.regs).forEach(r => locs.push(r));
+    return { interest: interest.join('·'), loc: locs.length ? locs.join('·') : '전국' };
   }
   function renderAlertSheet() {
     $('alertOn').checked = alertState.on;
-    $('alertCats').innerHTML = CATS_ALL.map(c => {
-      const n = EVENTS.filter(e => e.category === c && statusOf(e, TODAY).key !== 'ended').length;
-      return '<label class="check"><input type="checkbox" data-acat="' + esc(c) + '"' + (alertState.cats.has(c) ? ' checked' : '') + '><span>' + esc(c) + '<span class="cnt">' + n + '</span></span></label>';
+    $('alertTopics').innerHTML = ALERT_TOPICS.map(t => {
+      return '<label class="check"><input type="checkbox" data-atopic="' + esc(t.id) + '"' + (alertState.topics.has(t.id) ? ' checked' : '') + '><span>' + esc(t.label) + '<span class="cnt">' + alertTopicCount(t.id) + '</span></span></label>';
     }).join('');
-    $('alertRegs').innerHTML = REGIONS.map(r => {
+    renderAlertKwChips();
+    setAlertKwMsg('', false);
+    const nearChip = hasLoc()
+      ? '<label class="check"><input type="checkbox" data-anear="1"' + (alertState.near ? ' checked' : '') + '><span>내 주변<span class="cnt">' + esc(radLabel(locState.radius)) + '</span></span></label>'
+      : '';
+    $('alertRegs').innerHTML = nearChip + REGIONS.map(r => {
       const n = EVENTS.filter(e => e.region === r && statusOf(e, TODAY).key !== 'ended').length;
       return n ? '<label class="check"><input type="checkbox" data-areg="' + esc(r) + '"' + (alertState.regs.has(r) ? ' checked' : '') + '><span>' + esc(r) + '<span class="cnt">' + n + '</span></span></label>' : '';
     }).join('');
     updateAlertMatch();
   }
   function updateAlertMatch() {
-    $('alertMatch').textContent = alertMatchesCount();
+    const n = alertMatchesCount();
+    $('alertMatch').textContent = n;
+    const parts = alertConditionParts();
+    const note = $('alertMatchNote');
+    if (note) {
+      if (!alertHasInterest()) note.textContent = alertHasRegion() ? '지역만 골랐어요 — 주제나 키워드를 더해 보세요' : '관심 주제나 키워드를 고르면 맞는 행사를 골라 드려요';
+      else note.textContent = parts.interest + ' · ' + parts.loc + ' 기준';
+    }
+    const go = $('alertShowMatches');
+    if (go) go.disabled = n === 0 || (!alertHasInterest() && !alertHasRegion());  // 맞는 행사가 없거나 고른 조건이 없으면 누를 수 없다
     const on = alertState.on;
     $('openAlert').classList.toggle('has-on', on);
-    let txt = '관심 분야와 지역을 골라 두면 안드로이드 앱 출시 때 새 행사 알림으로 이어져요.';
-    if (on) {
-      const c = alertState.cats.size ? Array.from(alertState.cats).join('·') : '전체 분야';
-      const r = alertState.regs.size ? Array.from(alertState.regs).join('·') : '전국';
-      txt = '알림 조건: ' + c + ' · ' + r + ' — 안드로이드 앱 출시 시 이 조건으로 새 행사 알림';
+    $('alertSummary').textContent = on
+      ? '알림 조건: ' + (parts.interest || '전체 주제') + ' · ' + parts.loc + ' — 안드로이드 정식 앱 출시 때 이 조건으로 새 행사 알림'
+      : '관심 주제·키워드와 지역을 골라 두면 안드로이드 정식 앱 출시 때 해당 새 행사만 골라 알림을 보내드려요.';
+    // 관심 주제·키워드를 모두 빼면 '내 관심사' 필터는 저절로 꺼진다. 켜져 있으면 시트에서 바꾼 관심사를 목록에 바로 반영.
+    const wasInterest = state.interestOnly;
+    if (state.interestOnly && !alertHasInterest()) state.interestOnly = false;
+    if (state.interestOnly || wasInterest) renderList();  // 켜져 있었으면 꺼질 때도 목록·요약 칩·버튼 상태를 되돌린다
+  }
+  // '맞는 행사 보기': 다른 필터를 모두 끄고 알림 조건에 맞는 지금 행사만 목록에 보여준다.
+  function showAlertMatches() {
+    if (!alertHasInterest() && !alertHasRegion()) return false;  // 고른 조건이 없으면 아무것도 바꾸지 않는다
+    if (alertMatchesCount() === 0) return false;
+    state.cat = '전체'; state.reg = '전국'; state.freeOnly = false; state.favOnly = false; state.q = '';
+    state.closingOnly = false; state.newOnly = false; state.theme = null;
+    state.dateMode = 'all'; state.date = null; state.near = false;
+    // '내 관심사' 필터(관심 주제·키워드)를 켜고, 알림에 지역 조건이 있으면 '알림 조건'(관심사+지역) 필터도 함께 켠다.
+    state.interestOnly = alertHasInterest();
+    state.alertOnly = alertHasRegion();
+    state.shown = PAGE;
+    $('q').value = ''; $('searchBox').classList.remove('has-text');
+    $('freeOnly').setAttribute('aria-pressed', 'false'); $('favOnly').setAttribute('aria-pressed', 'false');
+    $('closingOnly').setAttribute('aria-pressed', 'false'); $('newOnly').setAttribute('aria-pressed', 'false');
+    saveDateFilter(); renderDateBar(); renderThemeChips(); renderChips();
+    closeOverlays();
+    setView('list');
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    return true;
+  }
+  // 필터 드로어 빠른 토글 '내 관심사' (내 주변 칩과 같은 흐름):
+  // 저장된 관심 주제·키워드가 있으면 켜기/끄기, 하나도 없으면 관심사 알림 설정 시트를 먼저 띄운다.
+  function toggleInterestOnly() {
+    if (!alertHasInterest()) {
+      renderAlertSheet();
+      openOverlay('alertOverlay');
+      return 'sheet';
     }
-    $('alertSummary').textContent = txt;
+    state.interestOnly = !state.interestOnly;
+    state.shown = PAGE;
+    renderList();
+    return state.interestOnly;
   }
 
   // ---------- events ----------
   document.addEventListener('click', function (e) {
+    if (e.target.closest('#alertKwAdd')) { addAlertKeyword($('alertKwInput') ? $('alertKwInput').value : ''); return; }
+    const kwDel = e.target.closest('[data-akwdel]');
+    if (kwDel) { removeAlertKeyword(kwDel.dataset ? kwDel.dataset.akwdel : ''); return; }
+    if (e.target.closest('#alertShowMatches')) { showAlertMatches(); return; }
     if (e.target.closest('#posterClose')) { closeLightbox(); return; }
     if (e.target.id === 'posterOverlay') { closeLightbox(); return; }
     if (e.target.closest('#filterToggle')) { toggleFilterDrawer(); return; }
@@ -2932,6 +3219,7 @@
     if (e.target.closest('#openAlert') || e.target.closest('#openAlert2')) { renderAlertSheet(); openOverlay('alertOverlay'); return; }
     if (e.target.closest('#moreBtn')) { state.shown += PAGE; renderList(); return; }
     if (e.target.closest('#resetFilters')) { resetAllFilters(); return; }
+    if (e.target.closest('#interestOnly')) { toggleInterestOnly(); return; }
     if (e.target.closest('#closingOnly')) {
       state.closingOnly = !state.closingOnly; state.shown = PAGE;
       $('closingOnly').setAttribute('aria-pressed', state.closingOnly ? 'true' : 'false');
@@ -2959,19 +3247,13 @@
   document.addEventListener('change', function (e) {
     const t = e.target;
     if (t.id === 'alertOn') {
-      alertState.on = t.checked;
-      if (t.checked) store.set(alertKey.on, '1'); else store.del(alertKey.on);
-      updateAlertMatch();
-    } else if (t.dataset && t.dataset.acat) {
-      const c = t.dataset.acat;
-      if (t.checked) { alertState.cats.add(c); store.set(alertKey.cat(c), '1'); }
-      else { alertState.cats.delete(c); store.del(alertKey.cat(c)); }
-      updateAlertMatch();
+      setAlertOn(t.checked);
+    } else if (t.dataset && t.dataset.atopic) {
+      if (!setAlertTopic(t.dataset.atopic, t.checked)) t.checked = false;
     } else if (t.dataset && t.dataset.areg) {
-      const r = t.dataset.areg;
-      if (t.checked) { alertState.regs.add(r); store.set(alertKey.reg(r), '1'); }
-      else { alertState.regs.delete(r); store.del(alertKey.reg(r)); }
-      updateAlertMatch();
+      setAlertRegion(t.dataset.areg, t.checked);
+    } else if (t.dataset && t.dataset.anear) {
+      if (!setAlertNear(t.checked)) t.checked = false;
     }
   });
   document.addEventListener('input', function (e) {
@@ -2985,6 +3267,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { if (lightboxOpen) closeLightbox(); else closeOverlays(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'dThumb') { e.preventDefault(); openLightbox(); return; }
+    if (e.key === 'Enter' && e.target && e.target.id === 'alertKwInput') { e.preventDefault(); addAlertKeyword(e.target.value); return; }
     if (e.key === 'Enter' && e.target && e.target.id === 'locQ') { e.preventDefault(); runLocSearch(); return; }
   });
 
@@ -3256,7 +3539,7 @@
 
   // 테스트용 훅 (Node 검증에서 사용)
   if (typeof window !== 'undefined') {
-    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, state, TODAY, favKey, store, setFav, isFav,
+    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, hayHasTerm, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav,
       dateFilterInfo, setDate, setDateMode, resetAllFilters, openCalendar, shiftCalMonth, buildCalHTML, renderCalendar, calMonth: () => calMonth, DATE_FILTER_KEY,
       gcalUrl, buildICS, icsFileName, calDetails, calLocation, compactDate, icsEsc, icsFold, mapQuery, mapUrl, kakaoMapUrl, googleMapUrl, copyAddress, copyWithFallback,
       SHARE_BASE, shareUrl, shareText, sharePayload, shareEvent, copyShare, showShareBox, hideShareBox, setShareBtn,

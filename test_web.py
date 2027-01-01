@@ -5,7 +5,7 @@ Node 가 없는 환경이라 quickjs(Python 모듈)로 웹 페이지의 인라�
 가짜 DOM·fetch·Leaflet(L) 스텁으로 실제 동작(./events.json fetch, 랜딩, 주차, 하트, 스크롤 잠금,
 Nominatim 검색, 내 주변, 테마/필터, Leaflet 지도)을 확인한다.
 """
-import json, os, re, sys
+import json, math, os, re, sys
 import quickjs
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -626,6 +626,270 @@ check("chips: › hint shows only when there is more to the right (hidden when s
       r["n"] == 4 and r["a"] is True and r["b"] is True and r["c"] is False and r["d"] is False and r["aAfterEnd"] is False and r["aAgain"] is True, r)
 check("chips: tapping the › hint scrolls that row right by ~70% of its width (smooth)",
       r["tap"] is True and r["scrolled"] is not None and r["scrolled"]["left"] == 210 and r["scrolled"]["behavior"] == "smooth", r.get("scrolled"))
+
+# ================================================================== 관심 주제·키워드 알림 설정 + '내 관심사' 토글 (미니앱과 동일)
+PY_TOPICS = [
+    ("pet", "반려동물", ["반려동물", "애완", "강아지", "고양이", "펫", "반려견", "반려묘", "케이펫", "펫페어", "캣페어"]),
+    ("aqua", "관상어·수족관", ["관상어", "수족관", "아쿠아", "수초", "비바리움", "열대어", "물고기", "아쿠아리움", "금붕어"]),
+    ("auto", "자동차·모빌리티", ["자동차", "모터쇼", "모빌리티", "튜닝", "슈퍼카", "전기차", "오토살롱", "드론", "바이크"]),
+    ("camp", "캠핑·아웃도어", ["캠핑", "아웃도어", "등산", "트레킹", "낚시", "백패킹", "차박", "골프"]),
+    ("kids", "육아·키즈", ["육아", "키즈", "어린이", "유아", "베이비", "아동", "동화", "장난감", "체험전"]),
+    ("food", "푸드·베이커리", ["푸드", "베이커리", "빵", "디저트", "커피", "맥주", "와인", "미식", "먹거리", "요리"]),
+    ("beauty", "뷰티·패션", ["뷰티", "화장품", "코스메틱", "패션", "향수", "올리브영", "스타일", "주얼리"]),
+    ("living", "리빙·인테리어", ["인테리어", "가구", "홈데코", "건축", "소품", "도자기", "공예", "가드닝", "식물", "원예"]),
+    ("game", "게임·애니", ["게임", "애니", "캐릭터", "닌텐도", "포켓몬", "치이카와", "피규어", "코믹", "웹툰", "보드게임", "캡콤"]),
+    ("art", "사진·미술", ["사진", "미술", "회화", "조각", "드로잉", "전시회", "아트페어", "갤러리", "현대미술"]),
+    ("biz", "재테크·창업", ["재테크", "창업", "프랜차이즈", "부동산", "투자", "스타트업", "비즈니스"]),
+    ("kpop", "K-POP·아이돌", ["K-POP", "케이팝", "아이돌", "팬미팅", "팬콘", "쇼케이스", "BT21", "BTS", "방탄", "스트레이", "블랙핑크", "트와이스", "엔시티", "세븐틴"]),
+    ("theater", "연극·뮤지컬", ["뮤지컬", "연극", "아동극", "마당극", "넌버벌"]),
+    ("classic", "클래식·재즈", ["클래식", "교향악", "오케스트라", "필하모닉", "재즈", "실내악", "소나타", "협주곡", "심포니", "리사이틀", "피아노", "바이올린", "첼로", "성악", "현악", "관현악"]),
+    ("trad", "전통·국악", ["국악", "한국음악", "판소리", "사물놀이", "민요", "가야금", "해금", "농악", "한국무용", "전통무용", "한옥", "한복", "서예", "궁중"]),
+    ("sci", "과학·IT·AI", ["인공지능", "AI", "로봇", "과학", "미디어아트", "디지털", "우주", "메타버스", "가상현실", "VR", "AR"]),
+]
+PY_TOPIC_KWS = {i: kws for i, _, kws in PY_TOPICS}
+_W_FIELDS = ("title", "description", "program", "venue", "genre", "category")
+_W_TODAY = "2027-01-01"
+_W_ASCII = re.compile(r"[a-z0-9][a-z0-9 .\-]*")
+
+
+def _w_hay(e):
+    return " ".join(str(e.get(f) or "") for f in _W_FIELDS).lower()
+
+
+def _w_has(h, k):
+    k = str(k).lower()
+    if not k:
+        return False
+    if _W_ASCII.fullmatch(k):
+        for m in re.finditer(re.escape(k), h):
+            a = h[m.start() - 1] if m.start() > 0 else " "
+            b = h[m.end()] if m.end() < len(h) else " "
+            if not (a.isascii() and a.isalnum()) and not (b.isascii() and b.isalnum()):
+                return True
+        return False
+    return k in h
+
+
+def _w_topic_hit(e, tid, hay=None):
+    h = hay if hay is not None else _w_hay(e)
+    return any(_w_has(h, k) for k in PY_TOPIC_KWS[tid])
+
+
+def _w_hav(lat1, lng1, lat2, lng2):
+    R = 6371.0
+    p1 = math.radians(lat1); p2 = math.radians(lat2)
+    dp = p2 - p1; dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R * math.asin(min(1.0, math.sqrt(a)))
+
+
+_W_LAT, _W_LNG = 37.5418, 126.84
+
+
+def _w_dist(e):
+    lat, lng = e.get("lat"), e.get("lng")
+    if lat is None or lng is None:
+        return None
+    lat, lng = float(lat), float(lng)
+    if not (33 <= lat <= 39 and 124 <= lng <= 132):
+        return None
+    return _w_hav(_W_LAT, _W_LNG, lat, lng)
+
+
+def _w_rows(topics=(), kws=(), regs=(), near=False, radius=10.0):
+    rows = []
+    for e in events:
+        if e["endDate"] < _W_TODAY:
+            continue
+        h = _w_hay(e)
+        if topics or kws:
+            if not (any(_w_topic_hit(e, t, h) for t in topics) or any(_w_has(h, k) for k in kws)):
+                continue
+        if regs or near:
+            ok = e["region"] in regs
+            if near:
+                dd = _w_dist(e)
+                if dd is not None and dd <= radius:
+                    ok = True
+            if not ok:
+                continue
+        rows.append(e)
+    return rows
+
+
+def _web_ctx(seed=None):
+    c = quickjs.Context()
+    c.set_memory_limit(512 * 1024 * 1024)
+    c.eval(STUB)
+    c.eval("var __DATA = " + json.dumps(d, ensure_ascii=False) + ";")
+    for k, v in (seed or {}).items():
+        c.eval("localStorage.setItem(%s, %s);" % (json.dumps(k), json.dumps(v)))
+    c.eval(app_js)
+    c.eval(APP + ".boot();")
+    flush(c)
+    return c
+
+
+# ---- 정적 구조 (웹) ----
+_w_a = html.index("<!-- alert settings sheet -->")
+_w_b = html.index("<script", _w_a)
+_w_sheet = html[_w_a:_w_b]
+check("web alert v2: sheet has topic chips/keyword input+list/region chips/match preview + 맞는 행사 보기 (old alertCats gone)",
+      all(('id="%s"' % i) in _w_sheet for i in ("alertTopics", "alertKwInput", "alertKwAdd", "alertKwMsg", "alertKws", "alertRegs", "alertMatch", "alertMatchNote", "alertShowMatches"))
+      and 'id="alertCats"' not in html and "data-acat" not in app_js and "alertKey.cat" not in app_js)
+check("web alert v2: notice wording matches the miniapp",
+      "관심 주제·키워드와 지역을 골라 두면 안드로이드 정식 앱 출시 때 해당 새 행사만 골라 알림을 보내드려요." in html)
+check("web interest toggle: #interestOnly button is inside the drawer quick-toggle row (#toggleRow) in #filterDrawer",
+      '<button class="toggle" id="interestOnly" aria-pressed="false">내 관심사</button>' in html
+      and html.index('id="filterDrawer"') < html.index('id="interestOnly"') < html.index('id="closingOnly"') and html.index('id="interestOnly"') > html.index('</header>'))
+check("web alert v2 js: same matcher + setters + toggle wired (hayHasTerm, toggleInterestOnly, interestOnly in matchesFilters/filterChips/clearFilter)",
+      "function hayHasTerm(hay, term)" in app_js and "toggleInterestOnly()" in app_js and "closest('#interestOnly')" in app_js
+      and "if (state.interestOnly && !alertInterestMatch(ev)) return false;" in app_js and "{ k: 'interestOnly', label: '내 관심사' }" in app_js
+      and "kind === 'interestOnly'" in app_js and "state.interestOnly = alertHasInterest();" in app_js and "state.alertOnly = alertHasRegion();" in app_js)
+
+# ---- 주제 16종 + 매칭 건수 (웹 데이터 411건, 오늘 2027-01-01) ----
+wc = _web_ctx()
+r = json.loads(wc.eval(r"""
+(function(){
+  var A = window.__eventsApp;
+  return JSON.stringify({
+    topics: A.ALERT_TOPICS.map(function(x){ return {id: x.id, label: x.label, kws: x.kws.slice(), n: A.alertTopicCount(x.id)}; }),
+    fields: A.ALERT_FIELDS, total: A.alertMatchesCount() });
+})()
+"""))
+check("web alert v2: 16 topics whose ids/labels/keywords match the design", len(r["topics"]) == 16 and [(t["id"], t["label"], t["kws"]) for t in r["topics"]] == PY_TOPICS, [t["id"] for t in r["topics"]])
+check("web alert v2: matching fields = title/description/program/venue/genre/category", r["fields"] == ["title", "description", "program", "venue", "genre", "category"], r["fields"])
+for t in r["topics"]:
+    exp = len(_w_rows(topics=[t["id"]]))
+    check("web alert v2: topic '%s' match count == %d" % (t["label"], exp), t["n"] == exp, (t["n"], exp))
+check("web alert v2: 4 added topics catch >= 15 live events; aqua/biz stay 0 for future fairs",
+      all(t["n"] >= 15 for t in r["topics"][12:]) and next(t["n"] for t in r["topics"] if t["id"] == "aqua") == 0 and next(t["n"] for t in r["topics"] if t["id"] == "biz") == 0,
+      [(t["label"], t["n"]) for t in r["topics"][12:]])
+check("web alert v2: no selection -> all 411 active events match", r["total"] == 411, r["total"])
+r2 = json.loads(wc.eval(r"""
+(function(){
+  var A = window.__eventsApp;
+  A.renderAlertSheet();
+  var out = {topicsHtml: document.getElementById('alertTopics').innerHTML, regsHtml: document.getElementById('alertRegs').innerHTML,
+    match: String(document.getElementById('alertMatch').textContent), note: document.getElementById('alertMatchNote').textContent,
+    disabled: document.getElementById('alertShowMatches').disabled, summary: document.getElementById('alertSummary').textContent};
+  return JSON.stringify(out);
+})()
+"""))
+check("web alert v2: sheet renders 16 topic chips each with a count badge (0 included) and no 내 주변 without location",
+      r2["topicsHtml"].count("data-atopic=") == 16 and r2["topicsHtml"].count('class="cnt"') == 16 and r2["topicsHtml"].count('<span class="cnt">0</span>') == 2
+      and "data-anear" not in r2["regsHtml"] and r2["match"] == "411" and r2["disabled"] is True
+      and r2["note"] == "관심 주제나 키워드를 고르면 맞는 행사를 골라 드려요", (r2["match"], r2["disabled"], r2["note"]))
+
+# ---- 키워드 추가/삭제 + 미리보기 ----
+wk = _web_ctx()
+r = json.loads(wk.eval(r"""
+(function(){
+  var A = window.__eventsApp; var out = {};
+  out.one = A.addAlertKeyword('빵');
+  document.getElementById('alertKwInput').value = '재즈';
+  out.add = A.addAlertKeyword(document.getElementById('alertKwInput').value);
+  out.dup = A.addAlertKeyword('재즈');
+  out.after = { kws: A.alertState.keywords.slice(), kwKey: localStorage.getItem('alert.kw.재즈'), list: localStorage.getItem('alert.keywords'),
+    chips: document.getElementById('alertKws').innerHTML, input: document.getElementById('alertKwInput').value,
+    match: String(document.getElementById('alertMatch').textContent), disabled: document.getElementById('alertShowMatches').disabled };
+  A.setAlertRegion('서울', true);
+  A.renderAlertSheet();
+  out.seoul = { match: String(document.getElementById('alertMatch').textContent), note: document.getElementById('alertMatchNote').textContent };
+  out.on2 = A.setAlertOn(true);
+  out.summaryOn = document.getElementById('alertSummary').textContent;
+  out.rm = A.removeAlertKeyword('재즈');
+  out.afterRm = { kws: A.alertState.keywords.slice(), kwKey: localStorage.getItem('alert.kw.재즈'), list: localStorage.getItem('alert.keywords') === null };
+  out.summaryAfterRm = document.getElementById('alertSummary').textContent;
+  return JSON.stringify(out);
+})()
+"""))
+_jazz = len(_w_rows(kws=["재즈"]))
+check("web kw: one-char rejected, '재즈' added (input cleared, chip, alert.kw.재즈=1, list), duplicate rejected",
+      r["one"] is False and r["add"] is True and r["dup"] is False and r["after"]["kws"] == ["재즈"] and r["after"]["kwKey"] == "1"
+      and r["after"]["list"] == '["재즈"]' and 'data-akwdel="재즈"' in r["after"]["chips"] and r["after"]["input"] == "", r["after"])
+check("web preview: keyword 재즈 -> match count == oracle(재즈) == %d (button enabled); + 서울 -> oracle(재즈 & 서울)" % _jazz,
+      r["after"]["match"] == str(_jazz) and r["after"]["disabled"] is False and r["seoul"]["match"] == str(len(_w_rows(kws=["재즈"], regs=["서울"])))
+      and "재즈" in r["seoul"]["note"] and "서울" in r["seoul"]["note"], (r["after"]["match"], r["seoul"]))
+check("web kw: switch on summarises '알림 조건: 재즈 · 서울 — ...'; removing 재즈 deletes alert.kw.재즈 and alert.keywords and summary falls back to 전체 주제",
+      r["on2"] is True and r["summaryOn"] == "알림 조건: 재즈 · 서울 — 안드로이드 정식 앱 출시 때 이 조건으로 새 행사 알림"
+      and r["rm"] is True and r["afterRm"]["kws"] == [] and r["afterRm"]["kwKey"] is None and r["afterRm"]["list"] is True
+      and r["summaryAfterRm"] == "알림 조건: 전체 주제 · 서울 — 안드로이드 정식 앱 출시 때 이 조건으로 새 행사 알림", (r["afterRm"], r["summaryOn"], r["summaryAfterRm"]))
+
+# ---- '맞는 행사 보기' + 필터 드로어 '내 관심사' 토글 ----
+wi = _web_ctx()
+r = json.loads(wi.eval(r"""
+(function(){
+  var A = window.__eventsApp; var out = {};
+  // 관심사 없음 -> 시트가 열린다
+  out.tap0 = A.toggleInterestOnly();
+  out.sheet0 = document.getElementById('alertOverlay').classList.contains('open');
+  out.pressed0 = document.getElementById('interestOnly').getAttribute('aria-pressed');
+  out.n0 = A.visibleEvents().length;
+  // 시트에서 주제 선택 후 '맞는 행사 보기' -> 내 관심사 필터 켜진 목록
+  A.setAlertTopic('theater', true);
+  A.state.cat = '공연'; A.state.q = '아무거나'; A.setDateMode('today');
+  out.showRet = A.showAlertMatches();
+  var v = A.visibleEvents();
+  out.after = { interestOnly: A.state.interestOnly, alertOnly: A.state.alertOnly, sheetOpen: document.getElementById('alertOverlay').classList.contains('open'),
+    view: A.state.view, n: v.length, alertCount: A.alertMatchesCount(), allMatch: v.every(function(e){ return A.alertInterestMatch(e); }),
+    chips: A.filterChips(), summary: document.getElementById('activeFilters').innerHTML, pressed: document.getElementById('interestOnly').getAttribute('aria-pressed'),
+    countLine: document.getElementById('countLine').innerHTML, cat: A.state.cat, q: A.state.q, dateMode: A.state.dateMode };
+  // AND 조합: 분류 박람회
+  A.state.cat = '박람회'; A.renderList();
+  out.withCat = { n: A.visibleEvents().length, chips: A.filterChips() };
+  A.state.cat = '전체';
+  // 토글 OFF -> 전체
+  out.tapOff = A.toggleInterestOnly();
+  out.off = { interestOnly: A.state.interestOnly, n: A.visibleEvents().length, pressed: document.getElementById('interestOnly').getAttribute('aria-pressed'), chips: A.filterChips() };
+  // 다시 ON + 지역 필터 AND
+  A.toggleInterestOnly(); A.state.reg = '서울'; A.renderList();
+  out.onSeoul = { n: A.visibleEvents().length, chips: A.filterChips() };
+  A.state.reg = '전국';
+  // 요약 칩 해제
+  out.clear = { ret: A.clearFilter('interestOnly'), interestOnly: A.state.interestOnly, n: A.visibleEvents().length, pressed: document.getElementById('interestOnly').getAttribute('aria-pressed') };
+  // 내 주변(등록 위치) + 주제
+  A.clearLoc(); A.saveLoc(37.5418, 126.84, '화곡동'); A.setAlertNear(true); A.setAlertRegion('서울', false);
+  out.nearPet = { n: A.alertMatchesCount(), note: (A.renderAlertSheet(), document.getElementById('alertMatchNote').textContent) };
+  return JSON.stringify(out);
+})()
+"""))
+_theater = len(_w_rows(topics=["theater"]))
+check("web interest toggle: no saved interests -> opens the alert settings sheet, no filter on",
+      r["tap0"] == "sheet" and r["sheet0"] is True and r["pressed0"] == "false" and r["n0"] == 411, (r["tap0"], r["sheet0"], r["pressed0"]))
+check("web interest toggle: '맞는 행사 보기' after picking 연극·뮤지컬 turns on 내 관심사 filter, closes sheet, lists %d matches" % _theater,
+      r["showRet"] is True and r["after"]["interestOnly"] is True and r["after"]["alertOnly"] is False and r["after"]["sheetOpen"] is False
+      and r["after"]["view"] == "list" and r["after"]["n"] == r["after"]["alertCount"] == _theater and r["after"]["allMatch"] is True
+      and r["after"]["chips"] == [{"k": "interestOnly", "label": "내 관심사"}] and r["after"]["pressed"] == "true"
+      and "내 관심사" in r["after"]["summary"] and ("<b>%d</b>" % _theater) in r["after"]["countLine"]
+      and r["after"]["cat"] == "전체" and r["after"]["q"] == "" and r["after"]["dateMode"] == "all", r["after"])
+check("web interest toggle: AND-combines with category (연극·뮤지컬 & 박람회) and region (연극·뮤지컬 & 서울 = %d)" % len(_w_rows(topics=["theater"], regs=["서울"])),
+      r["withCat"]["n"] == len([e for e in _w_rows(topics=["theater"]) if e["category"] == "박람회"]) and [c["k"] for c in r["withCat"]["chips"]] == ["interestOnly", "cat"]
+      and r["onSeoul"]["n"] == len(_w_rows(topics=["theater"], regs=["서울"])) and [c["k"] for c in r["onSeoul"]["chips"]] == ["interestOnly", "reg"], (r["withCat"], r["onSeoul"]))
+check("web interest toggle: tapping again turns it off (411 back, chip gone, aria-pressed false); summary-chip clear also turns it off",
+      r["tapOff"] is False and r["off"]["interestOnly"] is False and r["off"]["n"] == 411 and r["off"]["chips"] == [] and r["off"]["pressed"] == "false"
+      and r["clear"]["ret"] is True and r["clear"]["interestOnly"] is False and r["clear"]["n"] == 411 and r["clear"]["pressed"] == "false", (r["off"], r["clear"]))
+check("web alert near: saveLoc then 내 주변 -> count == oracle(연극·뮤지컬 & 10km) and note shows 내 주변 10km",
+      r["nearPet"]["n"] == len([e for e in _w_rows(topics=["theater"]) if _w_dist(e) is not None and _w_dist(e) <= 10.0])
+      and "내 주변 10km" in r["nearPet"]["note"], r["nearPet"])
+
+# ---- 저장 후 다시 열기: 새 키 복원 / 구버전 alert.cat.* 무시 (웹) ----
+_wseed = {"alert.on": "1", "alert.topic.theater": "1", "alert.topic.classic": "1", "alert.keywords": json.dumps(["수초"], ensure_ascii=False),
+          "alert.kw.수초": "1", "alert.region.서울": "1", "alert.cat.공연": "1"}
+_wr = _web_ctx(_wseed)
+r = json.loads(_wr.eval(r"""
+(function(){ var A = window.__eventsApp; return JSON.stringify({
+  topics: Array.from(A.alertState.topics).sort(), kws: A.alertState.keywords.slice(), regs: Array.from(A.alertState.regs), on: A.alertState.on,
+  n: A.alertMatchesCount(), legacy: localStorage.getItem('alert.cat.공연'), summary: document.getElementById('alertSummary').textContent }); })()
+"""))
+_exp_w = len(_w_rows(topics=["theater", "classic"], kws=["수초"], regs=["서울"]))
+check("web alert reload: topics/keywords/region/on restored; legacy alert.cat.공연 ignored and left untouched; count == oracle == %d" % _exp_w,
+      r["topics"] == ["classic", "theater"] and r["kws"] == ["수초"] and r["regs"] == ["서울"] and r["on"] is True and r["n"] == _exp_w and r["legacy"] == "1", r)
+check("web alert reload: summary starts '알림 조건: ' and names the restored conditions",
+      r["summary"].startswith("알림 조건: ") and "연극·뮤지컬" in r["summary"] and "클래식·재즈" in r["summary"] and "수초" in r["summary"] and "서울" in r["summary"], r["summary"])
+_wr2 = _web_ctx({"alert.cat.공연": "1", "alert.cat.전시": "1"})
+r = json.loads(_wr2.eval("JSON.stringify({topics: window.__eventsApp.alertState.topics.size, kws: window.__eventsApp.alertState.keywords.length, n: window.__eventsApp.alertMatchesCount(), legacy: localStorage.getItem('alert.cat.공연')})"))
+check("web alert legacy: alert.cat.* only -> ignored (all 411 match), key left as is, no error", r["topics"] == 0 and r["kws"] == 0 and r["n"] == 411 and r["legacy"] == "1", r)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
