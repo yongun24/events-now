@@ -1,780 +1,892 @@
 {
-  "updatedAt": "2027-01-02T07:25:03+09:00",
-  "count": 86,
+  "updatedAt": "2027-01-02T07:46:27+09:00",
+  "count": 80,
+  "counts": {
+    "popup": 51,
+    "fanmeeting": 19,
+    "expo": 0,
+    "star_event": 10
+  },
   "items": [
     {
+      "kind": "fanmeeting",
+      "title": "러블리즈 케이, 4년 만에 단독 팬미팅 개최 ... '리틀 플래닛'으로 팬들과 만난다",
+      "source": "아트코리아방송",
+      "publishedAt": "2027-01-01T20:02:31+09:00",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9fQmxzMVh3bmNlQnduRkwxWkZhWVJqNDc0RzFGdUVKTTJTc1M5R2Q5b1dBaGhyT0p3YUMzWE02RUJuSWZxalQtZ2czRGpiOUl3R0hVaU5abmYzaEgyc2VDNzgyTkYzODMyQnZVLU53?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 5
+    },
+    {
+      "kind": "popup",
       "title": "서울 성수동에 마련된 오픈AI 팝업 스토어 닷생본부의 '작심삼일 반품센터'에서 관람객들이 새해 다짐을 남기고 있다. 오픈AI",
       "source": "전자신문",
       "publishedAt": "2027-01-01T18:13:03+09:00",
       "link": "https://news.google.com/rss/articles/CBMihwlBVV95cUxPZlM4ZlJKbklJRnJMMlhLemw2blhmREhxdV9xTXhWWEh3aHcybUNaUGdEOW1FRDNmbU9ReEl0SmhtUnZNbXdNcmppUEowZ1VzODBLYW9MdnJOblBHcHlqeFMwWGR0RUZTaHJxYjBsV0JGczNOUFNOSU5jY0ZZTlQ5dDFZS3RjMEc0U1FRWDROWjBJTkZkMGJrdldrZHZkVjhqRW85MkQyU1ZhWThkTDFxdTJwLUhzWGREZ3FTWFdpcC1PSzVIZGREMlZjNnl3dGxIaExfSDhEUmN3blBfZkZkbldSTFExQ1luNjJxQVZrN0dXSTdkTkhYeTA3SENIQVVpd1l1VUJhTEw4RkxTOVpaRDRHdXdpMENCMVdIZ1pKSm1ybFNnemlTTmVmbmJEN1NhX01MVnotel9aMjNIbTQxSlBsQUdHQUpTclQxN0p3R1ZvV3BSUWpBMmQzTktva3hDR25qX2hlVUpSRDBZZmtsNjdQZnduUDc1NlFkUlZ0U2pOSXZCamNXUnRtcmFSc0MyeFhCRTA4TWQ5Ml85a3NGMlBqRlZLWXdOV2p4MFBmVUFQdXlEZkRld24wcHVSaDZtalY0X3d0U2U2d0JfRXBJd1hCWllURDRBcGlzbTQtcmoyZXIydVZDSkVSNk5QZ2dyT0FiVl9yeXh1ZmdoekZtNTNxVlFlZkI0WFVnRWk1WFJnU2dzQmFTQUlkcEVpMnNYSkh2LThuY0ZXZXN3RkF5aF9zeVJkSDhNbUtTS3VxbWItaUVFUXFSNU9ZcXBWRzRadTZsN0w3dzBEM0dsQVBjSks1bnJLdk1ES3VsYzVmbzR4bDJBSlREUnRzRVFXS1FQcnBDQ045QjVlT21tOXhOZXNlZldQaHhLNXI1U1RUSGFwNGdEdjVlUmpwX3RsbFB6NDZNNGFqVVZfSXp5eU9mVjhUMGNuQ3R4bnVZVVE1ajBhbEZGYTgwNkppVEhESDd1WGRrOFJKZWVJWTZ2eDE4bUdranNVMk1ZakkwZzg1V1dISnFMd0J0Mjgwc3FSeVpBM3BMYnhaZGs3V2E2cWpmZldaLVE5ZEJ1ejk2elYwUUtzSmRYU0E0UmFmVXJlYW5HZ3hObGFIUGZUOUp1UkpkV25UaExuYnZGelFra09Cc1BZWkR0WE1lN1dqUFdoVGlwOWtETlpicVhwT1kzbVBqbGVNQnYxTWFIazV5SU1SaUpzR3UtSFZwcjF4Yzlqd3ZTVS13bF9CdnktRW9vcGd3N29xd1BwSDQ4YXlpbEl0SWgxY0JLSDBEVzRDSkNYODV2a1VWSThtNG03Q1d1RHduOHVRMnVWSWxSWGUtNURJSkUtekNZRUlpOV9DdVU0WEpNOEpUY3p2NXBmdFFqcmpNdVBRaWI3N3RVMmN5bGkwMkU1U1hXSEtucUpEZldCbmxTQkUzeThpQkVfUFRjY1A5ZmdjSGJjb1YwcVB1YkZnZVNQbmFWSEhBMlpLU2JudmszRmRFbkIwUUdoV2wxTGV5QUNvS3VtTzFaV2F5M3JwcFJ0R1dpWmFn?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "캐릭터부터 게임까지…백화점 집객 전략으로 떠오른 팝업스토어",
       "source": "서울경제TV",
       "publishedAt": "2027-01-01T10:50:29+09:00",
       "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE0yQURybjllYzRfV05GbzA3RWxlY205MkhMcFZqcFFfd043bVo1NktMYnJJWGFjWUZWRTVydWYyX1NJaExzR2d6UERIWlY3ZlNrRy1wbWhwSWdpWl9QcVA3RTZYYWo?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "스타필드 하남·코스트코 고척점에서 141명에게 포춘쿠키 증정, 렉스턴 PHEV 팝업스토어",
       "source": "스페셜타임스",
       "publishedAt": "2027-01-01T09:06:49+09:00",
       "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBlc0NsQkwtay1qd0ZYOXZqa0FaQXNXUFFDMnNuS0gybllFc3c5Z29RNWR4SWlPUVBWVzFSbC1WZkFmM2JheHZRS2Y4VElyYWV5WERhN2pvTFVFeXBoX0luMUE0bFZ4MC03WndXbHJrVndiSlk?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "'창억떡·포켓몬·김햄찌'에 인파…백화점 흥행 카드 된 팝업",
       "source": "연합뉴스",
       "publishedAt": "2027-01-01T08:37:53+09:00",
       "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5oV0tJVGoyYXFHV0x5dnVjc0x4aUZaR0Q2dDA3LXZVMFhGSFB1bEdpWHJkZjNrdVk1RlNPN3htUUUtdkl4dEJXNFRxaElOXzY0ZG8zbElXRnNmcVVvb1hhZtIBYEFVX3lxTE5oV0tJVGoyYXFHV0x5dnVjc0x4aUZaR0Q2dDA3LXZVMFhGSFB1bEdpWHJkZjNrdVk1RlNPN3htUUUtdkl4dEJXNFRxaElOXzY0ZG8zbElXRnNmcVVvb1hhZg?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "젠틀몬스터, 더현대 서울서 지능형 아이웨어 팝업 열어",
-      "source": "머니투데이",
-      "publishedAt": "2026-12-31T22:08:48+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1CUVpNVWN1WXJfb2dmeldLQlNQREdsVl9neWJCeEZQVnFUSUVWQVR0a2pTRHFtVUF2VUFKVjNxam53TkVsWjhOS0pnOFBXLVUzbDRGTkV0MkNVNC1jRHpuWDgzS3RQZEc1VVHSAW9BVV95cUxPaFBSN0hvVHdiM3E5TkxYS1ltT1BVY0NrSHpzYTZ3azJaMk42YmZaTjlFQ0tMU3VsV3MxODJWSlM5akdNbndJSlhqNkFTRF9nbnYxYU5LSWRHMUdNNWVGME9OYkNYc3hoMlFPYVhXU3M?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "새해에도 계속되는 '성수 팝업 시대'... 2027년 첫 주인공은?",
       "source": "시장경제신문",
       "publishedAt": "2026-12-31T19:09:26+09:00",
       "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1ZYTZKbkMtWlYzaVN5U0Y1cm1OQkgtdWFLc2RPaTFwUWRWYVIybjFvZFN3OU0wR1duUEIwcFR6bnlNSlhZLVRMalRuWUJleHRXQkJDQWJZdUVKZVBEYkJhS1VUeXgxTm4wYkFRelIwVEg?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "'뽀로로 극장판 하늘도시 대모험' 개봉 D-1…무대인사·특전?",
+      "source": "톱스타뉴스",
+      "publishedAt": "2026-12-31T17:23:06+09:00",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE53MkxDM2F1bU9fOEo1VHYwd2RiWjRZTDA4M19zS21MZzlLNlFYQkNHcEFqb0N3d3lDdWpDbWo3S1NPWTNKSThXU2dBTlF5WW5fYWQzYloxRTh5M3Y2bmMwemNEMEM1a0l0bHp6M0ZudUZjUQ?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "fanmeeting",
+      "title": "김재원, 연말 팬미팅서 아이돌급 무대 소화",
+      "source": "앳스타일",
+      "publishedAt": "2026-12-31T14:18:28+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9QS3lHeHpLXzlVRG5jUGRpOTJtejItZmw5b0oyMnprcmhkVTlNOWFWZ1k5VWlkV3AyUTFZNFNqaUVBZmMtVnN4M2RFbW5laEl2UzhDOWJ2VnBjYVpUSmpBdzR6NGdMTURTbWfSAW5BVV95cUxOaWMzMjFYQlNDNmFRN2ZXYnlfeG95eTBOWURZVEFyY0xLbGNka0ZZazFLTVlJOElIOTdQS1RjcmlQV25jNkJMbklDR3NSVHBoQnZOTEFNdjdWb0JxMU9TSHI4NEQ1b3BPZjZ6aVlidw?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "popup",
       "title": "미니소코리아, 신규 매장 2곳·해리포터 팝업 매장 오픈… 2027년 전국 매장 확대",
       "source": "공감신문",
       "publishedAt": "2026-12-31T13:48:58+09:00",
       "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9uVVlDU3JaVWIyQ3JDemxsNk9XRzNBeHRPdlNnRjhDQWtSczhGeHBYNlJoN2VwTF9hUmlPUmczNVdCdkNPWWhQTEhYVnBhblRIWkZJZS1VcTBqNndHbGlMcHBsZjdoME1Y?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "성수동고릴라, 2027년 1월 성수 팝업스토어 리스트 공개",
       "source": "한스경제",
       "publishedAt": "2026-12-31T11:31:42+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5XdWxGdE55Y0lNLUNUVmxxV0pYLVIxemw1ZFB0c2I3Ml9JZzNJLTNReGV1Q0FsZlJTR253TlY0SDhXUk9kSnZLeWZJb2FoUFNyT1JfNDREY2d5OEpZUEcxdWdxNlpiY3FGQkcw?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 3
     },
     {
-      "title": "미케네, 롯데 잠실점 연말 팝업 3500명 다녀갔다",
-      "source": "한국섬유신문",
-      "publishedAt": "2026-12-31T10:44:20+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5wWElfV21YOWV3a1VFeThYbGZyOXpSaEVDZHBwQXRDcDdkOWlfRVFVQTRkWGtGdWFsRndxTVRmSk5lOHJQMUlrclZkRHBXR3pSUnVmY21udEhsalgwZzRkVlFxbC1CM0dx?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
-      "placeHint": "잠실",
-      "dateHint": null
+      "kind": "fanmeeting",
+      "title": "미래엔 아이세움, 부산서 ‘웃소·흔한남매’ 팬미팅 개최… 출판 IP 확장",
+      "source": "ohnews.co.kr",
+      "publishedAt": "2026-12-31T10:21:07+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1YR0NvMWQzeVdUTHFtb0ZLallwZ1dJaENiVG1vZVBpWHlHWVVHaXJfbFJPRzZRVFpORXZzbU13RkQ5RHNDTnBCWnZhWWlDV3RYejMwWTZYVUNteGVYZHRKYnRxZHJNTFJQOEE?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": "부산",
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "T1 선수별 상징을 펜던트로…31일 더현대 서울에 ‘스타바운드’ 팝업",
-      "source": "게임인",
-      "publishedAt": "2026-12-31T09:47:11+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5MS0ZCaVphNS1VNVhsMDhwUkt3UjloOWw2ZVhkUGJBa0dmY0lXMmRTQkJqZ2hCSWlUOFFVcmZyU2xIaHEyWXZsc3FSTEVEX1BTYWFuTFRFMURyWEtLUHJVVk9seHR3MlVwWWfSAW5BVV95cUxNWElJWTYwWTM5SHkxV19Rd3hwVENZODFtSVA1SUJRSi1oRDFxT1RpenExc2VZa1NkU2Z3YzhHX3VvaVZrQS1XeHJuM25HempVWURmTm1ZdkwyQ2EtckpFbW0xb1VWZXZoZUdkWmUyZw?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "카푸네, 더현대 서울서 새해 팝업스토어 연다",
       "source": "중앙일보",
       "publishedAt": "2026-12-31T08:58:41+09:00",
       "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9XbFNHYnp6YnY0T3N5NFU2SktLWV9XUmhrR1gyTkFzQzBkWkVQR2o1Zy15LXF0UHlwcmdFT2Nwd1JSaEVxQ0o3eDZqYW9xdGJIU183X0V3?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "르시스 (RE+SIS), 잠실 롯데월드몰서 12월 31일 두 번째 팝업스토어 진행",
       "source": "시선뉴스",
       "publishedAt": "2026-12-31T08:55:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1vcnZQNUNFV0VJdTFNc3NxblI3dmhYT1JpZWl3SW9LR21KU09PSnJ6S2lTWEJ3RkhCb2hrd21fRFVQMFZpNWRlUVJ6eUtlV3V6b2RJeEY4QXlhUUFrY3FtaDVqd1c4NEtVVS1sblNR0gFyQVVfeXFMTjZ4UkdSMjd0X2FwZURDeVd2UDRfNHV2TWtDR05BTHpOcEhFWFIwc2NsY2NEMVVLN3dDNGRpOWtPMm5qZVM3a3I0MW5XSFQzMjRrcVhLclBDZDZILVBHZXFFclVEdUVtVTE0Ym5EU1E3UW1R?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "잠실",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "마세라티, 여의도 IFC몰서 ‘라 까사 디 마세라티’ 팝업스토어 오픈",
       "source": "다나와 자동차",
       "publishedAt": "2026-12-31T01:28:23+09:00",
       "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNWWNYSU1zYVFSckV2UkpsMlcyb1l0TXREcXB5YURxLXVQVzVJOTViZURoeU1YT0FkY3ViN2tGVjd1cDU0NGFsdmZadGtKNjQwUnhWQ3dCSkZCRjdPd0tpQmxwMTVvVnpZNFY2bkpwQlE3S1EwQWRZT1BkSnRRc21PeWc3aW1fU0V5VjZHRWpNMVc0N1l1T1FwMlBMeDdCbnVEQ2lMWWpnVjlDVW85NF9XaFMyNVB5bktkeUVIV1JMSWMtYUlKMVU0Q21QVEpyWXJWQUJNeW9vdG40WF9HU3U5WVZONFFadjlzVW5DdnA3VTdCTmRQZTRB?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": "여의도",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "T1, 패션 브랜드 OHTNYC와 협업 컬렉션 'STARBOUND' 출시…31일 더현대 서울 팝업 - www.xportsnews.com",
+      "kind": "popup",
+      "title": "T1, 패션 브랜드 OHTNYC와 협업 컬렉션 'STARBOUND' 출시…31일 더현대 서울 팝업",
       "source": "xportsnews.com",
       "publishedAt": "2026-12-31T00:59:42+09:00",
       "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBkOUJ5Y0tQR3FvTTVockhkc25SSDRlOFZ4aGxJX3FnaDU5YnZZRzJHMTZRVFd0Ulcyam5DVDNsS3BpaldGWENrOXlSVG5SN2FYX0YzTg?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 3
     },
     {
+      "kind": "popup",
       "title": "[르포] K캐릭터의 이유 있는 돌풍... ‘만두기 24시 사우나’ 팝업 첫날부터 ‘후끈’",
       "source": "시장경제신문",
       "publishedAt": "2026-12-31T00:51:08+09:00",
       "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE42SE05T2NQa3BraFpqQkUxczZTT0hHZ0xlV3UwcTVxaEhmTG1CcUhpQWM3X1hCV0J6OFF6Q3BvazkwWjVMeUkxejVKVXVGRUtSNmtnRk8yRk9NUTMyS3RvanJ2a0ZYLV9ONDg3OWktZXE?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 2
     },
     {
-      "title": "성수동고릴라, 내년 1월 팝업 리스트 공개",
-      "source": "어패럴뉴스",
-      "publishedAt": "2026-12-31T00:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9VZUxlRDlKX1htTGF1Ym91VHZkXzN5eDZZWV82b1BhMS1kWkFaRURTS2wwUmRFdWE3MGpZa3NVRjRUTmVLZjZDOE45dHppX2ZhemVUS0poVmk5bC1OMjl6V2ZyNHdhYmFwT08zb2tVa25LRFNNRFE?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": "성수",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "메르세데스-벤츠, ‘나이트 에디션’ 출시 기념 팝업 스토어 ‘스튜디오 블랙’ 오픈",
       "source": "다나와 자동차",
       "publishedAt": "2026-12-30T19:14:02+09:00",
       "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE41Vm5IVl9RM2R0M252clhhRkN1OFlkUW5feWhPSnQ2VUJKQnpQaHA5a3FYbjBkblc3NkZlWkE5TnhOOWk2TVlHd2JiYWhlMXU5Q214WHNKSG8wZTZiVDBr?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "[포토] 디저트 업계 '연말 특수'를 잡아라...팝업스토어 오픈",
       "source": "푸드투데이",
       "publishedAt": "2026-12-30T17:46:45+09:00",
       "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBLRlBSMTFaOXRBNXhNc0xxU3ZLUmN4ajVIRUZSRU1KbGxJN1VXMUJhcUVlS3o2Zjl0TzV3dnpwMnhCODQ5dUFEX3NHelhEU1dZX3lzV0xnWmJiR0o4a0NQcmJ0WHJxQQ?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "T1 선수별 펜던트 나온다, OHTNYC 협업 팝업 12월 31일 개장",
-      "source": "디스이즈게임",
-      "publishedAt": "2026-12-30T17:08:23+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBRd3JzWC1JQTJOZ0ppNUVxcUVISzI4cS1Fd3hKNUYwYUVvT2hQYjNuRFBJNHBHUi1yclh0RWFDVVlUSWRvOGF0VTZGeHhQcEdjUHotag?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": null,
-      "dateHint": null
-    },
-    {
-      "title": "미케네, 롯데백화점 잠실점 연말 팝업 성황리 종료…오프라인 고객 접점 확대",
-      "source": "시선뉴스",
-      "publishedAt": "2026-12-30T16:45:54+09:00",
-      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5KMDVPeDFIMzJtaVBlQ1Z3VlNpOGVSMEVQQU5PaVdNRmdmcWVnQ1NzcUR5b2Vqa2R6bHVwcG5uelVMWVotUkRpdnBzZmMwT29kdFFSNjdYMXRZcTgxRklBOWlUQmE5cE9Lc3REaVVFVdIBckFVX3lxTFBIVDl3UWxUS0R3V0JBbTQ3TnF3SHc3X0t1U3BwUnc2c1lRdUx5NjFIb3l4M2kxcTRFaTJGZUpRSWtRR2RxYURmaHNVa3RrYjhmTUxLNF9tOVVKTW14a2pRbV9sY3FxRjNZNnB0c2F0RmdBQQ?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
-      "placeHint": "잠실",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "현대백화점, 새해 첫 할인 행사 ‘더 세일’···IP 팝업으로 팬덤 공략",
       "source": "CNB뉴스",
       "publishedAt": "2026-12-30T16:17:37+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE4wSmNxTUViRlgzSGhGdVVYM2Q3OW42ekd5YktvOXppTVZ0dlBVRTFfbkNiZnR5cFhrQWlYc2hfTmpnQmphMmFnNU91VjRGbzh4WDZLek9YSXRkQmwyS0xpZGpzdVdCSzJLQVdV?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "젠틀몬스터 AI 안경 65만원대 품절 대란…더현대 팝업 열고 매장 13곳 확대 - https://www.diarypoint.com/",
+      "kind": "popup",
+      "title": "젠틀몬스터 AI 안경 65만원대 품절 대란…더현대 팝업 열고 매장 13곳 확대",
       "source": "diarypoint.com",
       "publishedAt": "2026-12-30T16:07:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5qRkJVTjZFT2c5eGg0RE5IVG5iUVlNbEYwQUJIdlM0bUVLdTN6Qkozb1BPcExFMldBSFFOZmM4NnFTeFQzTWZpbWxjdHJuZ2dzYWhERzdpWTZPMW1rTzVTbGJLVndxTnVNem9v?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 12
     },
     {
+      "kind": "popup",
       "title": "“새벽부터 대기 행렬!” 국내 팬덤의 힘 보여준 팝업·전시회 이어 스크린까지! 실사 영화 /블루 록/ 메가 히트 IP 신드롬 예고!",
       "source": "파이낸셜리더스",
       "publishedAt": "2026-12-30T16:06:26+09:00",
       "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE4xMERhVk5ReTNUd0gwcElwbjBhM0RySGFIdjVYcUdxNm9HRGE0d3paXzg0Rkl0WEJqTHFnVkFnanZ2UFZPb2NKaDBmY1VZUkRfeTRnNlFscDBUZTBBMEc1NzRSWURqTTFvT2c?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "1월에 가기 좋은 팝업 스토어&전시 추천! 해리포터, 치이카와 등 4곳 일정 총정리",
       "source": "KB Think",
       "publishedAt": "2026-12-30T14:30:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE0weVFzclEyNkdscE5ubTdTNk5EQmhkUUVyZXZnQ1VqVVB6bGJTSkJwZVN3M3JEYnV2ZWZyQTR1bkNxOXFDRHJ5c0x3V01pd0lDR3RMOWsxdTlscDd6cDlQQ0owTWpvYmY2UFZtQUJ3?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "[헤럴드포토] 지니스램프, 팝업스토어 I AM YOUR JINI(아이엠 유어 지니) 오픈",
       "source": "헤럴드경제",
       "publishedAt": "2026-12-30T13:28:50+09:00",
       "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9iNGtmTTV3S2FSMHdhOXltYnV6VC04cjc5Q0FrTWJVdV9CQk5waF9KcEFFaUtMWncyME1yTEdXaFFPMEVFc0czUU44UC05eUp4eUNmZ3Z3?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "fanmeeting",
+      "title": "MC하루, 데뷔 20년 만에 첫 팬미팅 개최…\"평생 잊지 못할 순간\"",
+      "source": "뉴스1",
+      "publishedAt": "2026-12-30T11:28:26+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1yOTQ5ajhTU2J5WTF0WERkRWdESUx5c3VLZkF2ZnA1Nk1KZDlic05hYlNvYTVBTW81dll3VUJvdF9URnlybHhqLWJXclNoZ2RoZ0FWYjVBYnNkMGoySFVyVFN0Ry0?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "popup",
       "title": "더현대서울, '네오 로컬' 팝업…\"가장 한국적인 콘텐츠 제안\"",
       "source": "매일경제 마켓",
       "publishedAt": "2026-12-30T10:33:37+09:00",
       "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBFMDZwVWMyd0lMMkMza2FSMUVuaWNjVVcxclNXanVaT19zUmxmUGtDR0MtbzJRV21qcXctZmhpZFdveXNEMWZmSDVXd1Job1I4SGc?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "Y-3, 롯데 에비뉴엘 잠실점서 장기 팝업 운영… 2027 S/S 컬렉션 선봬",
       "source": "패션비즈",
       "publishedAt": "2026-12-30T10:17:50+09:00",
       "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5mQnRKQXB5Z21FalpKZjVrNUtzTUU2Mm93OXJYbHJzNUtBa3hPUDd2RlRZeWtQMXhKdUM2cFlqajNBdTJ5aFc0U29VTm9vWEhw?oc=5",
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": "잠실",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 2
     },
     {
-      "title": "현대백화점, 겨울 패션 할인에 포켓몬·디저트 팝업까지…신년 '더 세일'",
-      "source": "이코노미사이언스",
-      "publishedAt": "2026-12-30T06:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBRTC14OThPbFgzOUpMaWRPYml1YUZYcnJRdmZxVDZvT19td2ZIbkx2aTZRWjhMRWFyMXlsN2dFNEFSZlFSYkFGeDR2M2djNHdHamRrM1lPV3VjOWdoc1FlZlVFaUZRNllGM2FlaUlabw?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": null,
-      "dateHint": null
-    },
-    {
-      "title": "Y-3, 롯데 에비뉴엘 잠실점에 장기 팝업 오픈",
-      "source": "어패럴뉴스",
-      "publishedAt": "2026-12-30T00:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBqWnc4bnhYN204LVlrZXJiTEk2TEpVbldGVlZTNG5XaDdtdTZsUDlrdUpsWEFqblUybFNZOU5iSUdSekFVSWh1UURQNDRGTmUtM3ZXazEySGE3R185VGZxTmtuUUlRcnM?oc=5",
-      "query": "서울 팝업스토어 오픈 when:14d",
-      "placeHint": "잠실",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "딘토, 디즈니코리아와 협업한 ‘겨울왕국·곰돌이 푸’ 팝업스토어 운영",
       "source": "스타데일리뉴스",
       "publishedAt": "2026-12-29T20:09:09+09:00",
       "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBFMTZtNXZ3b052UnZyNHBrRDVrejRjZ0EyVXNjUTViWWlGRGEwREVIM0RqbjNDWFFHRWl3UXF4TmNXLXFNRTRKdlFHalZWS0hUdGswVjNOSXBScWFkaDdTanY0blpoZ2lfUDhjRFFZRF9ITXlt?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "성수동고릴라, 새해 팝업 목록 공개…'해리포터'부터 사쿠라의 꾸로셰까지",
-      "source": "싱글리스트",
-      "publishedAt": "2026-12-29T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5wLXdFOWIwdGdBQ1JWcnJnSUVmb1BxLVE2czNQQUVKV1I3WnJ0S21rOGxJT2p1Ym1kaGoyNm5nMkpxM0owZ1F6YjlrRFpyZjdwMHM5RVpsWDlMV3I0WGxSY2syTG1SUQ?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": "성수",
-      "dateHint": null
+      "kind": "fanmeeting",
+      "title": "이종석, 새해 글로벌 팬미팅 투어 개최..'재혼 황후' 인기 타고 중남미까지",
+      "source": "스타뉴스",
+      "publishedAt": "2026-12-29T18:45:33+09:00",
+      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBKLXlZYjI3NnQxRWhtZ3JBSmpBTVZYRHRFd2JDN2k2djJHU0Q0MjUxY3lxUnVYTFN3cVp3SXB6Y2ZSM2poTFJXUDRJRk1xMzVLeXZnU3kwNmdvZXowY1ZCQ01GMzJZZG0xeXJlUFVOdUVEY1U?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 6
     },
     {
+      "kind": "popup",
       "title": "[포토] 롯데백화점, 잠실서 ‘듀오링고’ 단독 팝업스토어 운영",
       "source": "이뉴스투데이",
       "publishedAt": "2026-12-29T14:25:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTFAybHFVT3piVDJJTFAwOGtNdGdFeDZBb3FNQzdoZlRZUkRyS3VWNmh5aHEwX2NDTDZyYy0zRmRnM3hTWVVuNWtWNTA0ZTFCNFQ5YVNnV19FYTNVQTBiQUliWl9lbXVQNHhLbl81amFVWUTSAXRBVV95cUxNMzRKMmtXRkpnS1hmREhfMVktc1ktTWNEcVBJdnZONUhHNVdqcmFFWmhmUXp5UzVmbUo0eDN0a2hjSmhST0lROGhVR3QzWThkY3g2bTZEb0ZVb3EyY1RoVzAzSWVNclZLTTVkQVFyMGphTXo3Zw?oc=5",
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": "잠실",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 7
     },
     {
+      "kind": "popup",
       "title": "2026년 팝업스토어 트렌드 총결산｜4,163건으로 본 팝업 트렌드와 2027년 전망 (+PDF 무료 배포)",
       "source": "오픈애즈",
       "publishedAt": "2026-12-29T12:55:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBZTzU2TFJLb0QwM1lJek5kTU9Wd3hXQno4MXI1a0YzSWNENnYyQmpMbFNvVEpUdDg0S0c0cXdNTUxEbnA5S3cwSUtVeWNwNjlhUkkwNURSMWw2X1d1TWFwYlBIS3M5VFhLUGtuZlBB?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "젠틀몬스터, 스마트 글라스 팝업 열었다",
-      "source": "캠페인 인사이트",
-      "publishedAt": "2026-12-29T09:28:04+09:00",
-      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE84NDZmWUFVRUI4eVBSZkhPOGpiN2FTUld4dFp6UE9zRURmNnBtQ2NaX2FDS2lrOEF6d2RRUmlzT1lFUlNuTU9xaXpTYUtORnZmNllaLXBPWGw3VE9XUHR2UmxGRTYzWmJNRlZoaGUtbDFtVC1S?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
+      "kind": "star_event",
+      "title": "'고딩형사' 윤경호·김혜윤→있지 류진, 새해 첫날부터 계탔다..'무대인사 확정'",
+      "source": "OSEN",
+      "publishedAt": "2026-12-29T11:24:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBhR1lRcjNLMnF0TlRRdE5JQ3lNemZmdXNERVBNdXZJYU53WkFBOWdNU1NQOGg0bUQzSV94dVVaMnNxRkR0c0QyUEhzMGdkdGlTWGpORg?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 6
     },
     {
-      "title": "젠틀몬스터, 더현대 서울…‘인텔리전트 아이웨어’ 체험 팝업 열어",
-      "source": "테넌트뉴스",
-      "publishedAt": "2026-12-29T08:31:04+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE1XTUZqNldxeGdmYTBnN1BSTGllRVN5WVBiUEpHNXVDVmNtRzBBaHNmTVZjVkRuSGtuQ2V5RkF3UDVWWEJKY0JBZkRyeFY?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
-      "title": "젠틀몬스터, 더현대 서울에 AI 안경 체험 팝업 열어",
-      "source": "Fashion Insight",
-      "publishedAt": "2026-12-29T08:10:51+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5BeVhnNTRxOWdYSmJzemVTVEU4RDBacmdvanZ3ZnpsaEcyR293Y0lmNEVEcTZsVWNnWldTNWVMSERjM1BfV3BySWdaUUNjb1lwdDNIWG1n?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
-      "title": "젠틀몬스터, 더현대 서울 ‘인텔리전트 아이웨어’ 팝업 오픈",
-      "source": "어패럴뉴스",
-      "publishedAt": "2026-12-29T00:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBnZWh5LXQ4MFlEY0dBc1lkSHhaVEROVEJuMVJkLXEtb3BDNVl2aUhwNm9jcUp5RF9QMXJDTnZFV1o1LXBMeUQwNWFYMWVaa1hPbFdqUFZpWk5wWkRPbzJNUlE4QUdORVk?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
-      "title": "\"몬헌·바하·역재 한자리에\" 캡콤 한국 최초 팝업 오픈",
-      "source": "게임플",
-      "publishedAt": "2026-12-28T17:48:22+09:00",
-      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5fZE91Q3d0eXYzaENpdUFNUWl2V2RrRkVCOUl5ekpJWUpCbkYyMFdPckQ4bFo2UklqUGd3aDZkb1F0SkFLOW4tdmJ4UDVOSEdCTEhQNEhZRlVPNERNTzg2UVV3cU9CSk54NDE2Xw?oc=5",
-      "query": "서울 팝업스토어 오픈 when:14d",
+      "kind": "fanmeeting",
+      "title": "키움 DRX, 2027시즌 앞두고 첫 팬미팅 진행",
+      "source": "인벤",
+      "publishedAt": "2026-12-29T09:31:01+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1fOGVhWENoLUhNSW9OdHRVaGNIeGF3blVGbnlQank3YUpKMmN3ZXR2S2E4S3E1WnVpWWtwdmw5MVZ4cHZOVHU1cTFzSUlSWmhUTWpSd0t5Y0V3QnlZemNja0FLdzdHS3RKZnc?oc=5",
+      "query": "팬미팅 개최 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "fanmeeting",
+      "title": "배우 김현주, 데뷔 20주년 기념 팬미팅 개최",
+      "source": "cctoday.co.kr",
+      "publishedAt": "2026-12-29T04:22:08+09:00",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBxTEp2UzJaY2lORzkzbm9Wc29VNkoyZnpfbEc5SGRHWnRDaDg1VTBnemszZnN1Y1NLU0dJblRMaEpxbVloWU9QM2JralFwUTJqWTJsRDNIMVVUYWM2TXlBMm91Znh5LWltYjJ2T0t3?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "popup",
       "title": "아이파크몰, 캡콤 공식 팝업스토어 오픈...MZ 게임 팬 공략",
       "source": "잡포스트",
       "publishedAt": "2026-12-28T17:21:04+09:00",
       "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5rZDFobzJEMTVHMlBuc3g2bGNBOEw3SjFsY2g3YThkMWkxYlNNd1pacGtMY0FnLVlTZWxOQXp3N0o5amtDNi1oU05sWk9jWEhBQWNISkwwUUcwM1UzVDFnbVZXN3hfbktGRGdJbmdn0gFyQVVfeXFMUGlEYmc1S2tkVVplX18wVGV5QjVaZjlZZmNyZnU3S3RESEt5Z2NtMGNiak96Q3hkdVhqOUhlSFYzUkRYbkpJVjI5WmExZHg1dTdIcHY2MVJzT050UWR3NTU1djJpLVBSSDZzdFdYVUd4Nkx3?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": "용산",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 3
     },
     {
+      "kind": "popup",
       "title": "현대백화점, 내년 1월2일 '더 세일' 시작…점포별 할인전부터 '포켓몬 포코피아' 팝업까지",
       "source": "소비자가 만드는 신문",
       "publishedAt": "2026-12-28T17:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE03enNiSGNHVG04Nk9Nenp0V091WEhsRTE5cVVKRkx0M2lXWk5PWUE5OWJ5Q1lYU3E2T19vTjVyZlB5OFkzZ0laUEtBNWI1QllPOW85U3FQeHY3S2RubUZRVDBLZU5sSnJ5YkRjVTdjbWVtUjg?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 2
     },
     {
-      "title": "젠틀몬스터, 더현대 서울에 AI 아이웨어 체험 팝업 오픈",
-      "source": "한스경제",
-      "publishedAt": "2026-12-28T16:12:57+09:00",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5pX2IwazV6QWdXejRQdjB0NHN1NVFkbGExeE5STkl4Zks4dUZEdHdNakp1bTQ5RGFrSHZ5T053b0Q5bkkyeXdqR19taWt0NHhfY2JyN0hDNzY0Qk5zWnNqVDlydUo4RFk1MnN30gFvQVVfeXFMTnlPS0tVSW1KYmd6NkJxYkhQLXozTTBkNUw5MTd5bnd6ZUlVWVpZazdSYnlMWUJZbVB3OWJjSUpwQnlHS1ZIYTcyNGhOVk1aT2p1bHhSZDFzdFVRaUo0VmZ0Tm1Ya09NbWlsUklTenMw?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
+      "kind": "star_event",
+      "title": "'앵그리버드3' 2주차 무대인사…레드·실버 출동",
+      "source": "톱스타뉴스",
+      "publishedAt": "2026-12-28T16:59:26+09:00",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE9KOUtRTmlzOXVtenhzajcyb2J2bXNLRHNWZ0xQeWR3VGRBX2NYaE1IMW9VU1ZXMkJDT2hSemg3UUg5RUVQWGR4Zi1yNXlBMjNuTUxRWkdmX2c3and3YWR1OTd6cHhqZWJLNEFfbjBZQXNoZw?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
     },
     {
-      "title": "젠틀몬스터, 더현대 서울서 인텔리전스 아이웨어 체험 팝업 진행",
-      "source": "신아일보",
-      "publishedAt": "2026-12-28T16:05:53+09:00",
-      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9HcEYxRUFONVVOaEZiRXpNTGJVR0Y1QzYzTkdzblFBOGRQaUtyR0trMHYtR3dsTFlWMmhEX28wcjZNUHBuVmN4LXNxMjZyN2o0bUdocTFMYVZfVG1kX09qa3VCZU1GTDlnTkNLb0NNUUk?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
+      "kind": "fanmeeting",
+      "title": "산타로 변신한 원호, 영화관서 연말 팬미팅",
+      "source": "전자신문",
+      "publishedAt": "2026-12-28T15:04:36+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA5YmpKN1N2Rk40ZWNkM0dGb00xLTN0UjdDUDRrMlR6Q2c5ZktvWjVUbktfbGZDdGM4MGdETTBTYjVFZWE3d2hpU19RWDRYUQ?oc=5",
+      "query": "K팝 팬미팅 서울 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "제미나이로 미스터리 탐구…젠틀몬스터, 더현대 서울 AI 안경 체험 팝업 개점",
-      "source": "뉴스탭",
-      "publishedAt": "2026-12-28T15:29:04+09:00",
-      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5TU3BPV3BfT0FpR19vRHZqdkpTeFRTY1gzZ0ZRYTR3T3JGNjRneE9HRnM1R0VyTGs4RklvTnFNbWl5WDkyUnhpUmlnRDY0MEx0TDBhb2xOX1FmX2FGbTBVdWVGa3AzeDB1cjh1eQ?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
-      "title": "젠틀몬스터, 더현대 서울에 '인텔리전트 아이웨어' 체험 팝업 오픈",
-      "source": "브레이크뉴스",
-      "publishedAt": "2026-12-28T15:07:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiQkFVX3lxTE0tMXktVEpjbFpSZl9oUWFvN3dRX0VocUs1ZUVoREdlTmI3VDJwYUJLa01SWGhnOWhtVmpFbXhnOWVyZw?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
-      "title": "젠틀몬스터, 더현대 서울에 '인텔리전트 아이웨어' 체험 팝업 열었다",
-      "source": "위키트리",
-      "publishedAt": "2026-12-28T14:49:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5ZMWtfT20tTi1KaTkybHFBOGlpcHNiR0o3RVFfT1FEckVMel9OVnFIcGNVeXVhcmJGOWNva0hPVmhqaENDZWpfWjNvcERwcU5KOG5hOVl3?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
-      "title": "젠틀몬스터, 더현대 서울에 ‘인텔리전트 아이웨어’ 팝업 오픈",
-      "source": "아시아투데이",
-      "publishedAt": "2026-12-28T14:17:29+09:00",
-      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE95el9BbzFZQXo3VXAwc3BadTRXNFo2OG4yYlkzeEI4NnZrRGJoT25NejhvS293VHZQcWJjckNBSDZ3UkZpbUpsRlJueFNaTXQxN2FoWnpuSVFZR1BOV21NNGVxYTdCX21Zd2g3NnFn?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "CJ ENM, 극장판 브레드이발소 팝업·F&B 협업 전개",
       "source": "한스경제",
       "publishedAt": "2026-12-28T13:06:38+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5yTTdFVEhTRmFCUWllZVN5MVN1S19mT3hBR0VROFZRcjlBLVZYQ1M5cnhSQ1k1b29oYzR4a0xHcGc2S1h5M0ZCMUZQSnIwYkpiZDFfNnc3NU5jdE5IUHZFREdMclpiZy1YZ2lr0gFvQVVfeXFMTTZNMHlicVp0cUxsc1dndXc5U212azQ4X05wMlVjLWZjQXF0Z0NtcjNiWXkzZHJoUXRHZ0JhY0hBSXhIN25NQThEMktGZHBSWnBFN1FWdndzSDY4NDREMWY1RWRySVRkZmEzUnp1SmJR?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "온그리디언츠, 성수 팝업 인기 로션 올리브영 온라인몰 입점",
       "source": "한스경제",
       "publishedAt": "2026-12-28T11:30:53+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE93bVJWc1ZRVm9wUWNWSlNtaVI5SVVCRzNtNnphTDJsYlJ1LW5sMDFJLTNZTS14ckF3ODRTX0NVRmxicVNWTG5rbXppWVczcXJwZERiSVJCOHRqOWxrMUY3c1ZxSF9VZ2lqeVc40gFvQVVfeXFMUHkyNVE2LUtYeHZtWDVRLW1aQ1huVjUyZlVPbUVRM21mS0wyUHBpWU9TN0o0dXM0T3dIUUg1b1hZMUsyaDNTNm9CV3dLc2RaTFI3b3JlZXZxWXBiX3AzSlRkNDZpSUp3UXFuejNHWWd3?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "스위트앤데이터, 러퓸 성수 팝업서 뇌파·동물 형상화 ‘AI 마음의 방’ 운영",
-      "source": "야호펫",
-      "publishedAt": "2026-12-28T11:26:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNSkw0dC1fUXhKSHA0VEFZSE1Mb3hLVEoxUmxDemF4akMxb3JDWC1SdW5LOG9tUUwzOWdWMlpyLXZzeEpPNkJ3R0swOGUzSGZTUFJzZVVQdHJvTzhPSW9MalF4TjMtR3B1TDVId09TNmRfaGNMSy1KQ3dTTldGWW9WX2d4YVhzM2t0Q0hnNQ?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": "성수",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "몬헌·바하·역재·스파 총출동···용산 캡콤 스토어 팝업, 딱 2주 오픈",
       "source": "캠페인 인사이트",
       "publishedAt": "2026-12-28T10:21:09+09:00",
       "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1sQjlyWU1qV3JYQk1JaW91ZkhXYVhvaDNxUllwY3FfMDFoNFVPMjF1MS1vUngzejZOaFRKTjRNTE1QTlJ1UXV0SHdTRl90NEN4M2NTWWhIMlg0dlIxTUVJOHFZdldHMGEwRW9WS1VhQjFKMUFq?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": "용산",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 2
     },
     {
-      "title": "아이파크몰, 캡콤 공식 팝업스토어 오픈…게임 IP 콘텐츠 강화",
-      "source": "뉴스1",
-      "publishedAt": "2026-12-28T09:05:46+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE00bUlEenY0Y2NJYlFZUUVIdTQtdm1DWUlZRUltQ09iZ1RyZDZQZjEzaDRHd2ZhNjNQUUNmdEZSNUhfd0lpTzUzT1liczNldklKUXRLTUJZak5yUDJjUVFz?oc=5",
-      "query": "서울 팝업스토어 오픈 when:14d",
-      "placeHint": "용산",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "로켓AI 청월당, 성수서 사주 팝업 ‘달빛서원’ 개최",
       "source": "이뉴스투데이",
       "publishedAt": "2026-12-28T09:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9pWTdkQjZjdmQ0Mkx0d0dOalRJQWNwazlEU0ZjYnd2LW1sbEpGTWp3b2U5SVBQTTE3WGZJaDhmVFhrcEF1S2Z2aUhjemVWbnZZSHdnamp2ZWJXMzFaUjNrOEJpTnIzZk9YSU1WVlR0X2TSAXRBVV95cUxOQmh2d21fdkNxU2N6dXpYdGRKUWUxY2xjOVdXQUFHVTFTVURoLW5qdkR5MmxvVG5EWGhDeW90aHlXVzVIV25CNmRLZm8tWVNSVnlScktEb3NIVTVQcENXNC1YMXhhLVhVdjdIckRGZFZ6T3ZIeg?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "아이파크몰, ‘캡콤 스토어 서울’ 공식 팝업 선봬",
-      "source": "어패럴뉴스",
-      "publishedAt": "2026-12-28T00:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBGNTdPNVM3aEIzYWdEZ29TZjVQcVI5SWFmV2xiX2RFdnJrUnpKYWlVRkdfNUZuSHdHM2dxTUJ4Z0dVN3R2UUc3ZnlSX0xtTjBpUkdPRk1FUlM2ZHdPOE9Tdl9BNEtrM0k?oc=5",
-      "query": "서울 팝업스토어 오픈 when:14d",
-      "placeHint": "용산",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "[현장&] 떴다가 사라지고 옮겨가고…지형 바뀌는 '팝업공화국'",
       "source": "아주경제",
       "publishedAt": "2026-12-27T16:43:56+09:00",
       "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5ETVI0TGJxYTlfN3V5d2d4NFRUQ1lRZkhfcHUydmdHSmw0VlZBLWhJRy13RXBYQ3NsUG5veENfM3I1MXg2anBzRTE1UW94NUZ6NHdJRzBacERGdw?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "fanmeeting",
+      "title": "나우즈, 데뷔 1000일 맞이 팬미팅 개최 데이앤과 자축",
+      "source": "비즈엔터",
+      "publishedAt": "2026-12-27T11:30:43+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1UVkRYckJINnowRXFzWllkZnJOQ1VJQlRsMFMzRl9mTW5fQ0JIYXBmMldrakgwN1Bmdk1SZmhlbHd1M3A2aFhUcXE2Rm1kZUdvWWVaYk1B?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "popup",
       "title": "피더린 블루 홀리데이 팝업, 성수 혼약국 12월 25~29일",
       "source": "PAP Magazine",
       "publishedAt": "2026-12-27T09:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE14TXNLTTQydUZsU3VZQUl6LV9fdF92R29tQ0N2cWRvbUktU0hUWXU1dnIweEV1UHpRdnRYUERYMkRiOUJBLUlrWVlCUXJ4RThJbmZLZjlhTS1maGVmd0h6VVF2M2NDc2p6LVlpNkFzaVBiaUp3ZFZtT3U1NA?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": "12월 25~29일"
+      "dateHint": "12월 25~29일",
+      "articleCount": 2
     },
     {
-      "title": "홍중 피더린 팝업 성수 혼약국 현장, 에이티니 향한 연말 마음",
-      "source": "PAP Magazine",
-      "publishedAt": "2026-12-26T09:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOZktQd3k3aVRfVXExNk9jNklxVkNUXzU2X3VsUEYtNzFQWEwtM3Z4XzhKei1qQmtKdUdUZXQweVplUG5QdFFlMWlaVUF6bU1jNnk4SHBRcWM5Yi1sQ1R6MWs5Q3hGS1NlNHlPV0dkN1NRUVJJZngtSEwzcDJCYXlCT2NVdVpDMTR3RkFxZA?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": "성수",
-      "dateHint": null
+      "kind": "fanmeeting",
+      "title": "원호, 연말 팬미팅서 신곡 라이브 최초 공개…내년 1월 북미 투어 돌입",
+      "source": "싱글리스트",
+      "publishedAt": "2026-12-26T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1wU2FpTEpEVUZKYmx1VlVXOE9LLXhEOUp0aFBralB0LVNkU01MY19OUFZsWlFfcGdKMW52OVk5T2dwajhjQWpzOTBGSXR6LXRUYklMZzdPUVZLaHRhLWZXbzh4RGE0UQ?oc=5",
+      "query": "K팝 팬미팅 서울 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
     },
     {
+      "kind": "popup",
       "title": "[이번주뭘살까] 올해 마지막 주말…연말 홈파티·팝업스토어 풍성",
       "source": "연합뉴스",
       "publishedAt": "2026-12-26T07:00:02+09:00",
       "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1wUlkweUxMcFFNU1BnNTdxMTZZQWJxQ3hIT1lQVERWWWJHZThCWE1HMktsVGhXTWRSV2VPVDN0MzhENnp2YkNudnVjTkRlcUtHVlJwSGw3NEVvcWPSAWBBVV95cUxOdHFTMDVFdHdJSVkxMDA2c0dhTHVZMnZDSmJwVkdvNWN0eXJ4V2dVSnRkeHcydXZYcThkcDFYQmFsNEJZV3hNWU15NjU4UVhFUURxOHBTS2doaGVOTGxvb0o?oc=5",
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 2
     },
     {
+      "kind": "popup",
       "title": "새해 영어 공부 결심했다면…백화점 3사 이색 팝업 가볼까[위클리 쇼핑]",
       "source": "뉴시스",
       "publishedAt": "2026-12-26T07:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE0zakQ5WDUtWDBTd3pDWmZ3WWFnUDRteFEyNWY5MVc0c0E4VWE4aDdLamV5azRuYUxFVGxIdnNWaG1vekpmRVc0a0twTEZZMWxzMXdFSEVSd2NuQnVTV1RLZ9IBeEFVX3lxTFBoclphcEtHTHVQMWZkQ0dVcXAyNXRzam5VdGpYTmZrWGNVbjh5bnIwSHF0bEM4QlpobWRFMzJ4RWRyVE5oUURYazgzZVZETmdmV19sbG1zbjlRNVFDWmJwemFaOXBMWTJFa1VsZVY3UWZHR0NWd1ZHNw?oc=5",
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "[현장] 잠실에 모인 이색 팝업스토어… 체험 마케팅으로 소비자 공략",
       "source": "미디어워치",
       "publishedAt": "2026-12-24T17:43:23+09:00",
       "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFAzYWZlcU1aakRSWnJzTFZaYURqYkM0NXVMOTY2NjdPYTFsNlVvYlB1cThjZm53aVdBSWFfRkNvaUFGazFpUG1OZnNrZ3RDTE9qbmRlY3hZTXNYcHFPZkpJRnphdw?oc=5",
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": "잠실",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "[포토] 서울 대형 쇼핑몰 찹쌀떡 팝업스토어…딸기·귤·망고 모찌 선봬",
       "source": "푸드투데이",
       "publishedAt": "2026-12-24T17:33:59+09:00",
       "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5GYTdmX1VDV213d2JkeVBTQ3JLN0pTWmYtSzQwa2REZEtHX1pheFpxdzY3UEFDNlRPbHBJWlN2WlZSOW9BYXFERThrcVc0N2hsX0tKSDFUaXY4QklzWlk4RVpPemVGUQ?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "브레드이발소 극장판, 성수·용산 팝업 연다",
       "source": "톱스타뉴스",
       "publishedAt": "2026-12-24T17:30:30+09:00",
       "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1aQ05pV0Z3YnZja3dtTjgxV1l4WFJKaXNzZXZ2OWVGYS00d3pxUHZwcUVyaEFDTS11TTRYSkx6a05OaTlneld6NjR0Yk40UzhScVRHaDJqbWhlZUczQ2dPajBWa2t5eGJPTVN6TUVaS3lHdw?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "류승룡·박해준·옹성우 총출동…'정가네' 부산·대구→서울 무대인사 확정",
+      "source": "iMBC 연예",
+      "publishedAt": "2026-12-24T16:45:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1SUFFqMjJVRXFoclpHbHFKelJSYTdRdFpfWHZ6bUtkN1M2WXpoSGs1MkpEYXF2VUU2V2Y2SUltb2FkY2l3M0NQOXp1TC1GYnBnMU0yVQ?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
+      "placeHint": "부산",
+      "dateHint": null,
+      "articleCount": 4
+    },
+    {
+      "kind": "popup",
       "title": "크리스마스 겨냥한 백화점 3사… 전시 공간·공연·디저트 팝업 운영",
       "source": "내외경제TV",
       "publishedAt": "2026-12-24T13:38:50+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBJV1o5WVgxeGJDYnRXX252THhhclZILVVCSllNcHRESmc2ZTFrQ0hncDJNbF9ITDJTdDdJQjFDNzZHcGEyMzI0TGVBV3g0azNCSjlzb0o3UjgyR1E2eVdQMUFkSFZTcGs1a200?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "fanmeeting",
+      "title": "유아, 첫 아시아 단독 팬미팅 투어 ‘FROM YOOA, TO YOOA’ 개최… 주최 링컴즈·유니온픽처스",
+      "source": "스타인뉴스",
+      "publishedAt": "2026-12-24T12:41:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE8zOU1SeFRZZm1nN1lBck9LcVdLTEZ3SktWd2R2QzIxNC1pd2kxTVRBUTQtSWtnMkM5OXdTb1FvMnF0ZnVtX2h0SkRPbkQ4ZUVkZU8teVdqbDFxejBLT2NLYVdQVWRxbXhCN1RNMHZR?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 8
+    },
+    {
+      "kind": "popup",
       "title": "성수에서 한 달간 팝업까지…바이오던스, 해리포터 콜라보 에디션 7종 내놔",
       "source": "위키트리",
       "publishedAt": "2026-12-24T09:54:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBKNV8zYWM3cGlaVG5NUlNUTVpQamNRcW14YmZDZUdTZXlMR083LXhYMURJSE1DWTZaU29Kd05EVzdUalZ3azlVbTRFQ1ZLWDhEeTJsVWdB?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "'만두기 사우나 팝업' 오늘(23일) 사전예약 오픈... 라인업·가격 공개",
-      "source": "금강일보",
-      "publishedAt": "2026-12-23T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1ZSkR2bk1PY3d3c3Q0NS1SMXBZVVVEajJRdWhtV2ZyNGMwTVZXZXRINk1fR1lLZElIMjZESTJtZHRRS1Rqb2phR0FkSGo3aXdReTQ1Sk1sXzAxY05rM1U0c1ZMT2l5V3p3aEE?oc=5",
-      "query": "서울 팝업스토어 오픈 when:14d",
+      "kind": "fanmeeting",
+      "title": "아홉, 내년 2월 첫 日 단독 팬미팅 개최…현지 공식 팬클럽 오픈까지 새해 ‘겹경사’",
+      "source": "조선일보",
+      "publishedAt": "2026-12-24T08:37:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOMTRlLTRfaVZmX0g0M1NwS2lCOUhjcTFRY01kR0t0LXRCMzVQVllwcFY3X1VEMk1iNElJOG91Q3NnWkpEU2tLQ3dXVDA4eHZtbThCM0FWMG8wSUo4Zmktam1DeHo0QklEVENNczhOaVk3OTZVcmVfcXNYTkNhR0NuMHZER2swUWI3d0E?oc=5",
+      "query": "팬미팅 개최 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 8
     },
     {
+      "kind": "fanmeeting",
+      "title": "SD건담 지 제네레이션 이터널, 첫 한국 팬미팅 개최",
+      "source": "인벤",
+      "publishedAt": "2026-12-23T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFAxOXJJNXRGdEwtMjZ2LWdsVF9NN21BVk5JOC1KTmhQeHRFV2pJWkVHZHl6ZEFNdllqQWFNWnE1MXg1cmZZdnM0dWlWUzJnR0pqR05Ma21GOW9UVmhPS3c?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "'현혹' 시사회 개최…수지 무대인사 참석",
+      "source": "톱스타뉴스",
+      "publishedAt": "2026-12-23T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1zdTY5LU9KTXJaUW9fUi1kaUp4RnFnVVdoMGMxaHAwTEVjeWZNS2dmdU1XNmNQeGJ4M1JFUi1PT2FGLWJObTVnSExXaEZjYTY2dEpWNDdST2RRRDlBclJnYXNEUHVIdkE5eVJiR1poODVzdw?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "fanmeeting",
+      "title": "스틸시리즈, 고객 등 200명 초청 T1 팬미팅 3년 연속 개최",
+      "source": "한스경제",
+      "publishedAt": "2026-12-23T16:30:30+09:00",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFAxZ0prdXhRZ1U1VXNWbWRpcDlwcXM4Y1hkdGtGanZQZjJDRFBqOVVsY3BHNE0tQmNhZXN6SXIwZnFXWnJjVFZONTV4eVpUQ3h1czFNQmF2ckNCX3YybFk4VHc5UzA4VVAwd05v0gFvQVVfeXFMUDNNWDJ4Nzd3SFRWTUt2M21QbEItdGFNbmtyQW85WFRfR21SR3E5RUZvNWdIQmsydEtfZ0kxMEhMLXR3anlYN2pqcC01UFpxa1N2Wk1NYTJxNGVuWWxHMG1sNV96NzQyOVJhel9oX1Fv?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "popup",
       "title": "엑스플러스, 성수 팝업서 디즈니ㆍ픽사 협업 신제품 첫 공개",
       "source": "이투데이",
       "publishedAt": "2026-12-23T15:27:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE4tR0FpX1FaRmJZUmdvQjFYbXhiT0RoZjFRWURYd2NKUU52c2k1UzBQMXhIQVgwVGItcHZkNlgxUHpmRE4wcUNsMUFQVUZ6dDB3N1BveQ?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "크리스마스에 어디 갈까…몬치치부터 산리오·SKZOO까지 서울 팝업 9곳 총정리 - https://www.newsinspace.kr/",
+      "kind": "fanmeeting",
+      "title": "누명 벗은 김수현, 2년전 취소된 대만 팬미팅 다시 연다‥명예 회복 신호탄",
+      "source": "뉴스엔",
+      "publishedAt": "2026-12-23T15:10:12+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFByZE1kUW1DVzJxbW1PZnkwQmxwQzdFN3puWjJTN2NOalFGd2VocVNpMVBjWXRiVjczSlRyTjJGaTNrS0FHb2xKSHVkSmxZVnFrN2JSMjcwX3NoM1pKc3VObURFdWpzVkM5?oc=5",
+      "query": "팬미팅 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 3
+    },
+    {
+      "kind": "popup",
+      "title": "크리스마스에 어디 갈까…몬치치부터 산리오·SKZOO까지 서울 팝업 9곳 총정리",
       "source": "newsinspace.kr",
       "publishedAt": "2026-12-23T12:45:37+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFAxSmtNNUo0UVM5SlBpWld4UG16dDdqYVB0ckNHRm5HcTVleTZFNHFwb3hiWjAzLXFQOE5ydmlpd29xelNLbTZ6RkNmdktxbzdDXzVaRVJlNmd0dWNHZHZJeFVIalZseFJqYk1j?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "가나디가 배달하는 연말 설렘…더현대 서울 팝업 인기",
       "source": "스포츠동아",
       "publishedAt": "2026-12-23T10:34:05+09:00",
       "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE0yejFDd2JjVndyOXhTYzhxUUZJSUlBYVlBR2FDb1ZYQWtvTUJWc3lod1BEaG1yNlhiTE81YUVQRUxydHRzdXJ6TGlRMVJrakpSbFp2RUF1UVcyblhWXzNuTGhjQnV5YXV0ZE9ORkdB?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "롯데百 본점, '크리스마스 디저트 팝업' 연다",
       "source": "지디넷코리아",
       "publishedAt": "2026-12-23T10:21:24+09:00",
       "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE13UkN4VWlCMFJRQl9zSHdYcEFkSTcydDNOYl9JQ0NLR3Y0UHN1S3Z6RDQtNEdjSkVvTWVpbkZQTGhyWV90NFNhbVRyc0duZGRreHRtcXZ3?oc=5",
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "[기자의 눈] 패션 팝업 보러 지방으로, 쇼핑이 여행으로",
       "source": "에너지경제신문",
       "publishedAt": "2026-12-22T17:12:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8ydTZoMkhraHNxbHkzVVBFVktNWllQRmtMWTBDYVhnYWYtWkZ4Tmg4Y1dJMFF0VXJ6bU03OXFKLVlPRTEtUlRfOV9HdDJ0NS15cU9LYmNyNm0tQjA?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "\"'팝업=성수' 공식 깬다\"…식품업계, 브랜드 접점 전국 확장",
       "source": "굿모닝경제",
       "publishedAt": "2026-12-22T17:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5odXVaenZ2UWlmM1EyMXZ2emk5VmJ3c1VBcmh5VUpscjB5WGl2ZHpqOVQwZFlkUzZUOWU5Q2puaVp3Wkp2VGJLV3FTVlE3UTRiR2MzN0N5MldqcEZDOFA2UXI1SzAwcmkxRWdERA?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "popup",
       "title": "‘명동 여행객 잡는다’ 포랩 서울, 캉골 팝업스토어 오픈",
       "source": "패션비즈",
       "publishedAt": "2026-12-22T17:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE04TldiT2tSODBKM0lqcWUyeWowdTJjaHV4WnFCQ1ZabjZURy0yLVhxZUVHQlRZOEdjQWh0VTVlOHNJQU1GZ2dlUjZIamVWaDRQ?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": "명동",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "잠실 롯데월드몰서 ‘듀오링고’ 팝업 운영",
-      "source": "세계일보",
-      "publishedAt": "2026-12-21T23:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE14UEo1czNuV0ZXSnJQWjljdTN3NmV3Q0ZfMHZLNVNzSVZ5UGl5YXRxSVU1WFh2Q0NPVmJMblVyNDJVN0VHaEZUNzJuSG9PX0hfdzlPM2F1aTA?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
-      "placeHint": "잠실",
-      "dateHint": null
+      "kind": "star_event",
+      "title": "위버스샵 구매자 대상 ENHYPEN [MANIFESTO : DAY 1] 마지막 오프라인 팬사인회 초청 이벤트",
+      "source": "Weverse",
+      "publishedAt": "2026-12-22T10:46:55+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE42RHpaRjVJcUNzTWktVnlBbm5uX2pBZ1N3aUZ6d2k4MzM5d195UUl0eXgyZmpQbElibE53Y0t0a2VQUmUzYlI2MWh1SGhCZEx3YzAwd2NTMA?oc=5",
+      "query": "팬사인회 개최 서울 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
     },
     {
+      "kind": "star_event",
+      "title": "예나부터 공승연까지, 모두가 외치는 \"'신병 더 무비' 화이팅!\" VIP시사회 풀 포토월 [영상]",
+      "source": "스타뉴스",
+      "publishedAt": "2026-12-21T20:57:52+09:00",
+      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1zUm1LQW5fUnhKVFh0Skd5MGRmQ1J1OGFINWNhQm9WcWRGNzBxNnV1VXAtZWpQVEd2VXZzcExTZjR5SDlTRnNKWG13b2steUM3X2ZvU0tLc0NDMThiRWVGbURHLXhna2h5cEgzTkFmdDRobDRL?oc=5",
+      "query": "쇼케이스 포토월 행사 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "star_event",
+      "title": "극장판 짱구는 못말려, 2차 무대인사 일정",
+      "source": "톱스타뉴스",
+      "publishedAt": "2026-12-21T19:04:54+09:00",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1Md1AtUFRqYVkxUHRUbzhHMzJwbTNJQ2tOczhBWlo1eGZIZ1Yxc2RueGp5bW1BRWN4Zi1ZMUotcU1veWx3ME5jNHpNTjRBMHVQZ2FMZWJvZjY2Wk82YV9ReEhzRjVmeF9CQzh4VkJKQmVNZw?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "popup",
       "title": "에이치앤에프 ‘캐샵’, 마곡 원그로브몰에서 ‘홀리데이 기프트샵’ 앙코르 팝업 오픈",
       "source": "뉴스로드",
       "publishedAt": "2026-12-21T17:47:54+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9BX3pPdy0wSzFRUEkxZjlCOUE2MjRYQ0EySWtZd0t5VTEwNTdyNThuRHBrOW1NS0pvaXQ3QUFKVUE4SzBIcGtDRnlZZkluWFh4MnR6YlFhOENIdk4yVXBKUlQ4SHhZY1h3MTl30gFvQVVfeXFMTmJPVkVHZXRUSHRPNjZWdHM5ajhZcmJUU1o1eGlQaGpsTzUwbEFwY3RXeVFtblhEdmg1RlhlbDRmaENDVXUtUWltVUgtejgxWTVCVW9nWkdRcHdHOWZ5U3hRSlRmNHI1UHhodzFaV0gw?oc=5",
       "query": "서울 팝업스토어 오픈 when:14d",
       "placeHint": "마곡",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "오하요유업, 성수 팝업 성료…사흘간 4244명 방문",
-      "source": "데일리안",
-      "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOMDVoVUxpOHYybUFSVUF4OW9mUDh0cnhuMFgwZ3ZOdWxuZzU5ODI3VWNMYjJMeUNDdFFWOWJkd3I4SEVnSDRfeUVhdUItcEc2a3VkVGVfWlhka2ZON0hzMllSVDR6cTc1eDN0TEpvYTN1eDhDSm82YlZhQk56N3FuTmhEcW9DR3dwRzdtSWxORlRnQ0JLMi1BSTRlOVFwTVdnWTBFTUlRc3VpTXBqbWNmcHp3UGpNcm83S2lEUTZYU3JCNWJQcHN6c1ZRa3QyeFpBREZmbHFOZTkyTHBMV3R3d3M4NllTNGJXVE1WNENiVGJpb2hFd1A0MTRJZ0pxcUw1MVlPVTZSc0kxZmFLMlE?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": "성수",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "샵사이다, 더현대 서울 홀리데이 팝업 '드림 홀리데이 클로젯'",
       "source": "PAP Magazine",
       "publishedAt": "2026-12-21T17:00:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOR0pzZnZkMFBxeEczbkVnZzNvSTdZa3FVa3dzS1lKSkZkZE1wS2hIMDFSaWpOLXZ6QkFPUDRvbmFvS202cFJhUlR4NHBGazdNOUZZRjc3Tkl2a1E1RlQ2WFpzb0VRTkJzTUpNNDIwTzJEQUtRQVlWekRfSlF6c1UzZWFicmRFTzFKdV9WX3JMVHk?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "롯데백화점, 국내 최초 '듀오링고' 팝업스토어 오픈",
-      "source": "연합뉴스",
+      "kind": "fanmeeting",
+      "title": "서예지, 조용히 日단독 팬미팅 개최 \"즐거웠던 첫만남 감사\"",
+      "source": "JTBC",
       "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1jdEtGSUFSQjVNQVZjZEFrekh5MG5kaVZaYk80Wnk1bm0tbk1BWjFCWjdST2lUX1VlTTFKa1BGQm1XMFNGQV96NnB6QTNRRU9GWjN6YldWeUlzQUHSAWBBVV95cUxQNEVwd0I2SlJRaHZGb0hOcGN0cEViYTN1SWhSVEx5QjRjU0w1ellTWkV1dmg1WHlsVDVYbTNUbzJ6LW9zWm4tdFhKYnJ5REN5d3ZkemdPRGVmalRtZHlmRkk?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
+      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1lTHhpN2tYOFIzTkh2VjhtUXpUX2o3WDBDb2QzbWNmazF0S1BPbGlBenlOZGs2NUxFVDI5VmRFRG92b1cxZDhZTmE2OWROVUVoRGVJTQ?oc=5",
+      "query": "팬미팅 개최 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "롯데백화점, 국내 최초 언어 학습 앱 '듀오링고' 팝업스토어 개최",
-      "source": "전자신문",
+      "kind": "fanmeeting",
+      "title": "김지원, 베이징 팬미팅 일정 추가",
+      "source": "톱스타뉴스",
       "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA4NGNPNXZISlRycGxYekl2NlU5Z2ZUSnBVYTNveXcwZGwxSlJqUElPWEdUU2ZaSEx1eG9OQXZreG10X1l5UU9uUWtMTEp1Zw?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFAxd2dSQy1kbm9YTnRkZlBCdkxObUFuck9aZ3oxQ1BtUm91UDZRTHRtWFNiOTVSdGxVeU9INlRlMUxRSGFyZWdlTjVOTEdiNGM4YlpneWVJTXdyRnd3SzViNTM0bDdseHhxUGNocVdTak5Hdw?oc=5",
+      "query": "팬미팅 개최 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "잠실에 부엉이 ‘듀오’ 뜬다…롯데百, 듀오링고 팝업 국내 첫선",
-      "source": "동아일보",
-      "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9haTZkdHZ4UnZ2WGdoV0hHeGpaaWx0ZFNiU2pJOWpRLTctX2hHMkxXMi04OWtKSmkzYXQ0eHFyMWJLU2RqVnNkazZ4cmtWMmhPSDdKNFdaQUFFQVdYMXJJYzJFVmoxR2NlS09lUVVUQlFmOVVSRFHSAWZBVV95cUxQOF9lMjdXNWl0dFp5ZGRXTFVzd1BTMVRfYTU4dFQyX1JieGllcTJzRDZEcXkyUkVseUlySUZma3ZMbFFuQWRSa1lHZkt2eXdmX0xzSzhFOWNtWHRLdHY2VGwxcjhNOUE?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
-      "placeHint": "잠실",
-      "dateHint": null
-    },
-    {
-      "title": "롯데百, 국내 단독 '듀오링고' 팝업스토어 오픈",
-      "source": "뉴스1",
-      "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBFd1ZILXlENU4wbWZPdkFORUl5VnRMQnJqUnNGRU5HUVNHX3o5Q1VCcjdGZmdHU05sREI3MVFycnAxRU1QQWRHZ3dzUQ?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
-      "placeHint": null,
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "페퍼앤솔트, 더현대 서울서 텔레토비 연말 팝업 개최",
       "source": "비즈월드",
       "publishedAt": "2026-12-21T15:42:00+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9Lc3dTbEMtS0dRUS1sWkFndWMwWG1tMlNrSHZ4eUlnQTlDbU5CcXJybEtWOWFVUDhDN0Y3TDNxOC04aks1UzUtMnVGZ1A4SmxRVEhCNTJ5NG93WWtJNXRGTHJHZHpQNnl3S2h3?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "\"오늘 레슨 끝내야 입장\"… 롯데백화점, 잠실에 '듀오링고' 편의점 팝업 단독 오픈",
-      "source": "맥스무비",
-      "publishedAt": "2026-12-21T14:44:15+09:00",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBYR1h1N1hFVl9jeDlWNW9IeUVZWDdDM3A2RnRaTTJNLVV0Ym1tN0NSX2VIMnRXd2MzT2dWY2QzaFpQTlhhSi1QSkFJbmRRdkxqQ3BoODJtZjZLRGxJMDE1WDlaTWpPYmRaRVk0?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
-      "placeHint": "잠실",
-      "dateHint": null
-    },
-    {
+      "kind": "popup",
       "title": "플레이엑스스튜디오, 리센느 협업 팝업으로 팬덤 접점 확대",
       "source": "한국섬유신문",
       "publishedAt": "2026-12-21T13:19:08+09:00",
       "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5mTGstd1lQWEpaSVZIalNxTzVSV2RkVWF4ZVRpOFZFRWdBQ2ZEcGZqaUlYOEVwclBmaDRfQnR6T2R5T1UtaXpIeUNGN09xWFlPTG0yS3BDYkdpOVNqV3VuWmhyQVNTVndB?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "오하요유업, 성수 ‘브륄레 밀크’ 크리스마스 팝업스토어 성료",
-      "source": "미주중앙일보",
-      "publishedAt": "2026-12-20T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9fb0N0aERDNHphTHN3QURSaGxIbHZHMDJKWGdrWWYwMTVpQUlFRkJTaGZGMlVLNll6NjhrTmRxc3JRSGFxWndHYWNWOGg3MkFLTE5XTjRqX3BvY0o4QjRaTlBB?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": "성수",
-      "dateHint": null
-    },
-    {
-      "title": "[르포] 아트토이 강자 '탑토이', 한국 시장 상륙... “팝업에 하루 6,000명 몰렸다”",
-      "source": "시장경제신문",
-      "publishedAt": "2026-12-20T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5FQi1RNTJvUDNldk1Ub21qTkpVaUVUcHBmR1d3WW05dFVBdWdkUGI5b3BEWVVnMVdEQ3RTM2RWZHBpcjBDUlJXa1hvVC1mLVRjeFd5Y3hhUHJsYndFc0xHVEZoU0FUZFpCMk5RWk5vdy0?oc=5",
-      "query": "잠실 롯데 팝업스토어 when:14d",
+      "kind": "fanmeeting",
+      "title": "“日오사카·도쿄팬미팅 매진 등 ‘글로벌팬덤’ 탄탄” 신라免, 홍보모델에 ‘배우 김남길’",
+      "source": "CatchNews",
+      "publishedAt": "2026-12-21T08:46:51+09:00",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5pY0VpSnJMaHVBb3VQZ1dfX3V6TFh1UndDNTVwVU4zRFFSLW5rWlEtTlJnSHRpbjdkMWo0MjdUbTVLMDB6ZS1UNVJuWUVKenpwZU9FWXpTU1cycVpHOEVtTlpzMHowMWdHdnZv0gFvQVVfeXFMTzVkWE9Pc0FjOWE3T1BRT1lqZVJUalB0aV9NT1dqck85cEdNMUhpdGlvaTJ2VHNZSXUwYlBFNWwyaDZrRDJXOVVFLVhETlV1QU1VcUtxcllnanNjTS1Hc180YmpDTzZsaEZoaXdFXzZV?oc=5",
+      "query": "K팝 팬미팅 서울 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
-      "title": "[이번주뭘살까] 유통가, 연말기념 캐릭터 팝업…홈파티 기획전",
-      "source": "연합뉴스",
-      "publishedAt": "2026-12-19T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1WejlIMVY0RkpvOU04eHZJa2pnRFdnTTk3SDI1SlYwdGVuVjVTQktlVzI1aTc4VmFxd0JObkh3WlYzeDBNQUh6M3Nwa3Q5cVFaVEI4RWFyYXF4MnPSAWBBVV95cUxOUUU2Ym91Y2lBeWxaS2FSSk1kQ2Y0aUJrcHBQRnh0LTFqTFRkTDdGRXpwRVVjS0NLSDRBZ3JESjFWdWJXNWZFblVJbmZEd3diNEJmV0JJbXlHZXZvUEozeFM?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
+      "kind": "fanmeeting",
+      "title": "안효섭, 연말 트리 장식부터 2027년 팬미팅 'In Orbit'까지, 쉼 없는 행보 속 팬사랑",
+      "source": "frame-less.co.kr",
+      "publishedAt": "2026-12-20T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9lYlF4TWVJWE1SZVNWbldDNFRkVmZQVjBOSU1FdXc4MXRJNG5XNjlKdWYwakVDRmJWTGZQRkYyel9EQUY2a29XTzh0SXRrTEF5ODV0MEkycmZ2OXpnWVpDVTZtZkozTUFlTnY3R0pB?oc=5",
+      "query": "팬미팅 개최 when:14d",
       "placeHint": null,
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "[단독]가수 하루, 20일 신곡 앨범 발매 기념 팬사인회 개최",
+      "source": "더퍼블릭",
+      "publishedAt": "2026-12-20T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9zcmtxd3A0d3NZSnRwaWo3SW11cGl6RnhtZVhRRzlnSDd6ZFlQeVFhVU9hUmllUnd6Vk5qTGU4UGdoeWxfS0pHVEROWW9nZDNEMmZzNHdhOXRJTUV5WGJ4VUdHR2luVzhtOUdV0gFvQVVfeXFMTUJVNnlsQVgyTEtxT25RV0c2Qm5sM2x4WWZ4MVJLLTdrM0t5X2NsYVRYQ3dNOVFRQzdhVEJxVkN5eHBoNkdfSFpQTFdVVExTOXZyS1hleFpseGZ0UjVDd2ZISXFFZ0xDLUV0SWZYZ3Vz?oc=5",
+      "query": "팬사인회 개최 서울 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "[포토] \"연말 선물 같은 축제\" 〈로스트아크〉 2026 윈터 쇼케이스",
+      "source": "글로벌E",
+      "publishedAt": "2026-12-20T16:07:13+09:00",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9qMW5hdHM4R1A0OUNRQmd4cnFQQU1WQkNjZTU5VGYxWnJhVWZhZlRDWWpacjQxUnJKRTk0THdsTG80MXdOWWFwVWtoUHFyN0lBOHdBWGo2ZHU4Zmo4WlJ0NE9WVEJyRFJyM0Vr?oc=5",
+      "query": "쇼케이스 포토월 행사 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "popup",
       "title": "‘리센느 향수’ 성수동 홀리다! 리센느의 ‘디 아더 스테이지 x 리센스’ 팝업스토어 인기만점",
       "source": "패션엔",
       "publishedAt": "2026-12-19T14:11:39+09:00",
       "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5jSldCVFY0UjlSV25mQUpKM1ZsOTdmR1JjMllyTzRuYV8ySndXZFd2NTBGaXFjWVZFekF5Um0tMHBldzNCaHVtWk11LVBnalRnX0kxeTB3bEp6RVZqNWY1TGozR1dvNGZoZUZvUldOcjNPQkZDTGNz?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
-      "dateHint": null
+      "dateHint": null,
+      "articleCount": 1
     }
   ]
 }

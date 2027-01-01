@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""지금 행사 — Google News RSS 기반 팝업스토어 '후보' 수집기
+"""지금 행사 — Google News RSS 기반 단기 행사 '후보' 수집기
 
-무료 · API 키 0개. Google News RSS에서 최근 14일 팝업스토어 관련 기사를 모아
-사람이 검수할 후보함(docs/popup_candidates.json)만 갱신한다.
+무료 · API 키 0개. Google News RSS에서 최근 14일 기사를 모아 사람이 검수할
+후보함(docs/popup_candidates.json)만 갱신한다. 수집 대상(kind)은 네 가지다.
+
+- kind="popup"      팝업스토어 (제목·요약에 '팝업' 필수)
+- kind="fanmeeting" 팬미팅     (제목·요약에 '팬미팅' 필수)
+- kind="expo"       aT센터 박람회 (제목·요약에 'aT센터' 필수, 맨몸 'aT'는 양재·서초·서울 맥락일 때만)
+- kind="star_event" 공식 홍보 일정 — 영화 무대인사·팬사인회·쇼케이스·포토월·제작발표회
+  (제목·요약에 무대인사/팬사인회/쇼케이스/포토월/제작발표회 중 하나 필수. 비공식 목격담·사생활·열애설 제외)
 
 - docs/events.json 은 절대 건드리지 않는다. (후보가 바로 서비스에 섞이지 않도록)
 - 기존 popup_curated.json · docs/events.json 에 이미 있는 행사명과 겹치는 기사는 제외.
 - 기간/장소 힌트는 제목·요약에 실제로 적힌 경우에만 저장하고, 없으면 null.
+- 이미 끝난 행사 후기(성료·폐막·종료·마무리·마감 등)와 취소·불참된 일정은 제외.
+- 같은 행사를 다룬 여러 언론사 기사는 하나로 묶어 대표 1건만 남기고 articleCount 로 건수를 기록.
 """
 
 import html
@@ -32,12 +40,24 @@ USER_AGENT = "EventPopupRSS/1.0 (news reader; contact: yongun24@gmail.com)"
 TIMEOUT = 25
 SLEEP_BETWEEN_QUERIES = 1.2
 
+KINDS = ("popup", "fanmeeting", "expo", "star_event")
+KIND_LABEL = {"popup": "팝업", "fanmeeting": "팬미팅", "expo": "aT센터 박람회", "star_event": "공식 홍보 일정"}
+
+# (kind, Google News 검색어) — kind 별로 필터·클러스터링을 따로 적용한다.
 QUERIES = [
-    "성수 팝업스토어 when:14d",
-    "더현대 서울 팝업 when:14d",
-    "잠실 롯데 팝업스토어 when:14d",
-    "서울 팝업스토어 오픈 when:14d",
-    "코엑스 팝업스토어 when:14d",
+    ("popup", "성수 팝업스토어 when:14d"),
+    ("popup", "더현대 서울 팝업 when:14d"),
+    ("popup", "잠실 롯데 팝업스토어 when:14d"),
+    ("popup", "서울 팝업스토어 오픈 when:14d"),
+    ("popup", "코엑스 팝업스토어 when:14d"),
+    ("fanmeeting", "팬미팅 개최 when:14d"),
+    ("fanmeeting", "K팝 팬미팅 서울 when:14d"),
+    ("fanmeeting", "아이돌 팬미팅 예매 when:14d"),
+    ("expo", "aT센터 박람회 when:14d"),
+    ("expo", "양재 aT센터 전시 when:14d"),
+    ("star_event", "영화 무대인사 일정 when:14d"),
+    ("star_event", "팬사인회 개최 서울 when:14d"),
+    ("star_event", "쇼케이스 포토월 행사 when:14d"),
 ]
 
 # ---------------------------------------------------------------- 장소 힌트
@@ -248,6 +268,232 @@ def load_existing_names():
     return out
 
 
+# ---------------------------------------------------------------- kind 필터
+_AT_TOKEN = re.compile(r"(?<![A-Za-z])aT(?![A-Za-z])")
+_AT_CENTER = re.compile(r"[aA][tT]\s*센터")
+_AT_PLACE = re.compile(r"양재|서초|서울")
+STAR_EVENT_TERMS = ("무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회")
+
+
+def matches_kind(kind, text):
+    """검색어와 무관하게 섞여 들어온 기사 중 이 kind 의 행사가 맞는지 본다."""
+    if kind == "popup":
+        return "팝업" in text
+    if kind == "fanmeeting":
+        return "팬미팅" in text.replace(" ", "")  # '팬 미팅' 표기도 잡는다
+    if kind == "expo":
+        if _AT_CENTER.search(text):
+            return True
+        # 'aT'만 있는 기사는 양재·서초·서울 같은 위치 맥락이 함께 있을 때만 aT센터 행사로 본다.
+        # (농수산식품유통공사 aT의 해외 박람회 참가·인사 기사 같은 노이즈 제외)
+        return bool(_AT_TOKEN.search(text)) and bool(_AT_PLACE.search(text))
+    if kind == "star_event":
+        # 연예인의 공식 홍보 일정만 — 무대인사·팬사인회·쇼케이스·포토월·제작발표회.
+        return any(k in text for k in STAR_EVENT_TERMS)
+    return False
+
+
+# ---------------------------------------------------------------- 끝난 행사 제외
+# 이미 끝난 행사 후기(성료·폐막·종료·마무리…), 취소·불참된 일정, 다녀온 뒤의 동원 후기 표현.
+_ENDED_WORDS = (
+    "성료", "성황리", "폐막", "막을 내렸", "막을 내린", "막 내렸", "막 내려",
+    "종료", "마무리", "끝났", "끝을 냈다", "끝냈다",
+    "다녀갔다", "다녀간", "찾았다", "몰렸다", "몰리며", "방문했다",
+    # 공식 홍보 일정이라도 비공식 사생활·목격담·열애설, 사건·사고 기사는 넣지 않는다.
+    "목격", "열애", "사생활", "난투극", "몸싸움",
+)
+# '예매 마감'·'선착순 마감'·'마감 임박'은 행사가 끝난 게 아니라 접수·판매가 닫힌 것.
+_MAGAM_OK_PREV = ("예매", "예약", "신청", "접수", "판매", "선착순", "조기", "사전")
+_MAGAM_OK_NEXT = ("임박",)
+
+
+def ended_reason(text):
+    """이미 끝났거나 열리지 않는 행사 기사면 그 근거 낱말을, 아니면 None."""
+    t = text or ""
+    for w in _ENDED_WORDS:
+        if w in t:
+            return w
+    for w in ("취소", "불참"):
+        if w in t and not any(k in t for k in ("다시 연", "다시 열", "재개", "재오픈")):
+            return w
+    for m in re.finditer("마감", t):
+        prev = t[max(0, m.start() - 4):m.start()]
+        nxt = t[m.end():m.end() + 2]
+        if any(p in prev for p in _MAGAM_OK_PREV) or any(x in nxt for x in _MAGAM_OK_NEXT):
+            continue
+        return "마감"
+    return None
+
+
+# ---------------------------------------------------------------- 같은 행사 기사 묶기
+# 언론사마다 제목만 바꿔 쓴 같은 행사 기사를 하나로 묶어 대표 1건만 남긴다.
+# (관련 기사 수 articleCount 는 화제성 지표로 쓴다 — 예: 젠틀몬스터 10건 → 대표 1건, articleCount 10)
+_TOKEN_RE = re.compile(r"[^0-9a-z가-힣]+")
+_NUMBER_TOKEN = re.compile(r"\d+(?:월|일|년|분기|회|주년|번째|명|곳|개|시|차|만원|억|조)?")
+
+# 행사·기사 어디에나 붙는 말 — 같은 행사를 다루는지 판단할 때 변별력이 없어 뺀다.
+_GENERIC_TOKENS = frozenset("""
+팝업 팝업스토어 팝스토어 스토어 개최 오픈 개점 개장 열어 열었다 연다 열린다 열리고 진행 운영 체험
+예고 출격 선보여 선봬 공개 확정 예정 출시 협업 컬렉션 출점 채비 공략 접점 확대 마케팅 행사 방문
+포토 르포 단독 국내 국내외 최초 첫 새로운 새 신규 새해 신년 연말 크리스마스 겨울 올해 내년 오늘
+이번 내달 만에 번째 앞두고 이어 돌연 공식 글로벌 최대 역대 연속 데뷔 기념 기념일 무료 판매 인기
+팬덤 팬 팬들 공연 도시 국가 한국 코리아 아시아 월드투어 투어 해외 중남미 북미 유럽 미국 일본
+도쿄 오사카 마카오 타이베이 베이징 홍콩 방콕 마닐라 자카르타 이벤트 기간 동안 관련 소식 전망
+리스트 목록 총정리 추천 정리 모음 개막 세일 할인 행사장 소비자 고객 브랜드 제품 신제품 출시 기념
+한정 판매량 돌파 기록 돌풍 신드롬 인파 풍성 이색 특별 특수 발표 공고 참가
+팬미팅 팬미팅도 팬미팅서 팬미팅에 무대인사 팬사인회 쇼케이스 포토월 제작발표회
+일정 영화 개봉 시사회 배우 가수 현장 참석 전국 순회 감독 주연 출연 기자 종합 영상 인터뷰
+극장판 백화점 본점 지점 매장
+""".split())
+
+# 동네 이름 — 같은 동네에서 다른 팝업이 흔해 '같은 행사'의 근거로 쓰지 않는다.
+_DISTRICT_TOKENS = frozenset("""
+서울 서울에 서울서 서울의 성수 성수에 성수동 성수서 잠실 잠실서 용산 명동 홍대 연남 합정 상수 강남
+강남역 신사 압구정 청담 가로수길 건대 한남 이태원 동대문 마곡 왕십리 신촌 종로 광화문 판교 분당
+정자 수원 일산 킨텍스 인천 송도 부산 해운대 서면 광안리 대구 광주 대전 양재 서초
+""".split())
+
+# 특정 건물·몰·백화점 이름 — 같은 브랜드 기사끼리 한 번 더 묶어 주는 보조 근거로만 쓴다.
+# 표기가 조금씩 다른 이름은 하나로 모은다(롯데백화점·롯데百·롯데월드몰·롯데 에비뉴엘 → '롯데').
+_VENUE_ALIASES = {
+    "롯데": "롯데", "롯데백화점": "롯데", "롯데百": "롯데", "롯데에비뉴엘": "롯데", "에비뉴엘": "롯데",
+    "롯데월드몰": "롯데", "롯데월드타워": "롯데", "롯데잠실점": "롯데", "롯데몰": "롯데", "잠실점": "롯데",
+    "더현대": "더현대", "더현대서울": "더현대",
+    "현대백화점": "현대백화점", "아이파크몰": "아이파크몰", "신세계": "신세계",
+    "스타필드": "스타필드", "스타필드하남": "스타필드",
+    "코엑스": "코엑스", "코엑스몰": "코엑스", "타임스퀘어": "타임스퀘어", "파미에스테이션": "파미에스테이션",
+}
+_VENUE_TOKENS = frozenset(_VENUE_ALIASES.values())
+_FILLER_TOKENS = _GENERIC_TOKENS | _DISTRICT_TOKENS
+
+# 제목에 붙는 조사 꾼리 — '잠실에'·'팝업까지'·'더현대서울서' 같은 표기를 기본형으로 돌려 본다.
+_PARTICLE_SUFFIXES = (
+    "에서는", "에서도", "으로는", "에서", "으로", "까지", "부터", "에는", "에도",
+    "에", "서", "의", "은", "는", "을", "를", "과", "와", "도", "만", "로",
+)
+
+
+def _base_forms(t):
+    forms = [t]
+    for suf in _PARTICLE_SUFFIXES:
+        if len(t) > len(suf) + 1 and t.endswith(suf):
+            forms.append(t[:-len(suf)])
+    return forms
+
+
+def title_tokens(title):
+    """제목 → 비교용 정규화 토큰 목록(일반어·동네·숫자 제외, 장소 이름은 하나로 통일)."""
+    s = unicodedata.normalize("NFC", title or "").lower()
+    out = []
+    for t in _TOKEN_RE.sub(" ", s).split():
+        if len(t) < 2 or _NUMBER_TOKEN.fullmatch(t):
+            continue
+        forms = _base_forms(t)
+        if any(f in _FILLER_TOKENS for f in forms):
+            continue
+        venue = next((_VENUE_ALIASES[f] for f in forms if f in _VENUE_ALIASES), None)
+        out.append(venue or t)
+    return out
+
+
+def _jaccard(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def _containment(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / min(len(a), len(b))
+
+
+def same_event(a, b):
+    """두 제목이 같은 행사를 다룬 기사로 보이는지.
+
+    - 정규화 토큰 자카드 0.4 이상, 또는 토큰 2개 이상 겹치며 포함도 0.6 이상
+    - 고유 낱말(브랜드·인물·행사명) 2개 이상 공유
+    - 고유 낱말 1개 + 같은 장소(몰·백화점) 공유
+    - 두 제목 모두 같은 고유 낱말로 시작 (예: '젠틀몬스터, …')
+    """
+    ta, tb = a["_tokens"], b["_tokens"]
+    inter = ta & tb
+    if not inter:
+        return False
+    anchors = inter - _VENUE_TOKENS
+    venues = inter & _VENUE_TOKENS
+    if _jaccard(ta, tb) >= 0.4 or (len(inter) >= 2 and _containment(ta, tb) >= 0.6):
+        return True
+    if len(anchors) >= 2 or (anchors and venues):
+        return True
+    if a["_lead"] and a["_lead"] == b["_lead"] and a["_lead"] in anchors:
+        return True
+    return False
+
+
+def cluster_articles(items):
+    """같은 kind 안에서 같은 행사 기사를 하나로 묶는다(전이 포함 union-find)."""
+    for it in items:
+        toks = title_tokens(it["title"])
+        it["_tokens"] = set(toks)
+        it["_lead"] = toks[0] if toks else None
+    parent = list(range(len(items)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if items[i]["kind"] != items[j]["kind"]:
+                continue
+            if same_event(items[i], items[j]):
+                ri, rj = find(i), find(j)
+                if ri != rj:
+                    parent[rj] = ri
+    groups = {}
+    for i, it in enumerate(items):
+        groups.setdefault(find(i), []).append(it)
+    return list(groups.values())
+
+
+def _info_score(it):
+    """대표 기사 고르기 — 제목이 담은 정보량(길이·숫자·기간·장소 힌트)."""
+    t = it["title"]
+    score = min(len(t), 90)
+    score += 8 * len(re.findall(r"\d+", t))
+    if it.get("dateHint"):
+        score += 12
+    if it.get("placeHint"):
+        score += 6
+    return score
+
+
+def pick_representative(group):
+    """묶인 기사 중 가장 최신이면서 정보가 많은 1건."""
+    times = []
+    for it in group:
+        try:
+            times.append(datetime.fromisoformat(it["publishedAt"]))
+        except Exception:
+            pass
+    newest = max(times) if times else None
+
+    def key(it):
+        bonus = 0.0
+        if newest is not None:
+            try:
+                age_h = max(0.0, (newest - datetime.fromisoformat(it["publishedAt"])).total_seconds() / 3600.0)
+                bonus = 30.0 * max(0.0, 1.0 - age_h / 336.0)  # 14일 창 안에서 0~30점
+            except Exception:
+                bonus = 0.0
+        return (_info_score(it) + bonus, it.get("publishedAt") or "")
+
+    return max(group, key=key)
+
+
 def matches_existing(cand_norm, existing_norms):
     """정규화 4자+ 부분 매칭(양방향) 또는 접두 매칭이면 True."""
     if len(cand_norm) < 4:
@@ -317,6 +563,13 @@ def clean_title(title, source):
             if t.endswith(suffix):
                 t = t[: -len(suffix)].strip()
                 break
+    # source 가 도메인일 때 ' - https://www.ooo.co.kr/' 처럼 남는 언론사 주소 꼬리 제거
+    t = re.sub(
+        r"\s[-–—|]\s*(?:https?://\S+|www\.\S+|[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|kr)|[\w-]+\.co\.kr)/?\s*$",
+        "",
+        t,
+        flags=re.IGNORECASE,
+    ).strip()
     return t
 
 
@@ -329,8 +582,9 @@ def collect():
     items = []
     ok_queries = 0
     failed_queries = []
+    dropped_ended = 0
 
-    for qi, query in enumerate(QUERIES):
+    for qi, (kind, query) in enumerate(QUERIES):
         if qi:
             time.sleep(SLEEP_BETWEEN_QUERIES)
         try:
@@ -351,10 +605,14 @@ def collect():
             title = clean_title(title_raw, source)
             summary = strip_html(desc_raw)
 
-            text = title + " " + summary
-            if "팝업" not in text:
-                continue
             if not link or not title:
+                continue
+            text = title + " " + summary
+            if not matches_kind(kind, text):
+                continue
+            # 이미 끝난 행사 후기·취소된 일정은 후보에서 뺀다.
+            if ended_reason(text):
+                dropped_ended += 1
                 continue
             link_key = link.split("?oc=")[0].rstrip("/")
             title_key = norm_name(title)
@@ -372,6 +630,7 @@ def collect():
             kept += 1
             items.append(
                 {
+                    "kind": kind,
                     "title": title,
                     "source": source or None,
                     "publishedAt": pub.isoformat(timespec="seconds") if pub else None,
@@ -381,7 +640,7 @@ def collect():
                     "dateHint": date_hint,
                 }
             )
-        print("  %-32s → 기사 %d건 중 신규 후보 %d건" % (query, len(raw_items), kept))
+        print("  [%-10s] %-30s → 기사 %d건 중 신규 후보 %d건" % (kind, query, len(raw_items), kept))
 
     if ok_queries == 0:
         print("모든 Google News RSS 쿼리 실패 — 기존 후보 파일을 유지합니다.", file=sys.stderr)
@@ -392,10 +651,22 @@ def collect():
     # 최신 기사 우선
     items.sort(key=lambda x: (x.get("publishedAt") or ""), reverse=True)
 
+    # 같은 행사를 다룬 여러 언론사 기사 → 대표 1건 + articleCount
+    final = []
+    for group in cluster_articles(items):
+        rep = pick_representative(group)
+        rep["articleCount"] = len(group)
+        for k in ("_tokens", "_lead"):
+            rep.pop(k, None)
+        final.append(rep)
+    final.sort(key=lambda x: (x.get("publishedAt") or ""), reverse=True)
+    counts = {k: sum(1 for it in final if it["kind"] == k) for k in KINDS}
+
     payload = {
         "updatedAt": datetime.now(KST).isoformat(timespec="seconds"),
-        "count": len(items),
-        "items": items,
+        "count": len(final),
+        "counts": counts,
+        "items": final,
     }
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     tmp_path = OUT_PATH + ".tmp"
@@ -403,7 +674,11 @@ def collect():
         json.dump(payload, f, ensure_ascii=False, indent=2)
         f.write("\n")
     os.replace(tmp_path, OUT_PATH)
-    print("저장: %s (%d건, 성공 쿼리 %d/%d)" % (OUT_PATH, len(items), ok_queries, len(QUERIES)))
+    print(
+        "필터: 끝난 행사·취소 기사 %d건 제외 / 중복 묶기: 기사 %d건 → 대표 %d건 %s"
+        % (dropped_ended, len(items), len(final), counts)
+    )
+    print("저장: %s (%d건, 성공 쿼리 %d/%d)" % (OUT_PATH, len(final), ok_queries, len(QUERIES)))
     if failed_queries:
         print("실패 쿼리 %d개: %s" % (len(failed_queries), ", ".join(q for q, _ in failed_queries)))
     return 0
