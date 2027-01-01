@@ -770,9 +770,59 @@ def main():
     seen = {}
     dedup = []
     dropped = 0
+
+    def _venue_key(s):
+        return re.sub(r"[\s\(\)\[\]·,~\-–—/]+", "", s or "").lower()
+
+    def _near_dup(r):
+        """제목이 살짝 다른 같은 행사: 기간(시작·종료)·지역이 같고, 제목이 한쪽을 포함하며(4자 이상)
+        장소도 한쪽이 다른 쪽을 포함(3자 이상)할 때만 중복으로 본다.
+        예: '[서울시] 2026 서울라이트 광화문 [윤슬 : 시간의 수면]' ↔ '서울라이트 광화문'."""
+        nt = norm_title(r["title"])
+        if len(nt) < 4:
+            return None
+        nv = _venue_key(r.get("venue", ""))
+        if len(nv) < 3:
+            return None
+        for q in dedup:
+            if q["startDate"] != r["startDate"] or q["endDate"] != r["endDate"] or q.get("region") != r.get("region"):
+                continue
+            qt = norm_title(q["title"])
+            if len(qt) < 4 or not (nt in qt or qt in nt):
+                continue
+            qv = _venue_key(q.get("venue", ""))
+            if len(qv) < 3:
+                continue
+            if not (nv in qv or qv in nv):
+                # 같은 장소 권역(공통 접두 3자 이상)까지 허용: '광화문광장 북측' ↔ '광화문광장 일대'
+                lcp = 0
+                for ca, cb in zip(nv, qv):
+                    if ca != cb:
+                        break
+                    lcp += 1
+                if lcp < 3:
+                    continue
+            return q
+        return None
+
+    def _merge_into(keep, drop):
+        """버릴 중복 항목이 가진 빈 필드를 남길 항목에 보강(내용 있는 값은 안 덮음)."""
+        for kk, vv in drop.items():
+            if kk in ("id", "source", "title", "category"):
+                continue
+            if vv in (None, "", []):
+                continue
+            if not keep.get(kk):
+                keep[kk] = vv
+
     for r in allrows:
         k = (norm_title(r["title"]), r["startDate"])
         if k[0] and k in seen:
+            dropped += 1
+            continue
+        near = _near_dup(r)
+        if near is not None:
+            _merge_into(near, r)
             dropped += 1
             continue
         seen[k] = r["id"]
