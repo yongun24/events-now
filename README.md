@@ -4,7 +4,9 @@
 서버비 0원 · 개인정보 0 · 공개 데이터만 담습니다.
 
 - 공개 주소 (GitHub Pages): <https://yongun24.github.io/events-now/events.json>
-- 안내 페이지: <https://yongun24.github.io/events-now/>
+- 안내 페이지(전체 행사 목록): <https://yongun24.github.io/events-now/>
+- 공유 랜딩: <https://yongun24.github.io/events-now/?event=tour-4144229> — `?event=<id>`로 열면 그 행사 카드 한 장(지도 3사·캘린더·공식 링크·앱 설치 배너), 파라미터가 없으면 전체 목록
+- 앱 설치 배너의 스토어 링크: `docs/index.html`의 `STORE_URLS = { googlePlay: '', toss: '' }` 두 값만 채우면 버튼이 바로 스토어로 연결됩니다(지금은 빈 값 → ‘설치 준비중’ 안내).
 - 갱신: GitHub Actions, **매일 07:00 KST** (전날 22:00 UTC) + 수동 실행(`workflow_dispatch`)
 
 ## 수집원
