@@ -1,0 +1,55 @@
+name: Update events
+
+# 지금 행사(3호 앱) — 전국 행사·팝업 데이터(docs/events.json) 매일 무인 갱신
+on:
+  schedule:
+    # 매일 한국시간 07:00 (전날 22:00 UTC)
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-events
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect events (docs/events.json)
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
+          EVENTS_OUT: docs/events.json
+          EVENTS_JSON: docs/events.json
+        run: |
+          python3 collect.py
+          python3 enrich_details.py
+          python3 enrich_images.py
+          python3 enrich_addresses.py
+
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/events.json
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋하지 않습니다."
+          else
+            git commit -m "chore: update events ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            git push
+          fi
