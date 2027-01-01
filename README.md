@@ -1,0 +1,92 @@
+# events-now
+
+피클 미니앱 **`지금 행사`(3호 앱)** 가 읽는 **전국 행사·팝업 데이터(`events.json`)** 를 매일 무인으로 모아 공개하는 저장소입니다.
+서버비 0원 · 개인정보 0 · 공개 데이터만 담습니다.
+
+- 공개 주소 (GitHub Pages): <https://yongun24.github.io/events-now/events.json>
+- 안내 페이지: <https://yongun24.github.io/events-now/>
+- 갱신: GitHub Actions, **매일 07:00 KST** (전날 22:00 UTC) + 수동 실행(`workflow_dispatch`)
+
+## 수집원
+
+| 출처 (`source`) | 내용 | 방법 |
+| --- | --- | --- |
+| `TourAPI` | 한국관광공사 TourAPI 축제·행사 (`eventStartDate=20270101`, `eventEndDate=20270331` → 창은 `collect.py`의 `WINDOW_START/END`) | `KorService2/searchFestival2` + `detailIntro2` (`DATA_GO_KR_API_KEY`) |
+| `KOPIS` | 공연예술통합전산망 공연 (장르별 균등 샘플 127건) | `kopis.or.kr/openApi/restful/pblprfr` 목록·상세 + 공연장(`prfplc`) (`KOPIS_API_KEY`) |
+| `서울시` | 서울문화포털 문화행사 목록·상세 | `culture.seoul.go.kr` 목록 JSON + 상세 HTML (키 없음, HTTPS) |
+| `KINTEX` | 킨텍스 공식 행사 일정 | 공식 엑셀(`downExcel.do`) + 캘린더 JSON + 목록 썸네일 |
+| `COEX` | 코엑스 공식 행사 일정 | `coex.co.kr/event/full-schedules` HTML |
+| `팝업큐레이션` | 팝업스토어 (언론 보도·주최 측 공식 안내로 기간·장소를 확인한 건) | `popup_curated.json` 수동 갱신 |
+
+> 팝업스토어는 공식 오픈 API가 없습니다(popply·popga 등 민간 집계 사이트는 수집 대상에서 제외).
+> 그래서 `팝업큐레이션`만 자동 수집이 아니라 **사람이 확인해 `popup_curated.json`에 적는 수동 큐레이션**입니다.
+> 새 팝업을 넣을 때는 ① 기사 또는 주최 측 공식 안내로 `startDate`·`endDate`·`venue` 확인,
+> ② 주소·좌표는 확인된 값만(모르면 `lat`/`lng`는 `null`), ③ `officialUrl`은 확인에 쓴 기사·공식 안내 링크를 적습니다.
+
+## `events.json` 구조
+
+```jsonc
+{
+  "updatedAt": "2027-01-01T23:05:00+09:00",   // 마지막 갱신 시각 (KST)
+  "totalCount": 414,
+  "sources": { "서울시": 189, "TourAPI": 37, "팝업큐레이션": 30, "KOPIS": 127, "COEX": 27, "KINTEX": 4 },
+  "sourceCollected": { "TourAPI": 37, "KOPIS": 127, "서울시": 189, "KINTEX": 5, "COEX": 27, "팝업큐레이션": 30 },
+  "categories": { "공연": 173, "전시": 100, "문화행사": 46, "축제": 40, "팝업": 30, "박람회": 25 },
+  "window": { "start": "2027-01-01", "end": "2027-03-31" },
+  "events": [
+    {
+      "id": "popup-chiikawa-clinic",            // 행사별 고유 ID (출처-접미사)
+      "title": "치이카와 클리닉 팝업스토어",
+      "category": "팝업",                        // 전시 | 박람회 | 축제 | 공연 | 팝업 | 문화행사
+      "region": "서울",
+      "venue": "더현대 서울 5층 웨이브서울",
+      "address": "서울특별시 영등포구 여의대로 108",
+      "startDate": "2026-11-27", "endDate": "2027-01-10",
+      "priceText": "무료", "isFree": true,        // isFree: true | false | null(모름)
+      "imageUrl": "",                             // 공식 대표 이미지 (없으면 빈 문자열 → 앱은 컬러 썸네일)
+      "officialUrl": "https://...",               // 공식/기사 URL
+      "source": "팝업큐레이션",
+      "lat": 37.5258352, "lng": 126.9283528,      // 모르면 null
+      "timeText": "월~목 10:30~20:00 ...",        // 있을 때만
+      "note": "..."                               // 있을 때만
+    }
+  ]
+}
+```
+
+- 중복 제거: `(제목(숫자·기호 제거), 시작일)`이 같으면 우선순위 `팝업큐레이션 > TourAPI > KOPIS > 서울시 > KINTEX > COEX` 한 건만 남깁니다.
+- 날짜 창(`window`) 안의 행사만 담습니다. 이번 창은 `2027-01-01 ~ 2027-03-31` (새 분기가 시작되면 `collect.py`의 `WINDOW_START`/`WINDOW_END`를 바꿉니다).
+
+## 스크립트
+
+| 파일 | 역할 |
+| --- | --- |
+| `collect.py` | 6개 출처 수집 → 중복 제거 → `docs/events.json` |
+| `enrich_images.py` | 서울시·KINTEX 대표 이미지 보강, 상대경로·배경이미지 같은 비-행사 이미지는 비움 |
+| `enrich_addresses.py` | TourAPI·KOPIS·서울시 상세에서 도로명 주소·좌표 보강 |
+| `popup_curated.json` | 팝업스토어 수동 큐레이션 목록 |
+
+원본 응답 캐시는 `raw/`에만 쓰고 커밋하지 않습니다(`.gitignore`).
+
+## 안전장치
+
+- `DATA_GO_KR_API_KEY` · `KOPIS_API_KEY` 는 GitHub Repository Secret 으로만 보관하며 코드·로그·파일 어디에도 남기지 않습니다(스크립트는 환경변수로만 읽음).
+- `raw/` 캐시와 `tmp/`는 저장소에 올리지 않습니다.
+
+## 직접 실행
+
+```bash
+pip install -r requirements.txt
+DATA_GO_KR_API_KEY=... KOPIS_API_KEY=... \
+  EVENTS_OUT=docs/events.json EVENTS_JSON=docs/events.json \
+  bash -c 'python3 collect.py && python3 enrich_images.py && python3 enrich_addresses.py'
+```
+
+`EVENTS_OUT`/`EVENTS_JSON`을 주지 않으면 기본값(`docs/events.json` 기준 상대경로)으로 동작합니다.
+
+## 한계
+
+- 팝업스토어(`팝업큐레이션`)는 자동 갱신이 아닙니다. `popup_curated.json`의 `updatedAt` 이후 새 팝업·기간 변경은 사람이 반영해야 합니다. 기간이 지난 팝업은 `collect.py`가 날짜 창 기준으로 자동 제외합니다.
+- KOPIS는 1~3월 전체가 아니라 장르별 균등 샘플 127건만 담습니다.
+- 서울 열린데이터광장 OpenAPI(`openapi.seoul.go.kr:8088`)는 http 전용이라 쓰지 않고, 같은 원천 데이터를 주는 서울문화포털(HTTPS)을 씁니다.
+- COEX·KINTEX·일부 팝업은 공식 페이지에 요금이 없어 `priceText="요금 정보 없음"`, `isFree=null`입니다.
