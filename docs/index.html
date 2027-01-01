@@ -862,7 +862,7 @@
         <div class="map-preview" id="mapPreview" hidden></div>
       </div>
       <div class="map-legend" id="mapLegend" aria-hidden="true">
-        <span><i style="--c:var(--c-전시)"></i>전시</span><span><i style="--c:var(--c-공연)"></i>공연</span><span><i style="--c:var(--c-축제)"></i>축제</span><span><i style="--c:var(--c-박람회)"></i>박람회</span><span><i style="--c:var(--c-팝업)"></i>팝업</span><span><i style="--c:var(--c-스타)"></i>스타</span><span><i style="--c:var(--c-문화행사)"></i>문화행사</span>
+        <span><i style="--c:var(--c-공연)"></i>공연</span><span><i style="--c:var(--c-전시)"></i>전시</span><span><i style="--c:var(--c-축제)"></i>축제</span><span><i style="--c:var(--c-박람회)"></i>박람회</span><span><i style="--c:var(--c-팝업)"></i>팝업</span><span><i style="--c:var(--c-스타)"></i>스타</span><span><i style="--c:var(--c-문화행사)"></i>문화행사</span>
       </div>
     </section>
 
@@ -1068,8 +1068,8 @@
   // 웹 버전은 데이터를 인라인하지 않고 GitHub Pages의 ./events.json 을 그대로 불러온다(매일 07:00 KST 자동 갱신분).
   let DATA = null;
   let EVENTS = [];
-  const CATS = ['전체', '팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];
-  const CATS_ALL = ['팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];
+  const CATS = ['전체', '팝업', '스타', '공연', '전시', '축제', '박람회', '문화행사'];
+  const CATS_ALL = ['팝업', '스타', '공연', '전시', '축제', '박람회', '문화행사'];
   // 스타(연예인 공식 홍보 일정) 카테고리에 아직 등록된 일정이 없을 때 보여 줄 빈 상태 문구
   const STAR_EMPTY_TITLE = '아직 등록된 공식 스타 일정이 없어요';
   const STAR_EMPTY_DESC = '매일 오전 7시 후보함에서 새 스타 일정을 찾아 업데이트됩니다.';

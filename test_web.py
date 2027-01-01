@@ -999,14 +999,17 @@ check("web alert legacy: alert.cat.* only -> ignored (all 411 match), key left a
 
 # ================================================================== 스타 카테고리 신설 · 인기순 재배치 (웹)
 # ---- 정적: CATS 순서 · 색상 토큰(라이트/다크) · 범례 · 빈 상태 안내 ----
-check("star web: CATS order is 전체·팝업·스타·전시·공연·축제·박람회·문화행사",
-      "const CATS = ['전체', '팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];" in html
-      and "const CATS_ALL = ['팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];" in html)
+check("star web: CATS order is 전체·팝업·스타·공연·전시·축제·박람회·문화행사",
+      "const CATS = ['전체', '팝업', '스타', '공연', '전시', '축제', '박람회', '문화행사'];" in html
+      and "const CATS_ALL = ['팝업', '스타', '공연', '전시', '축제', '박람회', '문화행사'];" in html)
 check("star web: light --c-스타: #e11d48; and dark --c-스타: #fb7185;",
       re.search(r"--c-팝업: #B8860B;\s*\n\s*--c-스타: #e11d48;\s*\n\s*--c-문화행사: #2E7D6B;", html) is not None
       and re.search(r"--c-팝업: #E3BC55; --c-스타: #fb7185; --c-문화행사: #63B8A5;", html) is not None)
 check("star web: map legend lists 스타 with --c-스타 swatch",
       '<span><i style="--c:var(--c-팝업)"></i>팝업</span><span><i style="--c:var(--c-스타)"></i>스타</span><span><i style="--c:var(--c-문화행사)"></i>문화행사</span>' in html)
+check("star web: map legend puts 공연 before 전시",
+      '<span><i style="--c:var(--c-공연)"></i>공연</span><span><i style="--c:var(--c-전시)"></i>전시</span>' in html
+      and html.index('var(--c-공연)"></i>공연') < html.index('var(--c-전시)"></i>전시'))
 check("star web: empty state has #emptyDesc span",
       '<span id="emptyDesc">검색어나 필터를 바꿔 보세요.</span>' in html)
 check("star web: card/pin/landing/preview read --c-<category> (no hard-coded star CSS needed)",
@@ -1026,7 +1029,7 @@ rs = json.loads(ws.eval(r"""
   var chips = document.getElementById('catChips').innerHTML;
   out.chips = chips;
   out.cats = A.CATS.slice(); out.catsAll = A.CATS_ALL.slice();
-  var order = ['전체', '팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];
+  var order = ['전체', '팝업', '스타', '공연', '전시', '축제', '박람회', '문화행사'];
   out.orderOk = order.every(function(c, i){ return chips.indexOf('data-val="' + c + '"') >= 0 && (i === 0 || chips.indexOf('data-val="' + order[i - 1] + '"') < chips.indexOf('data-val="' + c + '"')); });
   out.chipCount = (chips.match(/data-val="/g) || []).length;
   out.starSwatch = chips.indexOf('<span class="swatch" style="--c:var(--c-스타)"></span>스타') >= 0;
@@ -1049,10 +1052,10 @@ rs = json.loads(ws.eval(r"""
   return JSON.stringify(out);
 })()
 """))
-check("star web: runtime CATS order 전체·팝업·스타·전시·공연·축제·박람회·문화행사",
-      rs["cats"] == ["전체", "팝업", "스타", "전시", "공연", "축제", "박람회", "문화행사"]
-      and rs["catsAll"] == ["팝업", "스타", "전시", "공연", "축제", "박람회", "문화행사"], (rs["cats"], rs["catsAll"]))
-check("star web: chips render in popular order with 스타 between 팝업 and 전시 (8 chips)",
+check("star web: runtime CATS order 전체·팝업·스타·공연·전시·축제·박람회·문화행사",
+      rs["cats"] == ["전체", "팝업", "스타", "공연", "전시", "축제", "박람회", "문화행사"]
+      and rs["catsAll"] == ["팝업", "스타", "공연", "전시", "축제", "박람회", "문화행사"], (rs["cats"], rs["catsAll"]))
+check("star web: chips render in popular order with 스타 between 팝업 and 공연 (8 chips)",
       rs["orderOk"] is True and rs["chipCount"] == 8, (rs["orderOk"], rs["chipCount"]))
 check("star web: 스타 chip has its own swatch --c-스타",
       rs["starSwatch"] is True, rs["chips"][:400])
