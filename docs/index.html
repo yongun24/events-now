@@ -2,62 +2,798 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>지금 행사 · events.json</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>지금 행사 — 전시·박람회·축제·공연·팝업</title>
+<meta name="description" id="metaDesc" content="전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.">
+<link rel="canonical" href="https://yongun24.github.io/events-now/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="지금 행사">
+<meta property="og:title" id="ogTitle" content="지금 행사 — 전시·박람회·축제·공연·팝업">
+<meta property="og:description" id="ogDesc" content="전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.">
+<meta property="og:url" id="ogUrl" content="https://yongun24.github.io/events-now/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" id="twTitle" content="지금 행사 — 전시·박람회·축제·공연·팝업">
+<meta name="twitter:description" id="twDesc" content="전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.">
 <style>
-  :root { --bg:#F6F7F9; --card:#fff; --text:#111214; --quiet:#6B7078; --line:#E7E9EE; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#101114; --card:#1B1D22; --text:#F4F5F7; --quiet:#B6BAC4; --line:#2B2E36; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif; line-height:1.5; }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 60px; }
-  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.02em; }
-  p.lead { color: var(--quiet); margin: 0 0 20px; font-size: 14px; }
-  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-  .card h2 { font-size: 15px; margin: 0 0 8px; }
-  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #5F646C;
+    --faint: #8A9099;
+    --line: #E7E9EE;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --red: #C62828;
+    --red-bg: #FDECEC;
+    --green: #176B43;
+    --green-bg: #E6F4EC;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114; --card: #1B1D22; --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7; --quiet: #B6BAC4; --faint: #828895; --line: #2B2E36;
+      --key: #F4F5F7; --on-key: #111214;
+      --red: #FF8A80; --red-bg: rgb(255 99 88 / .16);
+      --green: #7DDBA4; --green-bg: rgb(70 200 130 / .16);
+    }
+  }
+  .cat-전시 { --c: #6D5BD0; }
+  .cat-박람회 { --c: #1F6FB2; }
+  .cat-축제 { --c: #D9552B; }
+  .cat-공연 { --c: #B3398F; }
+  .cat-팝업 { --c: #B8860B; }
+  .cat-문화행사 { --c: #2E7D6B; }
+  @media (prefers-color-scheme: dark) {
+    .cat-전시 { --c: #9C8FF0; }
+    .cat-박람회 { --c: #6FB1E8; }
+    .cat-축제 { --c: #F08A63; }
+    .cat-공연 { --c: #E389CC; }
+    .cat-팝업 { --c: #E3BC55; }
+    .cat-문화행사 { --c: #63B8A5; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
+  body {
+    background: var(--ground); color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: break-word;
+    font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   a { color: inherit; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
-  th { color: var(--quiet); font-weight: 600; }
-  tr:last-child td, tr:last-child th { border-bottom: 0; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .muted { color: var(--quiet); font-size: 13px; }
+  .wrap { width: 100%; max-width: 600px; margin: 0 auto; padding: 0 14px calc(36px + env(safe-area-inset-bottom)); }
+
+  /* ---------- top ---------- */
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: calc(16px + env(safe-area-inset-top)) 2px 4px; }
+  .brand { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; line-height: 1.15; }
+  .today { font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
+
+  /* ---------- app install promo ---------- */
+  .promo {
+    display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 14px;
+    background: var(--card); border-radius: 20px;
+  }
+  .promo .t { flex: 1; min-width: 0; }
+  .promo b { display: block; font-size: 14px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em; }
+  .promo span { display: block; margin-top: 2px; font-size: 12px; color: var(--quiet); line-height: 1.4; }
+  .promo-btn {
+    flex: 0 0 auto; height: 44px; padding: 0 16px; border-radius: 999px;
+    background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .promo-btn:active { transform: scale(.96); }
+
+  /* ---------- list view ---------- */
+  .page-title { margin: 10px 2px 0; font-size: 18px; font-weight: 800; letter-spacing: -0.015em; }
+  .page-sub { margin: 3px 2px 10px; font-size: 13px; color: var(--quiet); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 10px; padding: 2px 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; height: 44px; padding: 0 15px; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--quiet)); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .chip[aria-pressed="true"] .sw { background: var(--on-key); opacity: .9; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .card {
+    display: flex; align-items: stretch; gap: 12px; padding: 10px;
+    background: var(--card); border-radius: 20px; text-decoration: none;
+  }
+  .card:active { transform: scale(.985); }
+  .thumb {
+    position: relative; flex: 0 0 64px; height: 64px; border-radius: 12px; overflow: hidden;
+    background: var(--c, #555);
+    background-image: radial-gradient(circle at 85% 15%, rgba(255,255,255,.28) 0 22%, transparent 23%), linear-gradient(145deg, var(--c, #555), color-mix(in srgb, var(--c, #555) 62%, #000));
+    color: #fff; display: grid; place-items: center; align-self: center;
+  }
+  .thumb span { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .card-title { font-size: 15px; font-weight: 700; line-height: 1.32; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+  .card-meta { font-size: 12.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .more {
+    margin: 14px auto 4px; display: block; height: 46px; padding: 0 22px; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-weight: 700; font-size: 14px;
+  }
+  .more:active { transform: scale(.97); }
+
+  /* ---------- badges ---------- */
+  .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px;
+    border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--fill); color: var(--quiet); white-space: nowrap;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--quiet)); }
+  .badge.ongoing { background: var(--green-bg); color: var(--green); }
+  .badge.closing { background: var(--red-bg); color: var(--red); }
+  .badge.upcoming { background: var(--fill); color: var(--text); }
+  .badge.free { background: var(--green-bg); color: var(--green); }
+  .badge.src { font-weight: 600; }
+  .badge.cat { background: var(--fill); color: var(--text); }
+
+  /* ---------- detail ---------- */
+  .event { background: var(--card); border-radius: 24px; padding: 14px 16px 18px; margin-top: 12px; }
+  .poster {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden;
+    display: grid; place-items: center; background: var(--c, #555);
+    background-image: radial-gradient(circle at 85% 15%, rgba(255,255,255,.26) 0 20%, transparent 21%), linear-gradient(145deg, var(--c, #555), color-mix(in srgb, var(--c, #555) 60%, #000));
+    color: #fff;
+  }
+  .poster .cat { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+  .title { margin: 12px 0 4px; font-size: 22px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
+  .sub { margin: 0; font-size: 13.5px; color: var(--quiet); }
+  .status { margin: 10px 0 0; font-size: 13.5px; font-weight: 700; }
+  .rows { margin: 14px 0 0; }
+  .row { display: flex; gap: 12px; padding: 9px 0; font-size: 15px; }
+  .row dt { flex: 0 0 62px; color: var(--quiet); font-size: 13px; padding-top: 2px; }
+  .row dd { margin: 0; flex: 1; min-width: 0; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
+  .venue { font-weight: 600; line-height: 1.4; }
+  .addr { margin-top: 3px; font-size: 13.5px; font-weight: 500; color: var(--quiet); line-height: 1.45; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  .loc-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; margin-top: 10px; min-width: 0; }
+  .loc-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    flex: 0 0 auto; height: 44px; padding: 0 11px; border-radius: 12px;
+    background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .loc-chip svg { width: 15px; height: 15px; flex: 0 0 15px; }
+  .loc-chip:active { transform: scale(.96); }
+  .loc-chip.done { color: var(--green); }
+  .map-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; flex: 0 0 auto; min-width: 0; }
+  .map-btn {
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 12px; background: var(--fill);
+    transition: transform 120ms ease-out;
+  }
+  .map-btn:active { transform: scale(.96); }
+  .map-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; }
+  .map-ico svg { display: block; width: 18px; height: 18px; }
+  .map-ico.naver { background: #03C75A; }
+  .map-ico.kakao { background: #FEE500; }
+  .map-ico.google { background: #fff; border: 1px solid #D7DBE0; }
+  .contact-link { color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .blocks { margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  .block { background: var(--fill); border-radius: 14px; padding: 12px 14px; }
+  .block h4 { margin: 0 0 6px; font-size: 13px; font-weight: 800; color: var(--quiet); letter-spacing: -0.01em; }
+  .block p { margin: 0; font-size: 14px; line-height: 1.62; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; margin-top: 18px; }
+  .open-link {
+    flex: 1; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 700; text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .open-link:active { transform: scale(.97); }
+  .open-link svg { width: 16px; height: 16px; }
+  .cal { margin-top: 14px; }
+  .cal-label { margin: 0 2px 7px; font-size: 13px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .cal-label span { font-size: 12px; font-weight: 500; color: var(--quiet); }
+  .cal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cal-link {
+    min-width: 0; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--fill); color: var(--text); font-size: 14.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .cal-link:active { transform: scale(.97); }
+  .cal-link svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  .back { margin: 18px 0 0; text-align: center; }
+  .back a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 46px; padding: 0 20px; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 14px; font-weight: 700; text-decoration: none;
+  }
+  .src { margin: 14px 2px 0; font-size: 12px; color: var(--quiet); line-height: 1.6; }
+
+  /* ---------- states / footer / toast ---------- */
+  .state { background: var(--card); border-radius: 20px; padding: 28px 18px; text-align: center; margin-top: 12px; }
+  .state b { display: block; font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .state span { display: block; font-size: 13.5px; color: var(--quiet); line-height: 1.5; }
+  .state-btn {
+    display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; height: 46px; padding: 0 20px;
+    border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 700; text-decoration: none;
+  }
+  .foot { margin-top: 20px; padding: 0 4px; font-size: 11.5px; line-height: 1.65; color: var(--quiet); }
+  .foot p { margin: 0 0 4px; }
+  .foot a { color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90;
+    max-width: calc(100% - 28px); width: max-content; padding: 12px 16px; border-radius: 16px;
+    background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 600; line-height: 1.45;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .22);
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>지금 행사 · events.json</h1>
-  <p class="lead">전국 행사·팝업 데이터를 매일 아침 자동으로 모아 공개합니다.</p>
-
-  <div class="card">
-    <h2>바로가기</h2>
-    <p style="margin:0"><a href="./events.json"><code>events.json</code></a></p>
-  </div>
-
-  <div class="card">
-    <h2>수집원</h2>
-    <table>
-      <tr><th>출처</th><th class="num">건수</th></tr>
-      <tbody id="srcRows"><tr><td colspan="2" class="muted">events.json을 불러오는 중…</td></tr></tbody>
-    </table>
-    <p class="muted" id="meta" style="margin:10px 0 0"></p>
-  </div>
-
-  <div class="card">
-    <h2>갱신</h2>
-    <p style="margin:0" class="muted">GitHub Actions · 매일 07:00 KST (전날 22:00 UTC) · 수동 실행(workflow_dispatch) 지원</p>
-  </div>
+  <main id="app"><div class="state"><b>지금 행사</b><span>불러오는 중…</span></div></main>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-fetch('./events.json').then(function (r) { return r.json(); }).then(function (d) {
-  var rows = Object.keys(d.sources || {}).sort(function (a, b) { return d.sources[b] - d.sources[a]; }).map(function (k) {
-    return '<tr><td>' + k + '</td><td class="num">' + d.sources[k] + '</td></tr>';
-  }).join('');
-  document.getElementById('srcRows').innerHTML = rows;
-  document.getElementById('meta').textContent = '전체 ' + d.totalCount + '건 · 갱신 ' + d.updatedAt + ' · 기간 ' + (d.window ? d.window.start + ' ~ ' + d.window.end : '');
-}).catch(function () {
-  document.getElementById('srcRows').innerHTML = '<tr><td colspan="2" class="muted">events.json을 불러오지 못했습니다. <a href="./events.json">파일 직접 열기</a></td></tr>';
-});
+(function () {
+  'use strict';
+
+  // ★ 출시되면 아래 두 값만 채우면 배너 버튼이 바로 스토어로 연결됩니다. (빈 값이면 '설치 준비중' 안내)
+  var STORE_URLS = {
+    googlePlay: '', // 예: 'https://play.google.com/store/apps/details?id=...'
+    toss: ''        // 예: 'https://toss.im/...' (앱인토스 미니앱 주소)
+  };
+  var SHARE_BASE = 'https://yongun24.github.io/events-now/';
+  var CATS = ['전시', '박람회', '축제', '공연', '팝업', '문화행사'];
+  var SOURCE_LABEL = { TourAPI: '한국관광공사', KOPIS: 'KOPIS', '서울시': '서울시', KINTEX: 'KINTEX', COEX: 'COEX' };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var PAGE = 60;
+  var RANK = { closing: 0, ongoing: 1, upcoming: 2, ended: 9 };
+
+  var EVENTS = [];
+  var DATA = null;
+  var view = { cat: '전체', shown: PAGE };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) {
+    var s = String(u == null ? '' : u).trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
+
+  // ---------- date helpers (Asia/Seoul) ----------
+  function seoulToday() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      return d.toISOString().slice(0, 10);
+    }
+  }
+  var TODAY = seoulToday();
+  function dayNum(s) { return Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000); }
+  function diffDays(a, b) { return dayNum(b) - dayNum(a); }
+  function parseDate(s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function addDays(s, n) { var d = parseDate(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function fmtShort(s) {
+    var d = parseDate(s);
+    return (d.getUTCMonth() + 1) + '.' + d.getUTCDate() + '.(' + WD[d.getUTCDay()] + ')';
+  }
+  function fmtRange(a, b) {
+    if (!b || a === b) return fmtShort(a);
+    var da = parseDate(a), db = parseDate(b);
+    if (da.getUTCFullYear() !== db.getUTCFullYear()) return da.getUTCFullYear() + '.' + fmtShort(a) + ' – ' + db.getUTCFullYear() + '.' + fmtShort(b);
+    return fmtShort(a) + ' – ' + fmtShort(b);
+  }
+  function fmtToday() {
+    var d = parseDate(TODAY);
+    return d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 ' + WD[d.getUTCDay()] + '요일';
+  }
+  function statusOf(ev, today) {
+    var dEnd = diffDays(today, ev.endDate), dStart = diffDays(today, ev.startDate);
+    if (dEnd < 0) return { key: 'ended', label: '종료', dEnd: dEnd, dStart: dStart };
+    if (dStart > 0) return { key: 'upcoming', label: 'D-' + dStart, dEnd: dEnd, dStart: dStart };
+    if (dEnd <= 3) return { key: 'closing', label: dEnd === 0 ? '곧 마감 · 오늘까지' : '곧 마감 · D-' + dEnd, dEnd: dEnd, dStart: dStart };
+    return { key: 'ongoing', label: '진행중', dEnd: dEnd, dStart: dStart };
+  }
+  function statusLine(ev) {
+    var st = statusOf(ev, TODAY);
+    if (st.key === 'upcoming') return 'D-' + st.dStart + ' · ' + fmtShort(ev.startDate) + ' 시작';
+    if (st.key === 'closing') return '곧 마감 · ' + (st.dEnd === 0 ? '오늘까지' : st.dEnd + '일 남음');
+    if (st.key === 'ongoing') return '진행중 · ' + st.dEnd + '일 남음';
+    return '종료';
+  }
+
+  // ---------- store link ----------
+  function storeUrl() {
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    var android = /Android/i.test(ua);
+    if (STORE_URLS.googlePlay && (android || !STORE_URLS.toss)) return STORE_URLS.googlePlay;
+    if (STORE_URLS.toss && !android) return STORE_URLS.toss;
+    return STORE_URLS.googlePlay || STORE_URLS.toss || '';
+  }
+  function storeLabel() { return storeUrl() ? '앱 열기' : '설치 준비중'; }
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3400);
+  }
+  function openStore() {
+    var url = storeUrl();
+    if (!url) {
+      showToast('구글 플레이·토스 미니앱 출시 준비 중이에요. 출시되면 이 버튼이 스토어로 바로 연결됩니다!');
+      return;
+    }
+    window.location.href = url;
+  }
+
+  // ---------- map / tel / calendar helpers ----------
+  function mapQuery(ev) { return (ev && (ev.address || ev.venue)) || ''; }
+  function mapUrl(ev) { return 'https://map.naver.com/p/search/' + encodeURIComponent(mapQuery(ev)); }
+  function kakaoMapUrl(ev) {
+    var name = ev && ev.venue, lat = ev && ev.lat, lng = ev && ev.lng;
+    var hasCoord = lat !== undefined && lat !== null && lat !== '' && lng !== undefined && lng !== null && lng !== '' && isFinite(Number(lat)) && isFinite(Number(lng));
+    if (name && hasCoord) return 'https://map.kakao.com/link/map/' + encodeURIComponent(name) + ',' + String(lat) + ',' + String(lng);
+    return 'https://map.kakao.com/link/search/' + encodeURIComponent(mapQuery(ev));
+  }
+  function googleMapUrl(ev) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery(ev)); }
+  function telHref(contact) {
+    var s = String(contact == null ? '' : contact).trim();
+    if (!s || /[\/,·\n]/.test(s) || /[^0-9+\-() .]/.test(s)) return '';
+    var digits = s.replace(/[^0-9]/g, '');
+    if (digits.length < 5 || digits.length > 15) return '';
+    var num = s.replace(/[()\s]/g, '');
+    return /^\+?[0-9][0-9\-]{5,18}$/.test(num) ? 'tel:' + num : '';
+  }
+  function shareUrl(ev) { return SHARE_BASE + '?event=' + encodeURIComponent(ev.id); }
+  function compactDate(s) { return String(s || '').slice(0, 10).replace(/-/g, ''); }
+  function calEndExclusive(ev) { return addDays(ev.endDate || ev.startDate, 1); }
+  function calPrice(ev) {
+    var p = ev.priceText || '요금 정보 없음';
+    if (ev.isFree === true && !/무료/.test(p)) p += ' (무료)';
+    return p;
+  }
+  function calLocation(ev) { return (ev.venue || '장소 확인 필요') + (ev.address ? ' · ' + ev.address : '') + ' (' + ev.region + ')'; }
+  function calDetails(ev) {
+    var rows = [];
+    rows.push('기간: ' + ev.startDate + ' ~ ' + (ev.endDate || ev.startDate));
+    rows.push('장소: ' + (ev.venue || '장소 확인 필요') + (ev.address ? ' · ' + ev.address : '') + ' · ' + ev.region);
+    rows.push('요금: ' + calPrice(ev));
+    if (ev.timeText) rows.push('시간: ' + ev.timeText);
+    if (ev.officialUrl) rows.push('공식 페이지: ' + ev.officialUrl);
+    rows.push('출처: ' + (SOURCE_LABEL[ev.source] || ev.source || '정보 없음'));
+    return rows.join('\n');
+  }
+  function gcalUrl(ev) {
+    var params = [
+      'action=TEMPLATE',
+      'text=' + encodeURIComponent(ev.title || '행사'),
+      'dates=' + compactDate(ev.startDate) + '/' + compactDate(calEndExclusive(ev)),
+      'details=' + encodeURIComponent(calDetails(ev)),
+      'location=' + encodeURIComponent(calLocation(ev))
+    ];
+    return 'https://calendar.google.com/calendar/render?' + params.join('&');
+  }
+  function icsEsc(s) {
+    return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
+  }
+  function utf8CharLen(cp) { return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4; }
+  function icsFold(line) {
+    var s = String(line), parts = [], cur = '', bytes = 0;
+    for (var i = 0; i < s.length; i++) {
+      var cp = s.codePointAt(i), step = cp > 0xFFFF ? 2 : 1, ch = s.substr(i, step), b = utf8CharLen(cp);
+      if (bytes + b > 75) { parts.push(cur); cur = ' '; bytes = 1; }
+      cur += ch; bytes += b;
+      if (step === 2) i++;
+    }
+    parts.push(cur);
+    return parts.join('\r\n');
+  }
+  function buildICS(ev, now) {
+    var end = ev.endDate || ev.startDate;
+    var dt = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+    var stamp = dt.getUTCFullYear() + pad2(dt.getUTCMonth() + 1) + pad2(dt.getUTCDate()) + 'T' +
+      pad2(dt.getUTCHours()) + pad2(dt.getUTCMinutes()) + pad2(dt.getUTCSeconds()) + 'Z';
+    var uid = String(ev.id || 'event').replace(/[^A-Za-z0-9._-]/g, '-') + '-' + compactDate(ev.startDate) + '@nowevents.kr';
+    var lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NowEvents//KR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:' + icsEsc(uid),
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + compactDate(ev.startDate),
+      'DTEND;VALUE=DATE:' + compactDate(addDays(end, 1)),
+      'SUMMARY:' + icsEsc(ev.title || '행사'),
+      'LOCATION:' + icsEsc(calLocation(ev)),
+      'DESCRIPTION:' + icsEsc(calDetails(ev))
+    ];
+    if (ev.officialUrl) lines.push('URL:' + String(ev.officialUrl).replace(/[\r\n]/g, ''));
+    lines.push('END:VEVENT', 'END:VCALENDAR');
+    return lines.map(icsFold).join('\r\n') + '\r\n';
+  }
+  function icsFileName(ev) {
+    var t = String(ev.title || '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    t = t.replace(/^[.\s]+|[.\s]+$/g, '');
+    if (t.length > 50) {
+      t = t.slice(0, 50);
+      if (/[\uD800-\uDBFF]$/.test(t)) t = t.slice(0, -1);
+      t = t.trim();
+    }
+    if (!t) t = '행사';
+    return t + '_' + compactDate(ev.startDate) + '.ics';
+  }
+  var icsBlobUrl = null;
+  function releaseIcsUrl() {
+    if (icsBlobUrl) { try { URL.revokeObjectURL(icsBlobUrl); } catch (e) {} icsBlobUrl = null; }
+  }
+  function setIcsLink(ev) {
+    var a = $('icsLink');
+    if (!a) return;
+    a.setAttribute('download', icsFileName(ev));
+    releaseIcsUrl();
+    try {
+      if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) throw new Error('blob unsupported');
+      var blob = new Blob([buildICS(ev)], { type: 'text/calendar;charset=utf-8' });
+      icsBlobUrl = URL.createObjectURL(blob);
+      a.href = icsBlobUrl;
+    } catch (e) {
+      a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(buildICS(ev));
+    }
+  }
+
+  // ---------- address copy ----------
+  var copyTimer = null;
+  function markAddrCopied() {
+    var btn = $('copyAddr');
+    if (!btn) return;
+    btn.textContent = '복사됨 ✓';
+    btn.classList.add('done');
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      var b = $('copyAddr');
+      if (b) { b.textContent = '주소 복사'; b.classList.remove('done'); }
+    }, 1600);
+  }
+  function markAddrCopyFail() {
+    var btn = $('copyAddr');
+    if (!btn) return;
+    btn.textContent = '길게 눌러 복사';
+    btn.classList.remove('done');
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      var b = $('copyAddr');
+      if (b) { b.textContent = '주소 복사'; b.classList.remove('done'); }
+    }, 2200);
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyAddress(text) {
+    var t = String(text == null ? '' : text);
+    if (!t) return false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        var p = navigator.clipboard.writeText(t);
+        if (p && typeof p.then === 'function') {
+          p.then(markAddrCopied, function () { if (fallbackCopy(t)) markAddrCopied(); else markAddrCopyFail(); });
+          return true;
+        }
+        markAddrCopied();
+        return true;
+      }
+    } catch (e) {}
+    if (fallbackCopy(t)) { markAddrCopied(); return true; }
+    markAddrCopyFail();
+    return false;
+  }
+
+  // ---------- html pieces ----------
+  var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>';
+  var ICON_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+  var ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
+  var ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>';
+
+  function topHTML() {
+    return '<div class="top"><a class="brand" href="./">지금 행사</a><span class="today">' + esc(fmtToday()) + '</span></div>';
+  }
+  function promoHTML(pos) {
+    return '<aside class="promo' + (pos === 'bottom' ? ' promo-bottom' : '') + '" aria-label="지금 행사 앱 안내">' +
+      '<div class="t"><b>지금 행사 앱에서 관심 분야 새 행사 알림 받기</b><span>전시·공연·축제를 골라 두면 새로 열린 행사만 알려드려요.</span></div>' +
+      '<button type="button" class="promo-btn" data-store>' + esc(storeLabel()) + '</button>' +
+      '</aside>';
+  }
+  function footerHTML() {
+    if (!DATA) return '';
+    var srcs = DATA.sources || {};
+    var srcText = Object.keys(srcs).sort(function (a, b) { return srcs[b] - srcs[a]; }).map(function (k) { return k + ' ' + srcs[k]; }).join(' · ');
+    return '<footer class="foot">' +
+      '<p>전체 ' + esc(DATA.totalCount) + '개 · 갱신 ' + esc(String(DATA.updatedAt || '').replace('T', ' ').slice(0, 16)) + '</p>' +
+      '<p>자료 출처: ' + esc(srcText) + '</p>' +
+      '<p><a href="./events.json">events.json</a></p>' +
+      '</footer>';
+  }
+  function catClass(c) { return 'cat-' + (CATS.indexOf(c) >= 0 ? c : '문화행사'); }
+
+  function badgesHTML(ev, st) {
+    return '<div class="badges">' +
+      '<span class="badge cat"><i class="sw ' + catClass(ev.category) + '"></i>' + esc(ev.category || '행사') + '</span>' +
+      '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(st.label) + '</span>' +
+      (ev.isFree === true ? '<span class="badge free">무료</span>' : '') +
+      '<span class="badge src">' + esc(SOURCE_LABEL[ev.source] || ev.source) + '</span>' +
+      '</div>';
+  }
+
+  function compare(a, b) {
+    var sa = statusOf(a, TODAY), sb = statusOf(b, TODAY);
+    if (RANK[sa.key] !== RANK[sb.key]) return RANK[sa.key] - RANK[sb.key];
+    if (sa.key === 'upcoming') {
+      if (a.startDate !== b.startDate) return a.startDate < b.startDate ? -1 : 1;
+    } else if (a.endDate !== b.endDate) {
+      return a.endDate < b.endDate ? -1 : 1;
+    }
+    return String(a.title).localeCompare(String(b.title), 'ko');
+  }
+
+  function cardHTML(ev, st) {
+    var img = safeUrl(ev.imageUrl);
+    return '<li><a class="card" href="?event=' + encodeURIComponent(ev.id) + '">' +
+      '<div class="thumb ' + catClass(ev.category) + '">' +
+        '<span>' + esc(ev.category || '') + '</span>' +
+        (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-title">' + esc(ev.title) + '</div>' +
+        '<div class="card-meta">' + esc(fmtRange(ev.startDate, ev.endDate)) + ' · ' + esc(ev.region || '') + '</div>' +
+        '<div class="card-meta">' + esc(ev.venue || '') + '</div>' +
+        '<div class="card-badges">' +
+          '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(st.label) + '</span>' +
+          (ev.isFree === true ? '<span class="badge free">무료</span>' : '') +
+          '<span class="badge src">' + esc(SOURCE_LABEL[ev.source] || ev.source) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '</a></li>';
+  }
+
+  function chipsHTML() {
+    var all = ['전체'].concat(CATS);
+    return '<div class="chips" role="group" aria-label="행사 분류">' + all.map(function (c) {
+      return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (view.cat === c ? 'true' : 'false') + '">' +
+        (c === '전체' ? '' : '<span class="sw ' + catClass(c) + '"></span>') + esc(c) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function visibleList() {
+    return EVENTS.filter(function (e) { return statusOf(e, TODAY).key !== 'ended'; }).sort(compare);
+  }
+
+  function renderList() {
+    var all = visibleList();
+    var list = view.cat === '전체' ? all : all.filter(function (e) { return e.category === view.cat; });
+    var slice = list.slice(0, view.shown);
+    var remain = list.length - view.shown;
+    var html = topHTML() + promoHTML('top') +
+      '<h1 class="page-title">지금 볼 수 있는 행사</h1>' +
+      '<p class="page-sub">' + esc(fmtToday()) + ' 기준 <b>' + all.length + '</b>개 · 마감 임박 · 진행중 · 곧 시작 순</p>' +
+      chipsHTML() +
+      '<ul class="list">' + slice.map(function (ev) { return cardHTML(ev, statusOf(ev, TODAY)); }).join('') + '</ul>' +
+      (remain > 0 ? '<button type="button" class="more" id="moreBtn">더 보기 (' + remain + '개)</button>' : '') +
+      promoHTML('bottom') + footerHTML();
+    $('app').innerHTML = html;
+    document.title = '지금 행사 — 전시·박람회·축제·공연·팝업';
+  }
+
+  function mapLinksHTML(ev) {
+    return '<div class="map-group" role="group" aria-label="지도에서 보기">' +
+      '<a class="map-btn" href="' + esc(mapUrl(ev)) + '" target="_blank" rel="noopener" aria-label="네이버 지도로 열기" title="네이버 지도로 열기">' +
+        '<span class="map-ico naver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 17.2V6.8l8 10.4V6.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>' +
+      '<a class="map-btn" href="' + esc(kakaoMapUrl(ev)) + '" target="_blank" rel="noopener" aria-label="카카오맵으로 열기" title="카카오맵으로 열기">' +
+        '<span class="map-ico kakao" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2c-.3 0-.6-.1-.85-.3C9.3 18.3 6 15.3 6 10.9a6 6 0 0 1 12 0c0 4.4-3.3 7.4-5.15 9-.25.2-.55.3-.85.3z" fill="#3C1E1E"/><circle cx="12" cy="10.7" r="2.2" fill="#FEE500"/></svg></span></a>' +
+      '<a class="map-btn" href="' + esc(googleMapUrl(ev)) + '" target="_blank" rel="noopener" aria-label="구글 지도로 열기" title="구글 지도로 열기">' +
+        '<span class="map-ico google" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="mapGPin"><path d="M12 21.1c-.32 0-.63-.11-.89-.31C9.15 19.1 5 15.4 5 10.2a7 7 0 0 1 14 0c0 5.2-4.15 8.9-6.11 10.59-.26.2-.57.31-.89.31z"/></clipPath></defs><g clip-path="url(#mapGPin)"><rect x="3" y="2" width="9.5" height="9.5" fill="#4285F4"/><rect x="12" y="2" width="9.5" height="9.5" fill="#EA4335"/><rect x="3" y="11.5" width="9.5" height="11" fill="#34A853"/><rect x="12" y="11.5" width="9.5" height="11" fill="#FBBC04"/><circle cx="12" cy="10.2" r="2.4" fill="#fff"/></g></svg></span></a>' +
+      '</div>';
+  }
+
+  function rowHTML(label, value) {
+    return '<div class="row"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
+  }
+
+  function detailHTML(ev) {
+    var st = statusOf(ev, TODAY);
+    var img = safeUrl(ev.imageUrl);
+    var official = safeUrl(ev.officialUrl);
+    var h = '<article class="event">';
+    h += '<div class="poster ' + catClass(ev.category) + '">' +
+      '<span class="cat">' + esc(ev.category || '행사') + '</span>' +
+      (img ? '<img src="' + esc(img) + '" alt="' + esc(ev.title || '행사') + ' 포스터" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+      '</div>';
+    h += badgesHTML(ev, st);
+    h += '<h1 class="title">' + esc(ev.title) + '</h1>';
+    h += '<p class="sub">' + esc(ev.region || '') + (ev.venue ? ' · ' + esc(ev.venue) : '') + '</p>';
+    h += '<p class="status" style="color:' + (st.key === 'closing' ? 'var(--red)' : st.key === 'ongoing' ? 'var(--green)' : 'var(--text)') + '">' + esc(statusLine(ev)) + '</p>';
+
+    var rows = [];
+    rows.push('<div class="row"><dt>장소</dt><dd>' +
+      '<div class="venue">' + esc(ev.venue || '정보 없음') + '</div>' +
+      (ev.address ? '<div class="addr" id="addrText">' + esc(ev.address) + '</div>' : '') +
+      '<div class="loc-actions">' +
+        (ev.address ? '<button type="button" class="loc-chip" id="copyAddr" aria-label="주소 복사">' + ICON_COPY + '주소 복사</button>' : '') +
+        mapLinksHTML(ev) +
+      '</div></dd></div>');
+    rows.push(rowHTML('기간', fmtRange(ev.startDate, ev.endDate) + ' (' + String(ev.startDate).replace(/-/g, '.') + ' ~ ' + String(ev.endDate || ev.startDate).replace(/-/g, '.') + ')'));
+    if (ev.region) rows.push(rowHTML('지역', ev.region));
+    if (ev.subway) rows.push(rowHTML('지하철', ev.subway));
+    rows.push(rowHTML('요금', calPrice(ev)));
+    if (ev.timeText) rows.push(rowHTML('시간', ev.timeText));
+    if (ev.runtime) rows.push(rowHTML('러닝타임', ev.runtime));
+    if (ev.targetText) rows.push(rowHTML('대상/연령', ev.targetText));
+    if (ev.genre) rows.push(rowHTML('분야', ev.genre));
+    if (ev.cast) rows.push(rowHTML('출연진', ev.cast));
+    if (ev.crew) rows.push(rowHTML('제작진', ev.crew));
+    if (ev.organizer) rows.push(rowHTML('주최/기획', ev.organizer));
+    if (ev.bookingText) rows.push(rowHTML('예매', ev.bookingText));
+    if (ev.contact) {
+      var tel = telHref(ev.contact);
+      rows.push('<div class="row"><dt>문의</dt><dd>' + (tel ? '<a class="contact-link" href="' + esc(tel) + '">' + esc(ev.contact) + '</a>' : esc(ev.contact)) + '</dd></div>');
+    }
+    rows.push(rowHTML('출처', SOURCE_LABEL[ev.source] || ev.source || '정보 없음'));
+    h += '<div class="rows">' + rows.join('') + '</div>';
+
+    var blocks = [];
+    if (ev.program) blocks.push('<section class="block"><h4>프로그램</h4><p>' + esc(ev.program) + '</p></section>');
+    if (ev.description) blocks.push('<section class="block"><h4>상세 소개</h4><p>' + esc(ev.description) + '</p></section>');
+    if (blocks.length) h += '<div class="blocks">' + blocks.join('') + '</div>';
+
+    if (official) {
+      h += '<div class="actions"><a class="open-link" href="' + esc(official) + '" target="_blank" rel="noopener">공식 페이지·예매 열기' + ICON_EXT + '</a></div>';
+    }
+    h += '<div class="cal"><p class="cal-label">내 캘린더에 저장 <span>행사 기간 전체 · 종일 일정</span></p>' +
+      '<div class="cal-row">' +
+        '<a class="cal-link" href="' + esc(gcalUrl(ev)) + '" target="_blank" rel="noopener">' + ICON_CAL + '구글 캘린더</a>' +
+        '<a class="cal-link" id="icsLink" href="#" download="' + esc(icsFileName(ev)) + '">' + ICON_DL + '.ics 저장</a>' +
+      '</div></div>';
+    h += '</article>';
+    h += '<p class="back"><a href="./">다른 행사 더 보기 →</a></p>';
+    h += '<p class="src">' + esc('자료 기준 ' + String(DATA && DATA.updatedAt || '').replace('T', ' ').slice(0, 16)) + ' · 공개 데이터 기반 안내입니다. 운영 시간·휴관일은 공식 페이지에서 확인해 주세요.</p>';
+    return h;
+  }
+
+  function setContent(id, text) {
+    var el = $(id);
+    if (el) el.setAttribute('content', text);
+  }
+  function setMeta(ev) {
+    var desc = statusLine(ev) + ' · ' + fmtRange(ev.startDate, ev.endDate) + ' · ' + (ev.venue || '') + (ev.address ? ' ' + ev.address : '');
+    if (desc.length > 160) desc = desc.slice(0, 159) + '…';
+    var title = (ev.title || '행사') + ' · 지금 행사';
+    document.title = title;
+    setContent('ogTitle', title);
+    setContent('ogDesc', desc);
+    setContent('twTitle', title);
+    setContent('twDesc', desc);
+    setContent('metaDesc', desc);
+    setContent('ogUrl', shareUrl(ev));
+    var canon = document.querySelector('link[rel="canonical"]');
+    if (canon && canon.setAttribute) canon.setAttribute('href', shareUrl(ev));
+  }
+
+  function renderDetail(ev) {
+    setMeta(ev);
+    var html = topHTML() + promoHTML('top') + detailHTML(ev) + promoHTML('bottom') + footerHTML();
+    $('app').innerHTML = html;
+    setIcsLink(ev);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function renderMissing() {
+    var html = topHTML() + promoHTML('top') +
+      '<div class="state"><b>행사를 찾을 수 없어요</b><span>기간이 끝났거나 주소가 바뀌었을 수 있어요.</span>' +
+      '<a class="state-btn" href="./">지금 볼 수 있는 행사 보기</a></div>' + promoHTML('bottom') + footerHTML();
+    $('app').innerHTML = html;
+  }
+  function renderError() {
+    var html = topHTML() + promoHTML('top') +
+      '<div class="state"><b>행사 정보를 불러오지 못했어요</b><span>잠시 뒤 다시 열거나 <a href="./events.json">events.json</a>을 확인해 주세요.</span>' +
+      '<a class="state-btn" href="./">목록으로 돌아가기</a></div>' + promoHTML('bottom');
+    $('app').innerHTML = html;
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-store]')) { openStore(); return; }
+    var chip = t.closest('.chip[data-cat]');
+    if (chip) {
+      view.cat = chip.getAttribute('data-cat') || '전체';
+      view.shown = PAGE;
+      renderList();
+      return;
+    }
+    if (t.closest('#moreBtn')) { view.shown += PAGE; renderList(); return; }
+    if (t.closest('#copyAddr')) {
+      var addr = $('addrText');
+      copyAddress(addr ? addr.textContent : '');
+      return;
+    }
+  });
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('pagehide', releaseIcsUrl);
+  }
+
+  // 테스트용 훅
+  if (typeof window !== 'undefined') {
+    window.__nowLanding = {
+      STORE_URLS: STORE_URLS, SHARE_BASE: SHARE_BASE, catClass: catClass,
+      statusOf: statusOf, statusLine: statusLine, fmtRange: fmtRange, calPrice: calPrice, calLocation: calLocation,
+      gcalUrl: gcalUrl, buildICS: buildICS, icsFileName: icsFileName, mapUrl: mapUrl, kakaoMapUrl: kakaoMapUrl, googleMapUrl: googleMapUrl,
+      telHref: telHref, shareUrl: shareUrl, detailHTML: detailHTML, cardHTML: cardHTML, promoHTML: promoHTML, storeUrl: storeUrl, storeLabel: storeLabel,
+      TODAY: TODAY
+    };
+  }
+
+  // ---------- boot ----------
+  function queryParam(name) {
+    var q = (typeof window !== 'undefined' && window.location && window.location.search) || '';
+    if (q.charAt(0) === '?') q = q.slice(1);
+    if (!q) return '';
+    var parts = q.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split('=');
+      var k = '';
+      try { k = decodeURIComponent((kv[0] || '').replace(/\+/g, ' ')); } catch (e) { k = kv[0] || ''; }
+      if (k !== name) continue;
+      try { return decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); } catch (e2) { return kv[1] || ''; }
+    }
+    return '';
+  }
+  function boot() {
+    var id = queryParam('event');
+    if (typeof fetch !== 'function') { renderError(); return; }
+    fetch('./events.json').then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      DATA = d;
+      EVENTS = (d && d.events) || [];
+      if (id) {
+        var ev = null;
+        for (var i = 0; i < EVENTS.length; i++) { if (EVENTS[i].id === id) { ev = EVENTS[i]; break; } }
+        if (ev) renderDetail(ev); else renderMissing();
+      } else {
+        renderList();
+      }
+    }).catch(function () { renderError(); });
+  }
+  if (typeof document !== 'undefined' && document.getElementById && !(typeof window !== 'undefined' && window.__skipBoot)) {
+    boot();
+  }
+})();
 </script>
 </body>
 </html>
