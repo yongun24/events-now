@@ -29,7 +29,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # 공식 API(TourAPI·KOPIS·서울시·KINTEX·COEX) 중 한곳이 일시 타임아웃으로 실패해도
+      # 뒤의 RSS 후보 수집·Gemini 검증·커밋 단계는 계속 돈다 (실패한 소스는 다음 날 갱신).
+      # collect.py 는 끝까지 성공했을 때만 docs/events.json 을 덮어쓴다.
       - name: Collect events (docs/events.json)
+        continue-on-error: true
         env:
           DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
           KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
