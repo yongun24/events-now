@@ -554,6 +554,7 @@ def collect_kintex():
             "lat": KINTEX_LAT, "lng": KINTEX_LNG,
             "address": KINTEX_ADDR,
             "organizer": r.get("주최기관", "") or r.get("주관기관", ""),
+            "parking": True, "parkingText": ED.PARKING_FACILITY_PAID,   # 킨텍스 주차장
         })
     print("  KINTEX excel rows:", len(out))
     # 캘린더 JSON에서 엑셀에 없는 행사 보강
@@ -605,6 +606,7 @@ def collect_kintex():
             "source": "KINTEX",
             "lat": KINTEX_LAT, "lng": KINTEX_LNG,
             "address": KINTEX_ADDR,
+            "parking": True, "parkingText": ED.PARKING_FACILITY_PAID,   # 킨텍스 주차장
         })
     print("  KINTEX calendar extras:", extra)
     # 공식 행사 목록(list.do)의 썸네일로 대표 이미지 보강(제목 키로 매칭)
@@ -698,6 +700,7 @@ def collect_coex():
                 "source": "COEX",
                 "lat": COEX_LAT, "lng": COEX_LNG,
                 "address": COEX_ADDR,
+                "parking": True, "parkingText": ED.PARKING_FACILITY_PAID,   # 코엑스 지하주차장
             })
         if fresh == 0 or len(blocks) < 12:
             break
@@ -742,6 +745,12 @@ def collect_popup_curated():
         for k in ("timeText", "description", "note"):
             if it.get(k):
                 row[k] = it[k]
+        # 주차: 큐레이션 설명에 주차 안내가 있을 때만
+        _p, _pt = ED.text_parking(row.get("description", ""))
+        if _pt:
+            if _p is not None:
+                row["parking"] = _p
+            row["parkingText"] = _pt
         out.append(row)
     print("  popup curated items:", len(out))
     return out

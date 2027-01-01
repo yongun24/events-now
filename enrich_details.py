@@ -33,7 +33,8 @@ TOUR_COMMON_URL = "https://apis.data.go.kr/B551011/KorService2/detailCommon2"
 
 # 상세 시트·events.json 에서 쓰는 상세 필드
 DETAIL_FIELDS = ("cast", "crew", "runtime", "timeText", "targetText", "organizer",
-                 "contact", "description", "program", "bookingText", "subway")
+                 "contact", "description", "program", "bookingText", "subway",
+                 "parking", "parkingText")
 
 
 def clean_text(s):
@@ -65,6 +66,121 @@ def _dedupe_join(vals):
     return ", ".join(seen)
 
 
+# ------------------------------------------------------------------ 주차
+# KOPIS 시설정보(parkinglot Y/N)·COEX·KINTEX 는 원천에 주차 여부가 명시돼 있고,
+# 서울시·TourAPI·팝업은 상세 본문에 '주차' 안내가 적혀 있을 때만 그 구절을 발췌한다(없으면 비운다).
+PARKING_FACILITY_PAID = "주차 가능 (유료)"
+_PARK_FALSE = ("주차 불가", "주차가 불가", "주차 불가능", "주차가 불가능", "주차 불허", "주차 금지", "주차 제한",
+               "주차장이 없", "주차장은 없", "주차장 없", "주차공간이 없", "주차 공간이 없", "주차공간 없", "주차 공간 없",
+               "주차를 할 수 없", "주차할 수 없", "주차가 어렵", "주차되지 않")
+_PARK_TRUE = ("주차 가능", "주차가능", "주차요금", "주차 안내", "주차안내", "무료주차", "무료 주차", "유료주차", "유료 주차",
+              "주차타워", "주차장 완비", "주차장 이용", "주차장을 이용", "주차장 운영", "주차장이 운영", "주차장을 운영",
+              "공영주차장", "주차시설", "주차장 있", "주차장이 있")
+_PARK_CAUTION = ("협소", "혼잡", "만차", "부족")
+_PARK_WEEK_RE = re.compile(r"\d+\s*주차")  # '11주차 접수' 같은 주(週) 차수
+
+
+def _park_norm(s):
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    s = re.sub(r"^[\s※▶◀■□●○◇◆*·•\-–—]+", "", s)
+    s = re.sub(r"^\d+[.)]\s*", "", s)
+    return s.strip("\"'“”‘’ ")
+
+
+def _park_key(line, keys):
+    for k in keys:
+        if k in line:
+            return k
+    return ""
+
+
+def _park_snippet(line, key, max_len=96):
+    """주차 안내 구절만 짧게 잘라 낸다. 줄이 짧으면 줄 전체, 길면 키워드 앞뒤로."""
+    line = _park_norm(line)
+    if len(line) <= max_len:
+        return line
+    i = line.find(key)
+    if i < 0:
+        return line[:max_len].rstrip() + "…"
+    # 키워드 바로 앞이 여는 괄호·구분자('[' 등)거나 줄 맨 앞이면 키워드부터 시작한다
+    prev = line[:i].rstrip()[-1:] if i > 0 else ""
+    at_label = (i == 0 or prev in "[]()·,")
+    start = i if at_label else max(0, i - 20)
+    frag = line[start:start + max_len]
+    if not at_label and start > 0:
+        sp = frag.find(" ")
+        if 0 <= sp <= 14:
+            frag = frag[sp + 1:]
+        frag = "…" + frag
+    if start + max_len < len(line):
+        sp = frag.rfind(" ")
+        if sp >= len(frag) - 16:
+            frag = frag[:sp]
+        frag += "…"
+    frag = re.sub(r"[\[\]]", "", frag)
+    frag = re.sub(r"\s+", " ", frag).strip()
+    return frag
+
+
+def _park_strip_lead(body):
+    """'기타 내용 - XXX' 처럼 앞의 꼬리표를 떼어 낸다."""
+    return re.sub(r"^[^-]{0,12}?\s-\s+", "", body, count=1)
+
+
+def text_parking(*texts):
+    """상세 본문에서 주차 안내를 발췌한다 → (parking, parkingText).
+
+    parking: True(가능) / False(불가) / None(명시 없음 또는 '협소' 같은 주의만).
+    안내가 전혀 없으면 (None, "").
+    """
+    lines = []
+    for t in texts:
+        for ln in str(t or "").split("\n"):
+            ln = ln.strip()
+            if "주차" in ln and not _PARK_WEEK_RE.search(ln) and ln not in lines:
+                lines.append(ln)
+    if not lines:
+        return None, ""
+    f_lines, t_lines, c_lines = [], [], []
+    for ln in lines:
+        if "가능 여부" in ln or "가능한지" in ln:  # "주차 가능 여부 확인" → 안내 문장이 아님
+            continue
+        if _park_key(ln, _PARK_FALSE):
+            f_lines.append(ln)
+        elif _park_key(ln, _PARK_TRUE):
+            if _park_key(ln, _PARK_CAUTION) and "주차 가능" not in ln and "주차가능" not in ln:
+                c_lines.append(ln)
+            else:
+                t_lines.append(ln)
+        elif _park_key(ln, _PARK_CAUTION):
+            c_lines.append(ln)
+    if f_lines:
+        best = max(f_lines, key=lambda s: ("대중교통" in s, len(s)))
+        body = _park_snippet(best, _park_key(best, _PARK_FALSE))
+        return False, (body if body.startswith("주차") else "주차 불가 — " + body)
+    if t_lines:
+        best = max(t_lines, key=lambda s: (("주차 가능" in s or "주차가능" in s), ("무료" in s or "요금" in s), -len(s)))
+        raw_key = _park_key(best, _PARK_TRUE)
+        body = _park_snippet(best, raw_key)
+        if body.startswith("주차"):
+            return True, body
+        return True, "주차 가능 — " + _park_strip_lead(body)
+    if c_lines:
+        best = max(c_lines, key=lambda s: ("대중교통" in s, -len(s)))
+        return None, _park_snippet(best, _park_key(best, _PARK_CAUTION) or "주차")
+    return None, ""
+
+
+def kopis_facility_parking(plc):
+    """KOPIS 공연시설(prfplc) dict 의 parkinglot(Y/N) → (parking, parkingText)."""
+    pl = str((plc or {}).get("parkinglot") or "").strip().upper()
+    if pl == "Y":
+        return True, "주차 가능"
+    if pl == "N":
+        return False, "주차 불가"
+    return None, ""
+
+
 # ------------------------------------------------------------------ KOPIS
 def kopis_fields(det):
     """KOPIS 공연 상세(dict) → 상세 필드."""
@@ -81,6 +197,15 @@ def kopis_fields(det):
     org = _dedupe_join([det.get("entrpsnmH"), det.get("entrpsnmP"), det.get("entrpsnmA"), det.get("entrpsnm")])
     if org:
         out["organizer"] = org
+    # 주차: 공연장(시설) 상세의 parkinglot(Y/N)
+    fid = (det.get("mt10id") or "").strip()
+    if fid:
+        raw = _cache_bytes("kopis_prfplc_%s.xml" % fid)
+        if raw:
+            p, pt = kopis_facility_parking(_kopis_det_dict(raw))
+            if pt:
+                out["parking"] = p
+                out["parkingText"] = pt
     return out
 
 
@@ -111,7 +236,11 @@ def seoul_fields(fields, hs):
         out["subway"] = sub
     desc = seoul_description(hs or "")
     if desc:
-        out["description"] = desc
+        p, pt = text_parking(desc)
+        if pt:
+            if p is not None:
+                out["parking"] = p
+            out["parkingText"] = pt
         org = None
         cast = None
         for line in desc.split("\n"):
@@ -197,6 +326,12 @@ def tour_fields(ditem, common):
         lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in raw.split("\n")]
         lines = [ln for ln in lines if ln]
         out["description"] = "\n".join(lines).strip()
+    # 주차: 상세 소개·프로그램·행사장 위치안내에 적힌 주차 안내만 발췌
+    p, pt = text_parking(out.get("description", ""), out.get("program", ""), clean_text(ditem.get("placeinfo", "")))
+    if pt:
+        if p is not None:
+            out["parking"] = p
+        out["parkingText"] = pt
     return out
 
 
@@ -275,16 +410,28 @@ def details_for_event(ev, key=""):
             os.path.join(RAW, "tour_det_%s.json" % cid)) else {}
         common = _first_item(_tour_json("tour_common_%s.json" % cid, cid, key))
         return tour_fields(ditem, common)
+    if src == "COEX":
+        return {"parking": True, "parkingText": PARKING_FACILITY_PAID}   # 코엑스 지하주차장
+    if src == "KINTEX":
+        return {"parking": True, "parkingText": PARKING_FACILITY_PAID}   # 킨텍스 주차장
+    if src == "팝업큐레이션":
+        p, pt = text_parking(ev.get("description", ""))
+        d = {}
+        if pt:
+            if p is not None:
+                d["parking"] = p
+            d["parkingText"] = pt
+        return d
     return {}
 
 
 def apply_details(ev, fields):
-    """빈 필드만 채운다(이미 값이 있으면 유지)."""
+    """빈 필드만 채운다(이미 값이 있으면 유지). parking=False 같은 거짓 불리언도 채운다."""
     n = 0
     for k, v in (fields or {}).items():
-        if not v:
+        if v is None or v == "":
             continue
-        if not ev.get(k):
+        if ev.get(k) in (None, "", []):
             ev[k] = v
             n += 1
     return n
