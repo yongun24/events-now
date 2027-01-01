@@ -739,7 +739,7 @@ def collect_popup_curated():
             "lng": it.get("lng"),
             "address": it.get("address", ""),
         }
-        for k in ("timeText", "note"):
+        for k in ("timeText", "description", "note"):
             if it.get(k):
                 row[k] = it[k]
         out.append(row)
