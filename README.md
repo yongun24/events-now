@@ -9,6 +9,23 @@
 - 앱 설치 배너의 스토어 링크: `docs/index.html`의 `STORE_URLS = { googlePlay: '', toss: '' }` 두 값만 채우면 버튼이 바로 스토어로 연결됩니다(지금은 빈 값 → ‘설치 준비중’ 안내).
 - 갱신: GitHub Actions, **매일 07:00 KST** (전날 22:00 UTC) + 수동 실행(`workflow_dispatch`)
 
+## 웹 페이지 (`docs/index.html`)
+
+피클 미니앱 `지금 행사`의 최신 기능을 그대로 담은 일반 웹 버전입니다. 데이터는 인라인하지 않고 `./events.json`을 매번 읽습니다.
+
+- **내 주변**: 지역 칩 `내 주변` → 위치 권한(`navigator.geolocation`) 또는 주소·동네 검색. 검색은 브라우저에서 **OpenStreetMap Nominatim**을 직접 호출하고(`countrycodes=kr`, `accept-language=ko`), 실패·결과 없음이면 내장 150곳 지역 사전으로 폴백합니다. 반경 `3/5/10/20km/전체 거리`, 가까운 순 정렬, 거리 배지. 위치는 `localStorage`의 `loc.label/loc.lat/loc.lng/loc.radius`에 저장됩니다.
+- **지도 보기(목록 ↔ 지도)**: **Leaflet 1.9.4 + leaflet.markercluster** 로컬 번들(`docs/vendor/`, 외부 CDN 없음).
+  - 타일: 라이트 = `tile.openstreetmap.org`(기본), 다크 = Esri `Canvas/World_Dark_Gray_Base`. 기본 타일이 2번 실패하면 다른 제공자(라이트 → Esri `World_Street_Map`, 다크 → OSM)로 자동 폴백. 저작권 표기 `© OpenStreetMap · © Esri`.
+  - 카테고리 컬러 `L.divIcon` 핀(터치 44px) + 가까운 핀 클러스터, 필터 변경 시 `fitBounds` 자동 줌, 내 위치 파란 핀 + 반경 원(`L.circle`), 핀을 누르면 지도 안쪽 하단에 플로팅 미리보기 카드(포스터·행사명·날짜·거리·`상세 보기`).
+  - Leaflet pane 이 헤더·시트를 덮지 않도록 `.map-surface`에 `isolation: isolate; z-index: 1`, 헤더 `1200` · 오버레이 `2000` · 포스터 라이트박스 `2200`.
+- **상세 시트**: 주차 줄(`주차 가능`/`주차 불가`/본문 발췌)과 카드 `🅿️` 배지, 주소 복사·지도 3사(네이버·카카오·구글) 아이콘, 구글 캘린더·`.ics` 저장, 공유(`navigator.share` → 클립보드 → 길게 눌러 복사), 관심 저장.
+- **하트 저장(컴팩트)**: 카드 우측 상단 32×32(터치 44×44), `localStorage`의 `fav.<id>`.
+- **뒷 화면 스크롤 잠금**: 시트·라이트박스가 열리면 `body.sheet-lock` + `top: -scrollY`, 닫을 때 원위치 복원.
+- **`오늘 NEW` · `곧 마감(D-3)`** 필터·배지, **상황별 1탭 테마 칩**(`실내만` · `아이랑` · `주말 무료`), 날짜 필터(오늘·이번 주말·날짜 지정 미니 캘린더).
+- **공유 랜딩 `?event=<id>`**: 포스터·상세·3사 지도·캘린더 2버튼·`다른 행사 더 보기`, 행사 내용으로 OG/트위터 메타 갱신. 목록 화면과 상·하단 앱 설치 배너(`STORE_URLS`).
+- **이미지**: 미니앱 웹뷰와 달리 브라우저이므로 공식 대표 이미지 `ev.imageUrl`을 원본 주소로 직접 불러옵니다(`referrerpolicy="no-referrer"`, 실패 시 카테고리 색 폴백).
+- 검증: `python3 test_web.py` (quickjs 하네스, 125개 체크).
+
 ## 수집원
 
 | 출처 (`source`) | 내용 | 방법 |
@@ -58,6 +75,8 @@
       "contact": "02-1234-5678",                 // 문의 전화
       "program": "1부 ...",                      // TourAPI program
       "description": "상세 소개 (줄바꿈 유지)",     // KOPIS sty / TourAPI overview / 서울시 상세보기
+      "parking": true,                           // 주차 가능 여부 true | false (명시 없으면 키 없음)
+      "parkingText": "주차 가능 (유료)",          // 주차 안내 문구(원천 표기 또는 본문 발췌)
       "subway": "3호선 경복궁 ...",              // 서울시 지하철
       "bookingText": "인터파크 예매",           // TourAPI bookingplace
       "note": "..."                               // 있을 때만 (팝업 큐레이션 메모)
@@ -66,7 +85,8 @@
 }
 ```
 
-- 상세 필드(`cast`·`crew`·`runtime`·`targetText`·`timeText`·`organizer`·`contact`·`description`·`program`·`subway`·`bookingText`)는 **원본에 값이 있을 때만** 들어갑니다(없으면 키 자체가 없음). 지어낸 값은 없습니다.
+- 상세 필드(`cast`·`crew`·`runtime`·`targetText`·`timeText`·`organizer`·`contact`·`description`·`program`·`subway`·`bookingText`·`parking`·`parkingText`)는 **원본에 값이 있을 때만** 들어갑니다(없으면 키 자체가 없음). 지어낸 값은 없습니다.
+- 주차: KOPIS 공연장 시설정보(`parkinglot` Y/N), KINTEX·COEX(주차장 있음·유료)는 원천에 명시된 값이고, 서울시·TourAPI·팝업은 상세 본문에 `주차` 안내가 적혀 있을 때만 그 구절을 발췌합니다(`enrich_details.py`의 `text_parking`·`kopis_facility_parking`).
 
 - 중복 제거: ① `(제목(숫자·기호 제거), 시작일)`이 같거나 ② 시작·종료일·지역이 같고 제목이 한쪽을 포함(4자 이상)·장소도 같은 권역(포함 또는 공통 접두 3자 이상)이면 중복으로 보고 우선순위 `팝업큐레이션 > TourAPI > KOPIS > 서울시 > KINTEX > COEX` 한 건만 남깁니다(버린 쪽에만 있던 상세 필드는 남긴 쪽에 보강).
 - 날짜 창(`window`) 안의 행사만 담습니다. 이번 창은 `2027-01-01 ~ 2027-03-31` (새 분기가 시작되면 `collect.py`의 `WINDOW_START`/`WINDOW_END`를 바꿉니다).
