@@ -648,6 +648,10 @@ PY_TOPICS = [
 ]
 PY_TOPIC_KWS = {i: kws for i, _, kws in PY_TOPICS}
 _W_FIELDS = ("title", "description", "program", "venue", "genre", "category")
+_W_TOPIC_FIELDS = ("title", "genre")   # 관심 주제는 제목·장르에서만 찾는다
+_W_NEG_CUES = ("금지", "제한", "불가", "불허", "금함", "불가능", "안 됨", "안됨", "안돼")
+_W_NEG_WINDOW = 12
+_W_NEG_STOP = re.compile(r"[.!?\n\r。,;:\(\)\[\]\{\}<>《》〈〉「」『』]")
 _W_TODAY = "2027-01-01"
 _W_ASCII = re.compile(r"[a-z0-9][a-z0-9 .\-]*")
 
@@ -656,22 +660,58 @@ def _w_hay(e):
     return " ".join(str(e.get(f) or "") for f in _W_FIELDS).lower()
 
 
+def _w_topic_hay(e):
+    return " ".join(str(e.get(f) or "") for f in _W_TOPIC_FIELDS).lower()
+
+
+def _w_term_at(h, k, start=0):
+    if _W_ASCII.fullmatch(k):
+        pos = start
+        while True:
+            i = h.find(k, pos)
+            if i < 0:
+                return -1
+            a = h[i - 1] if i > 0 else " "
+            b = h[i + len(k)] if i + len(k) < len(h) else " "
+            if not (a.isascii() and a.isalnum()) and not (b.isascii() and b.isalnum()):
+                return i
+            pos = i + 1
+    return h.find(k, start)
+
+
 def _w_has(h, k):
     k = str(k).lower()
     if not k:
         return False
-    if _W_ASCII.fullmatch(k):
-        for m in re.finditer(re.escape(k), h):
-            a = h[m.start() - 1] if m.start() > 0 else " "
-            b = h[m.end()] if m.end() < len(h) else " "
-            if not (a.isascii() and a.isalnum()) and not (b.isascii() and b.isalnum()):
-                return True
+    return _w_term_at(h, k, 0) >= 0
+
+
+def _w_negated_after(h, end):
+    tail = h[end:end + _W_NEG_WINDOW + 4]
+    m = _W_NEG_STOP.search(tail)
+    if m:
+        tail = tail[:m.start()]
+    tail = tail.lstrip()
+    return any(0 <= tail.find(c) <= _W_NEG_WINDOW for c in _W_NEG_CUES)
+
+
+def _w_kw_hit(h, k):
+    """직접 키워드: 글 전체에서 찾되 금지·제한·불가가 바로 뒤에 붙은 부정 언급은 건너뛴다."""
+    k = str(k).lower()
+    if not k:
         return False
-    return k in h
+    frm = 0
+    while True:
+        i = _w_term_at(h, k, frm)
+        if i < 0:
+            return False
+        if not _w_negated_after(h, i + len(k)):
+            return True
+        frm = i + 1
 
 
 def _w_topic_hit(e, tid, hay=None):
-    h = hay if hay is not None else _w_hay(e)
+    h = hay if hay is not None else _w_topic_hay(e)
     return any(_w_has(h, k) for k in PY_TOPIC_KWS[tid])
 
 
@@ -703,7 +743,7 @@ def _w_rows(topics=(), kws=(), regs=(), near=False, radius=10.0):
             continue
         h = _w_hay(e)
         if topics or kws:
-            if not (any(_w_topic_hit(e, t, h) for t in topics) or any(_w_has(h, k) for k in kws)):
+            if not (any(_w_topic_hit(e, t) for t in topics) or any(_w_kw_hit(h, k) for k in kws)):
                 continue
         if regs or near:
             ok = e["region"] in regs
@@ -754,16 +794,16 @@ r = json.loads(wc.eval(r"""
   var A = window.__eventsApp;
   return JSON.stringify({
     topics: A.ALERT_TOPICS.map(function(x){ return {id: x.id, label: x.label, kws: x.kws.slice(), n: A.alertTopicCount(x.id)}; }),
-    fields: A.ALERT_FIELDS, total: A.alertMatchesCount() });
+    fields: A.ALERT_FIELDS, topicFields: A.ALERT_TOPIC_FIELDS, total: A.alertMatchesCount() });
 })()
 """))
 check("web alert v2: 16 topics whose ids/labels/keywords match the design", len(r["topics"]) == 16 and [(t["id"], t["label"], t["kws"]) for t in r["topics"]] == PY_TOPICS, [t["id"] for t in r["topics"]])
-check("web alert v2: matching fields = title/description/program/venue/genre/category", r["fields"] == ["title", "description", "program", "venue", "genre", "category"], r["fields"])
+check("web alert v2: keyword fields = title/description/program/venue/genre/category; topic fields = title+genre only", r["fields"] == ["title", "description", "program", "venue", "genre", "category"] and r["topicFields"] == ["title", "genre"], (r["fields"], r["topicFields"]))
 for t in r["topics"]:
     exp = len(_w_rows(topics=[t["id"]]))
     check("web alert v2: topic '%s' match count == %d" % (t["label"], exp), t["n"] == exp, (t["n"], exp))
-check("web alert v2: 4 added topics catch >= 15 live events; aqua/biz stay 0 for future fairs",
-      all(t["n"] >= 15 for t in r["topics"][12:]) and next(t["n"] for t in r["topics"] if t["id"] == "aqua") == 0 and next(t["n"] for t in r["topics"] if t["id"] == "biz") == 0,
+check("web alert v2: 4 added topics catch >= 10 live events with title+genre; aqua/auto/biz stay 0 for future fairs",
+      all(t["n"] >= 10 for t in r["topics"][12:]) and all(next(t["n"] for t in r["topics"] if t["id"] == x) == 0 for x in ("aqua", "auto", "biz")),
       [(t["label"], t["n"]) for t in r["topics"][12:]])
 check("web alert v2: no selection -> all 411 active events match", r["total"] == 411, r["total"])
 r2 = json.loads(wc.eval(r"""
@@ -776,10 +816,76 @@ r2 = json.loads(wc.eval(r"""
   return JSON.stringify(out);
 })()
 """))
-check("web alert v2: sheet renders 16 topic chips each with a count badge (0 included) and no 내 주변 without location",
-      r2["topicsHtml"].count("data-atopic=") == 16 and r2["topicsHtml"].count('class="cnt"') == 16 and r2["topicsHtml"].count('<span class="cnt">0</span>') == 2
+check("web alert v2: sheet renders 16 topic chips each with a count badge (3 zeros: aqua/auto/biz included) and no 내 주변 without location",
+      r2["topicsHtml"].count("data-atopic=") == 16 and r2["topicsHtml"].count('class="cnt"') == 16 and r2["topicsHtml"].count('<span class="cnt">0</span>') == 3
       and "data-anear" not in r2["regsHtml"] and r2["match"] == "411" and r2["disabled"] is True
       and r2["note"] == "관심 주제나 키워드를 고르면 맞는 행사를 골라 드려요", (r2["match"], r2["disabled"], r2["note"]))
+
+# ---- 필수 검증: 반려동물 주제(제목+장르) 실데이터 — 서울 1건, 전국 2건만 ----
+_w_pet_seoul = _w_rows(topics=["pet"], regs=["서울"])
+_w_pet_all = _w_rows(topics=["pet"])
+check("web pet topic + 서울 -> exactly 1: 2027 가낳지모 캣페어 (서울달·북서울미술관·중랑아트센터·이성건 개인전 all gone)",
+      [e["title"] for e in _w_pet_seoul] == ["2027 가낳지모 캣페어"], [e["title"] for e in _w_pet_seoul])
+check("web pet topic 전국 -> exactly 2: 2027 가낳지모 캣페어 + 마이펫페어2027 일산 part1",
+      sorted(e["title"] for e in _w_pet_all) == sorted(["2027 가낳지모 캣페어", "마이펫페어2027 일산 part1"]), [e["title"] for e in _w_pet_all])
+
+wp = _web_ctx()
+r = json.loads(wp.eval(r"""
+(function(){
+  var A = window.__eventsApp; var out = {};
+  A.setAlertTopic('pet', true); A.setAlertRegion('서울', true);
+  out.seoulCount = A.alertMatchesCount();
+  A.showAlertMatches();
+  out.seoulTitles = A.visibleEvents().map(function(e){ return e.title; });
+  A.setAlertRegion('서울', false);
+  out.allCount = A.alertMatchesCount();
+  A.showAlertMatches();
+  out.allTitles = A.visibleEvents().map(function(e){ return e.title; });
+  return JSON.stringify(out);
+})()
+"""))
+check("web pet+서울 in app: alertMatchesCount == 1 and the list shows only 2027 가낳지모 캣페어",
+      r["seoulCount"] == 1 and r["seoulTitles"] == ["2027 가낳지모 캣페어"], r)
+check("web pet 전국 in app: alertMatchesCount == 2 and the list shows exactly the two pet fairs",
+      r["allCount"] == 2 and sorted(r["allTitles"]) == sorted(["2027 가낳지모 캣페어", "마이펫페어2027 일산 part1"]), r)
+
+# ---- 단위: 관심 주제는 제목+장르만 / 직접 키워드 부정 언급 제외 (웹) ----
+wu = _web_ctx()
+r = json.loads(wu.eval(r"""
+(function(){
+  var A = window.__eventsApp;
+  function ev(o){ var e = {id:'t', title:'', startDate:'2027-01-01', endDate:'2027-01-02', region:'서울', category:'전시'}; for (var k in o) e[k] = o[k]; return e; }
+  function hits(o){ var e = ev(o); var h = A.alertTopicHay(e); return A.ALERT_TOPICS.filter(function(t){ return A.alertTopicHayMatch(h, t.id); }).map(function(t){ return t.id; }); }
+  function kwHit(o, k){ return A.alertKeywordHit(A.alertHay(ev(o)), k); }
+  var out = {};
+  out.descOnly = hits({title:'무제', description:'포켓몬 굿즈를 판매합니다'});
+  out.programOnly = hits({title:'무제', program:'드론아트쇼 400대'});
+  out.venueOnly = hits({title:'무제', venue:'서울시립 사진미술관 2층'});
+  out.genreOnly = hits({title:'무제', genre:'현대미술'});
+  out.titlePet = hits({title:'2027 가낳지모 캣페어'});
+  out.fpSeouldal = hits({title:'서울달(SEOULDAL)', description:'탑승객 외 반려동물 탑승 제한'});
+  out.fpArt1 = hits({title:'[서울시립 북서울미술관] 유휴공간 전시 《보편타당한 당신 - 심이다은》', description:'상상의 존재인 고양이 A씨'});
+  out.fpArt2 = hits({title:'[중랑아트센터] 미디어 체험전 [반짝 깜빡 사르르]', description:'춤추는 고양이'});
+  out.fpArt3 = hits({title:'이성건 개인전 《개운》', description:'강아지 반가사유상 / 반려견', program:'반려묘 소개'});
+  out.kwNeg1 = kwHit({description:'탑승객 외 반려동물 탑승 제한'}, '반려동물');
+  out.kwNeg2 = kwHit({description:'반려동물 출입 금지 안내'}, '반려동물');
+  out.kwNeg3 = kwHit({description:'반려동물 동반 불가'}, '반려동물');
+  out.kwPos1 = kwHit({description:'반려동물과 함께 산책하세요'}, '반려동물');
+  out.kwPos2 = kwHit({description:'반려동물 출입 금지 구역 옆, 반려동물 동반 가능'}, '반려동물');
+  out.kwPos3 = kwHit({description:'반려동물 동반 가능 (단, 대형견 제한)'}, '반려동물');
+  out.kwAsciiNeg = kwHit({description:'AI 활용 금지'}, 'AI');
+  out.kwAsciiPos = kwHit({description:'AI 기술 체험'}, 'AI');
+  return JSON.stringify(out);
+})()
+"""))
+check("web alert unit: topic matching uses title+genre only — description/program/venue ignored, genre still searched",
+      r["descOnly"] == [] and r["programOnly"] == [] and r["venueOnly"] == [] and r["genreOnly"] == ["art"], (r["descOnly"], r["programOnly"], r["venueOnly"], r["genreOnly"]))
+check("web alert unit: the 4 reported false positives no longer hit pet, 2027 가낳지모 캣페어 does",
+      "pet" not in r["fpSeouldal"] and "pet" not in r["fpArt1"] and "pet" not in r["fpArt2"] and "pet" not in r["fpArt3"] and r["titlePet"] == ["pet"], (r["fpSeouldal"], r["fpArt1"], r["fpArt2"], r["fpArt3"], r["titlePet"]))
+check("web kw unit: negative mentions (탑승 제한·출입 금지·동반 불가) skipped; positive mentions (plain, second occurrence, positive clause) still match",
+      r["kwNeg1"] is False and r["kwNeg2"] is False and r["kwNeg3"] is False and r["kwPos1"] is True and r["kwPos2"] is True and r["kwPos3"] is True, (r["kwNeg1"], r["kwNeg2"], r["kwNeg3"], r["kwPos1"], r["kwPos2"], r["kwPos3"]))
+check("web kw unit: ASCII keyword on word boundary still respects negative rule (AI 활용 금지 no, AI 기술 체험 yes)",
+      r["kwAsciiNeg"] is False and r["kwAsciiPos"] is True, (r["kwAsciiNeg"], r["kwAsciiPos"]))
 
 # ---- 키워드 추가/삭제 + 미리보기 ----
 wk = _web_ctx()

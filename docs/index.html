@@ -1237,10 +1237,17 @@
 
   // ---------- 관심사 알림 (관심 주제 + 직접 키워드 + 지역) ----------
   // 카테고리(전시·공연…) 전체를 거는 대신 '관심사 주제'로 해당 행사만 골라 알림을 받는다.
-  // 각 주제는 행사 글(제목·설명·프로그램·장소·분류·장르)에서 찾을 정확한 단어 목록을 갖는다.
+  // 관심 주제는 행사 제목(title)과 장르(genre)에서만 찾는다 — 상세 설명·프로그램·장소까지 보면
+  //   '반려동물 탑승 제한'(출입 안내문), '상상의 존재인 고양이'(작품 비유), 건물 이름 같은 문구에 걸려
+  //   무관한 행사가 대거 섞인다(2027-01 실데이터: 서울달·북서울미술관·중랑아트센터·이성건 개인전).
+  // 직접 입력한 키워드는 예전처럼 행사 글 전체(ALERT_FIELDS: 제목·설명·프로그램·장소·장르·분류)에서 찾되,
+  //   '반려동물 출입 금지'처럼 금지·제한·불가가 바로 뒤에 붙은 부정 언급은 건너뛴다(ALERT_NEG_*).
   // 한 글자 단어나 너무 넓은 단어는 오탐이 커서 넣지 않았다
   //   (예: '박람회'는 모든 박람회 분류에, '팝업스토어'는 모든 팝업에, '콘서트'는 교향악단·국악 공연에까지 걸려 제외).
-  const ALERT_FIELDS = ['title', 'description', 'program', 'venue', 'genre', 'category'];
+  const ALERT_TOPIC_FIELDS = ['title', 'genre'];   // 관심 주제 매칭 대상 — 제목·장르만
+  const ALERT_FIELDS = ['title', 'description', 'program', 'venue', 'genre', 'category'];  // 직접 키워드 매칭 대상
+  const ALERT_NEG_CUES = ['금지', '제한', '불가', '불허', '금함', '불가능', '안 됨', '안됨', '안돼'];
+  const ALERT_NEG_WINDOW = 12;    // 키워드 끝에서 이 글자 수 안(같은 문장·같은 절)에 금지 표현이 오면 부정 언급으로 본다
   const ALERT_TOPICS = [
     { id: 'pet', label: '반려동물', kws: ['반려동물', '애완', '강아지', '고양이', '펫', '반려견', '반려묘', '케이펫', '펫페어', '캣페어'] },
     { id: 'aqua', label: '관상어·수족관', kws: ['관상어', '수족관', '아쿠아', '수초', '비바리움', '열대어', '물고기', '아쿠아리움', '금붕어'] },
@@ -2925,28 +2932,60 @@
   // ---------- alert settings ----------
   // 알림 조건 매칭: 관심 주제·직접 키워드 중 하나라도 걸리면(OR) 관심 있음, 지역은 고른 곳(시·도 또는 내 주변) 중 하나면 맞음.
   // 관심 주제·키워드를 하나도 안 골랐으면 관심 조건은 '전체'다.
-  function alertHay(ev) {
+  function alertHayOf(ev, fields) {
     let s = '';
-    for (let i = 0; i < ALERT_FIELDS.length; i++) {
-      const v = ev[ALERT_FIELDS[i]];
+    for (let i = 0; i < fields.length; i++) {
+      const v = ev[fields[i]];
       if (v) s += ' ' + v;
     }
     return s.toLowerCase();
   }
+  // 직접 키워드용 — 행사 글 전체(제목·설명·프로그램·장소·장르·분류)
+  function alertHay(ev) { return alertHayOf(ev, ALERT_FIELDS); }
+  // 관심 주제용 — 제목·장르만(설명·프로그램·장소는 보지 않는다)
+  function alertTopicHay(ev) { return alertHayOf(ev, ALERT_TOPIC_FIELDS); }
   function alertHasInterest() { return alertState.topics.size > 0 || alertState.keywords.length > 0; }
   function alertHasRegion() { return alertState.regs.size > 0 || (alertState.near && hasLoc()); }
   // 영문·숫자만으로 된 키워드는 단어 경계로 찾는다 — 'AI' 가 daily·email 안의 ai 에 걸리지 않게.
   function isAsciiTerm(k) { return /^[a-z0-9][a-z0-9 .\-]*$/.test(k); }
-  function hayHasTerm(hay, term) {
-    const k = String(term == null ? '' : term).toLowerCase();
-    if (!k) return false;
-    if (!isAsciiTerm(k)) return hay.indexOf(k) >= 0;
-    let i = hay.indexOf(k);
+  // start 위치부터 단어 경계까지 따진 첫 일치 위치. 없으면 -1.
+  function hayTermIndex(hay, k, start) {
+    let i = hay.indexOf(k, start || 0);
+    if (i < 0 || !isAsciiTerm(k)) return i;
     while (i >= 0) {
       const a = i > 0 ? hay.charAt(i - 1) : ' ';
       const b = i + k.length < hay.length ? hay.charAt(i + k.length) : ' ';
-      if (!/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b)) return true;
+      if (!/[a-z0-9]/.test(a) && !/[a-z0-9]/.test(b)) return i;
       i = hay.indexOf(k, i + 1);
+    }
+    return -1;
+  }
+  function hayHasTerm(hay, term) {
+    const k = String(term == null ? '' : term).toLowerCase();
+    if (!k) return false;
+    return hayTermIndex(hay, k, 0) >= 0;
+  }
+  // 키워드 바로 뒤 같은 문장·같은 절 안에 금지·제한·불가 같은 부정 표현이 붙어 있으면
+  // ('반려동물 탑승 제한', '반려동물 출입 금지') 행사가 아니라 안내 문구일 가능성이 커서 맞는 말로 치지 않는다.
+  function alertNegatedAfter(hay, end) {
+    let tail = hay.slice(end, end + ALERT_NEG_WINDOW + 4);
+    const stop = tail.search(/[.!?\n\r。,;:()\[\]{}<>《》〈〉「」『』]/);
+    if (stop >= 0) tail = tail.slice(0, stop);
+    tail = tail.replace(/^\s+/, '');
+    for (let i = 0; i < ALERT_NEG_CUES.length; i++) {
+      const p = tail.indexOf(ALERT_NEG_CUES[i]);
+      if (p >= 0 && p <= ALERT_NEG_WINDOW) return true;
+    }
+    return false;
+  }
+  // 직접 키워드가 '긍정' 언급으로 한 번이라도 나오는지. 부정 언급으로만 나오면 false.
+  function alertKeywordHit(hay, term) {
+    const k = String(term == null ? '' : term).toLowerCase();
+    if (!k) return false;
+    let from = 0, i;
+    while ((i = hayTermIndex(hay, k, from)) >= 0) {
+      if (!alertNegatedAfter(hay, i + k.length)) return true;
+      from = i + 1;
     }
     return false;
   }
@@ -2960,11 +2999,16 @@
   }
   function alertInterestMatch(ev) {
     if (!alertHasInterest()) return true;
-    const hay = alertHay(ev);
     const ids = Array.from(alertState.topics);
-    for (let i = 0; i < ids.length; i++) if (alertTopicHayMatch(hay, ids[i])) return true;
-    for (let i = 0; i < alertState.keywords.length; i++) {
-      if (hayHasTerm(hay, alertState.keywords[i])) return true;
+    if (ids.length) {
+      const topicHay = alertTopicHay(ev);
+      for (let i = 0; i < ids.length; i++) if (alertTopicHayMatch(topicHay, ids[i])) return true;
+    }
+    if (alertState.keywords.length) {
+      const hay = alertHay(ev);
+      for (let i = 0; i < alertState.keywords.length; i++) {
+        if (alertKeywordHit(hay, alertState.keywords[i])) return true;
+      }
     }
     return false;
   }
@@ -2983,7 +3027,7 @@
   }
   function alertTopicCount(topicId) {
     let n = 0;
-    EVENTS.forEach(e => { if (statusOf(e, TODAY).key !== 'ended' && alertTopicHayMatch(alertHay(e), topicId)) n++; });
+    EVENTS.forEach(e => { if (statusOf(e, TODAY).key !== 'ended' && alertTopicHayMatch(alertTopicHay(e), topicId)) n++; });
     return n;
   }
   function renderAlertKwChips() {
@@ -3539,7 +3583,7 @@
 
   // 테스트용 훅 (Node 검증에서 사용)
   if (typeof window !== 'undefined') {
-    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, hayHasTerm, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav,
+    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, alertTopicHay, alertHayOf, hayHasTerm, hayTermIndex, alertKeywordHit, alertNegatedAfter, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, ALERT_TOPIC_FIELDS, ALERT_NEG_CUES, ALERT_NEG_WINDOW, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav,
       dateFilterInfo, setDate, setDateMode, resetAllFilters, openCalendar, shiftCalMonth, buildCalHTML, renderCalendar, calMonth: () => calMonth, DATE_FILTER_KEY,
       gcalUrl, buildICS, icsFileName, calDetails, calLocation, compactDate, icsEsc, icsFold, mapQuery, mapUrl, kakaoMapUrl, googleMapUrl, copyAddress, copyWithFallback,
       SHARE_BASE, shareUrl, shareText, sharePayload, shareEvent, copyShare, showShareBox, hideShareBox, setShareBtn,
