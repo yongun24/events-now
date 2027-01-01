@@ -47,11 +47,20 @@ jobs:
         continue-on-error: true
         run: python3 collect_popup_rss.py
 
+      # Google News RSS 후보 '검증' — 무료 Gemini API 로 기사 원문을 판정해
+      # docs/auto_rss_events.json · docs/auto_rss_cache.json 에 쓰고 docs/events.json 에 바로 병합한다.
+      # (키가 없거나 Gemini·원문 사이트 장애가 나도 본 events.json 갱신을 막지 않도록 continue-on-error)
+      - name: Enrich RSS candidates with Gemini (docs/auto_rss_events.json)
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 enrich_rss_gemini.py --merge-events
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/events.json docs/popup_candidates.json
+          git add docs/events.json docs/popup_candidates.json docs/auto_rss_events.json docs/auto_rss_cache.json
           if git diff --cached --quiet; then
             echo "변경 없음 — 커밋하지 않습니다."
           else
