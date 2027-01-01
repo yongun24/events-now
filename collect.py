@@ -787,6 +787,61 @@ def apply_first_seen(dedup, prev_events, today):
     return len(prev_first), new_ids
 
 
+# ------------------------------------------------------------------ 스타(연예인 공식 홍보 일정) 분류
+# 제목·장르에 아래 키워드가 들어간 국내 공식 홍보 일정은 카테고리 '스타'로 분류한다.
+STAR_KEYWORDS = ("팬미팅", "무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회")
+# '쇼케이스'만 있는 행사 중 뮤지컬·연극·무용·클래식 같은 공연 쇼케이스는 스타가 아니다(오탐 제외).
+STAR_SHOWCASE_GENRES = ("뮤지컬", "연극", "오페라", "발레", "무용", "클래식", "국악", "복합")
+STAR_SHOWCASE_TITLE_WORDS = ("뮤지컬", "연극", "오페라", "발레", "무용", "클래식", "국악")
+# 해외에서 열리는 일정은 국내 '스타' 카테고리에서 뺀다.
+STAR_OVERSEAS_WORDS = (
+    "일본", "도쿄", "오사카", "교토", "나고야", "후쿠오카", "삿포로", "요코하마",
+    "대만", "타이베이", "가오슝", "마카오", "홍콩", "베이징", "상하이", "광저우", "칭다오", "중국",
+    "북미", "중남미", "남미", "유럽", "미국", "캐나다", "멕시코", "브라질",
+    "영국", "프랑스", "독일", "스페인", "이탈리아", "호주", "뉴질랜드",
+    "태국", "방콕", "베트남", "하노이", "호치민", "필리핀", "마닐라",
+    "인도네시아", "자카르타", "말레이시아", "싱가포르", "두바이", "사우디",
+    "월드투어", "월드 투어", "아시아 투어", "글로벌 투어",
+)
+STAR_OVERSEAS_RE = re.compile(
+    r"아시아\s*(?:단독\s*)?(?:팬미팅|팬콘|콘서트|공연)?\s*(?:투어|순회)|(?<![0-9A-Za-z])日\s*(?:단독|팬|투어|오사카|도쿄|콘서트)"
+)
+
+
+def is_overseas_star(text):
+    """일본·중화권·동남아·북미·중남미·유럽 등 해외 일정이면 True."""
+    t = text or ""
+    return any(w in t for w in STAR_OVERSEAS_WORDS) or bool(STAR_OVERSEAS_RE.search(t))
+
+
+def is_star_event(title, genre=""):
+    """제목·장르에 팬미팅·무대인사·팬사인회·쇼케이스·포토월·제작발표회가 들어간 국내 공식 홍보
+    일정이면 True. '뮤지컬 쇼케이스' 같은 공연 쇼케이스 오탐과 해외 일정은 False."""
+    text = (title or "") + " " + (genre or "")
+    flat = text.replace(" ", "")
+    keys = [k for k in STAR_KEYWORDS if k in flat]
+    if not keys:
+        return False
+    if is_overseas_star(text):
+        return False
+    if keys == ["쇼케이스"]:
+        if (genre or "") in STAR_SHOWCASE_GENRES or any(w in text for w in STAR_SHOWCASE_TITLE_WORDS):
+            return False
+    return True
+
+
+def apply_star_category(rows):
+    """모든 수집원 결과에 스타 분류 규칙을 적용해 category 를 '스타'로 바꾼다. 바꾼 건수 반환."""
+    changed = 0
+    for r in rows:
+        if r.get("category") == "스타":
+            continue
+        if is_star_event(r.get("title", ""), r.get("genre", "")):
+            r["category"] = "스타"
+            changed += 1
+    return changed
+
+
 def main():
     allrows = []
     counts = {}
@@ -870,6 +925,9 @@ def main():
             r["id"] = f"{base}-{n}"
         ids.add(r["id"])
     dedup.sort(key=lambda r: (r["startDate"], r["endDate"], r["title"]))
+    # 스타 분류: 제목·장르에 팬미팅·무대인사·팬사인회·쇼케이스·포토월·제작발표회가 든 국내 공식 홍보 일정 → '스타'
+    star_n = apply_star_category(dedup)
+    print("star category:", star_n)
     # firstSeen 추적: 기존 events.json 의 id→firstSeen 맵을 유지하고, 처음 보는 신규 id 에만 오늘 날짜를 기록한다.
     prev_events = []
     if os.path.exists(OUT):

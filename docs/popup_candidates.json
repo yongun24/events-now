@@ -1,9 +1,9 @@
 {
   "updatedAt": "2027-01-02T07:46:27+09:00",
-  "count": 80,
+  "count": 72,
   "counts": {
     "popup": 51,
-    "fanmeeting": 19,
+    "fanmeeting": 11,
     "expo": 0,
     "star_event": 10
   },
@@ -306,17 +306,6 @@
       "articleCount": 1
     },
     {
-      "kind": "fanmeeting",
-      "title": "이종석, 새해 글로벌 팬미팅 투어 개최..'재혼 황후' 인기 타고 중남미까지",
-      "source": "스타뉴스",
-      "publishedAt": "2026-12-29T18:45:33+09:00",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBKLXlZYjI3NnQxRWhtZ3JBSmpBTVZYRHRFd2JDN2k2djJHU0Q0MjUxY3lxUnVYTFN3cVp3SXB6Y2ZSM2poTFJXUDRJRk1xMzVLeXZnU3kwNmdvZXowY1ZCQ01GMzJZZG0xeXJlUFVOdUVEY1U?oc=5",
-      "query": "팬미팅 개최 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 6
-    },
-    {
       "kind": "popup",
       "title": "[포토] 롯데백화점, 잠실서 ‘듀오링고’ 단독 팝업스토어 운영",
       "source": "이뉴스투데이",
@@ -493,17 +482,6 @@
       "articleCount": 2
     },
     {
-      "kind": "fanmeeting",
-      "title": "원호, 연말 팬미팅서 신곡 라이브 최초 공개…내년 1월 북미 투어 돌입",
-      "source": "싱글리스트",
-      "publishedAt": "2026-12-26T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1wU2FpTEpEVUZKYmx1VlVXOE9LLXhEOUp0aFBralB0LVNkU01MY19OUFZsWlFfcGdKMW52OVk5T2dwajhjQWpzOTBGSXR6LXRUYklMZzdPUVZLaHRhLWZXbzh4RGE0UQ?oc=5",
-      "query": "K팝 팬미팅 서울 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 2
-    },
-    {
       "kind": "popup",
       "title": "[이번주뭘살까] 올해 마지막 주말…연말 홈파티·팝업스토어 풍성",
       "source": "연합뉴스",
@@ -581,17 +559,6 @@
       "articleCount": 1
     },
     {
-      "kind": "fanmeeting",
-      "title": "유아, 첫 아시아 단독 팬미팅 투어 ‘FROM YOOA, TO YOOA’ 개최… 주최 링컴즈·유니온픽처스",
-      "source": "스타인뉴스",
-      "publishedAt": "2026-12-24T12:41:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE8zOU1SeFRZZm1nN1lBck9LcVdLTEZ3SktWd2R2QzIxNC1pd2kxTVRBUTQtSWtnMkM5OXdTb1FvMnF0ZnVtX2h0SkRPbkQ4ZUVkZU8teVdqbDFxejBLT2NLYVdQVWRxbXhCN1RNMHZR?oc=5",
-      "query": "팬미팅 개최 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 8
-    },
-    {
       "kind": "popup",
       "title": "성수에서 한 달간 팝업까지…바이오던스, 해리포터 콜라보 에디션 7종 내놔",
       "source": "위키트리",
@@ -601,17 +568,6 @@
       "placeHint": "성수",
       "dateHint": null,
       "articleCount": 1
-    },
-    {
-      "kind": "fanmeeting",
-      "title": "아홉, 내년 2월 첫 日 단독 팬미팅 개최…현지 공식 팬클럽 오픈까지 새해 ‘겹경사’",
-      "source": "조선일보",
-      "publishedAt": "2026-12-24T08:37:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOMTRlLTRfaVZmX0g0M1NwS2lCOUhjcTFRY01kR0t0LXRCMzVQVllwcFY3X1VEMk1iNElJOG91Q3NnWkpEU2tLQ3dXVDA4eHZtbThCM0FWMG8wSUo4Zmktam1DeHo0QklEVENNczhOaVk3OTZVcmVfcXNYTkNhR0NuMHZER2swUWI3d0E?oc=5",
-      "query": "팬미팅 개최 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 8
     },
     {
       "kind": "fanmeeting",
@@ -656,17 +612,6 @@
       "placeHint": "성수",
       "dateHint": null,
       "articleCount": 1
-    },
-    {
-      "kind": "fanmeeting",
-      "title": "누명 벗은 김수현, 2년전 취소된 대만 팬미팅 다시 연다‥명예 회복 신호탄",
-      "source": "뉴스엔",
-      "publishedAt": "2026-12-23T15:10:12+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFByZE1kUW1DVzJxbW1PZnkwQmxwQzdFN3puWjJTN2NOalFGd2VocVNpMVBjWXRiVjczSlRyTjJGaTNrS0FHb2xKSHVkSmxZVnFrN2JSMjcwX3NoM1pKc3VObURFdWpzVkM5?oc=5",
-      "query": "팬미팅 개최 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 3
     },
     {
       "kind": "popup",
@@ -790,28 +735,6 @@
       "articleCount": 1
     },
     {
-      "kind": "fanmeeting",
-      "title": "서예지, 조용히 日단독 팬미팅 개최 \"즐거웠던 첫만남 감사\"",
-      "source": "JTBC",
-      "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1lTHhpN2tYOFIzTkh2VjhtUXpUX2o3WDBDb2QzbWNmazF0S1BPbGlBenlOZGs2NUxFVDI5VmRFRG92b1cxZDhZTmE2OWROVUVoRGVJTQ?oc=5",
-      "query": "팬미팅 개최 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 1
-    },
-    {
-      "kind": "fanmeeting",
-      "title": "김지원, 베이징 팬미팅 일정 추가",
-      "source": "톱스타뉴스",
-      "publishedAt": "2026-12-21T17:00:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFAxd2dSQy1kbm9YTnRkZlBCdkxObUFuck9aZ3oxQ1BtUm91UDZRTHRtWFNiOTVSdGxVeU9INlRlMUxRSGFyZWdlTjVOTEdiNGM4YlpneWVJTXdyRnd3SzViNTM0bDdseHhxUGNocVdTak5Hdw?oc=5",
-      "query": "팬미팅 개최 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 1
-    },
-    {
       "kind": "popup",
       "title": "페퍼앤솔트, 더현대 서울서 텔레토비 연말 팝업 개최",
       "source": "비즈월드",
@@ -829,17 +752,6 @@
       "publishedAt": "2026-12-21T13:19:08+09:00",
       "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5mTGstd1lQWEpaSVZIalNxTzVSV2RkVWF4ZVRpOFZFRWdBQ2ZEcGZqaUlYOEVwclBmaDRfQnR6T2R5T1UtaXpIeUNGN09xWFlPTG0yS3BDYkdpOVNqV3VuWmhyQVNTVndB?oc=5",
       "query": "성수 팝업스토어 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 1
-    },
-    {
-      "kind": "fanmeeting",
-      "title": "“日오사카·도쿄팬미팅 매진 등 ‘글로벌팬덤’ 탄탄” 신라免, 홍보모델에 ‘배우 김남길’",
-      "source": "CatchNews",
-      "publishedAt": "2026-12-21T08:46:51+09:00",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5pY0VpSnJMaHVBb3VQZ1dfX3V6TFh1UndDNTVwVU4zRFFSLW5rWlEtTlJnSHRpbjdkMWo0MjdUbTVLMDB6ZS1UNVJuWUVKenpwZU9FWXpTU1cycVpHOEVtTlpzMHowMWdHdnZv0gFvQVVfeXFMTzVkWE9Pc0FjOWE3T1BRT1lqZVJUalB0aV9NT1dqck85cEdNMUhpdGlvaTJ2VHNZSXUwYlBFNWwyaDZrRDJXOVVFLVhETlV1QU1VcUtxcllnanNjTS1Hc180YmpDTzZsaEZoaXdFXzZV?oc=5",
-      "query": "K팝 팬미팅 서울 when:14d",
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1

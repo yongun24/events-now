@@ -997,6 +997,145 @@ _wr2 = _web_ctx({"alert.cat.공연": "1", "alert.cat.전시": "1"})
 r = json.loads(_wr2.eval("JSON.stringify({topics: window.__eventsApp.alertState.topics.size, kws: window.__eventsApp.alertState.keywords.length, n: window.__eventsApp.alertMatchesCount(), legacy: localStorage.getItem('alert.cat.공연')})"))
 check("web alert legacy: alert.cat.* only -> ignored (all 411 match), key left as is, no error", r["topics"] == 0 and r["kws"] == 0 and r["n"] == 411 and r["legacy"] == "1", r)
 
+# ================================================================== 스타 카테고리 신설 · 인기순 재배치 (웹)
+# ---- 정적: CATS 순서 · 색상 토큰(라이트/다크) · 범례 · 빈 상태 안내 ----
+check("star web: CATS order is 전체·팝업·스타·전시·공연·축제·박람회·문화행사",
+      "const CATS = ['전체', '팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];" in html
+      and "const CATS_ALL = ['팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];" in html)
+check("star web: light --c-스타: #e11d48; and dark --c-스타: #fb7185;",
+      re.search(r"--c-팝업: #B8860B;\s*\n\s*--c-스타: #e11d48;\s*\n\s*--c-문화행사: #2E7D6B;", html) is not None
+      and re.search(r"--c-팝업: #E3BC55; --c-스타: #fb7185; --c-문화행사: #63B8A5;", html) is not None)
+check("star web: map legend lists 스타 with --c-스타 swatch",
+      '<span><i style="--c:var(--c-팝업)"></i>팝업</span><span><i style="--c:var(--c-스타)"></i>스타</span><span><i style="--c:var(--c-문화행사)"></i>문화행사</span>' in html)
+check("star web: empty state has #emptyDesc span",
+      '<span id="emptyDesc">검색어나 필터를 바꿔 보세요.</span>' in html)
+check("star web: card/pin/landing/preview read --c-<category> (no hard-coded star CSS needed)",
+      "style=\"--c:var(--c-' + esc(label) + ')\"" in html
+      and "style=\"--c:var(--c-' + esc(ev.category) + ')\"" in html
+      and "thumb.style.setProperty('--c', 'var(--c-' + ev.category + ')');" in html)
+
+# ---- 런타임: 칩 순서 · 스타 필터 · 스타 전용 빈 상태 ----
+ws = new_ctx()
+ws.eval(APP + ".boot();")
+flush(ws)
+rs = json.loads(ws.eval(r"""
+(function(){
+  var A = window.__eventsApp, out = {};
+  A.resetAllFilters();
+  A.state.cat = '전체'; A.renderChips();
+  var chips = document.getElementById('catChips').innerHTML;
+  out.chips = chips;
+  out.cats = A.CATS.slice(); out.catsAll = A.CATS_ALL.slice();
+  var order = ['전체', '팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];
+  out.orderOk = order.every(function(c, i){ return chips.indexOf('data-val="' + c + '"') >= 0 && (i === 0 || chips.indexOf('data-val="' + order[i - 1] + '"') < chips.indexOf('data-val="' + c + '"')); });
+  out.chipCount = (chips.match(/data-val="/g) || []).length;
+  out.starSwatch = chips.indexOf('<span class="swatch" style="--c:var(--c-스타)"></span>스타') >= 0;
+  A.state.cat = '스타'; A.renderChips(); A.renderList();
+  out.starN = A.visibleEvents().length;
+  out.starEmptyFlag = A.isStarEmpty();
+  out.emptyHidden = document.getElementById('empty').hidden;
+  out.emptyTitle = document.getElementById('emptyTitle').textContent;
+  out.emptyDesc = document.getElementById('emptyDesc').textContent;
+  out.countLine = document.getElementById('countLine').innerHTML;
+  out.starPressed = document.getElementById('catChips').innerHTML.indexOf('data-val="스타" aria-pressed="true"') >= 0;
+  A.state.cat = '전체'; A.renderChips(); A.renderList();
+  out.backEmptyDesc = document.getElementById('emptyDesc').textContent;
+  out.backN = A.visibleEvents().length;
+  var starEv = {id:'star-test', title:'아이돌 팬미팅', category:'스타', region:'서울', venue:'고척스카이돔',
+    startDate:'2027-01-10', endDate:'2027-01-10', priceText:'요금 정보 없음', isFree:null,
+    officialUrl:'https://example.com/', source:'테스트', lat:37.5, lng:126.9, address:'서울 구로구 경인로 430'};
+  var card = A.cardHTML(starEv, A.statusOf(starEv, A.TODAY));
+  out.cardStar = card.indexOf('--c:var(--c-스타)') >= 0 && card.indexOf('>스타<') >= 0;
+  return JSON.stringify(out);
+})()
+"""))
+check("star web: runtime CATS order 전체·팝업·스타·전시·공연·축제·박람회·문화행사",
+      rs["cats"] == ["전체", "팝업", "스타", "전시", "공연", "축제", "박람회", "문화행사"]
+      and rs["catsAll"] == ["팝업", "스타", "전시", "공연", "축제", "박람회", "문화행사"], (rs["cats"], rs["catsAll"]))
+check("star web: chips render in popular order with 스타 between 팝업 and 전시 (8 chips)",
+      rs["orderOk"] is True and rs["chipCount"] == 8, (rs["orderOk"], rs["chipCount"]))
+check("star web: 스타 chip has its own swatch --c-스타",
+      rs["starSwatch"] is True, rs["chips"][:400])
+check("star web: choosing 스타 filters on category 스타 (0 events now)",
+      rs["starN"] == 0 and rs["starPressed"] is True and rs["starEmptyFlag"] is True, (rs["starN"], rs["starPressed"], rs["starEmptyFlag"]))
+check("star web: empty state shows '아직 등록된 공식 스타 일정이 없어요' + '매일 오전 7시 후보함에서 … 업데이트'",
+      rs["emptyHidden"] is False and rs["emptyTitle"] == "아직 등록된 공식 스타 일정이 없어요"
+      and "매일 오전 7시 후보함에서" in rs["emptyDesc"] and "업데이트" in rs["emptyDesc"], (rs["emptyTitle"], rs["emptyDesc"]))
+check("star web: star empty notice keeps the count line honest (0건)",
+      "<b>0</b>" in rs["countLine"], rs["countLine"])
+check("star web: back to 전체 restores default empty hint and full list",
+      rs["backEmptyDesc"] == "검색어나 필터를 바꿔 보세요." and rs["backN"] == 411, (rs["backEmptyDesc"], rs["backN"]))
+check("star web: card for a 스타 event uses --c-스타 and the 스타 label", rs["cardStar"] is True)
+
+# ---- 스타 일정이 0건일 때 지도 보기의 빈 안내 ----
+wsm = new_ctx(with_L=True)
+wsm.eval(APP + ".boot();")
+flush(wsm)
+wsm.eval(APP + ".state.cat = '스타'; " + APP + ".renderChips(); " + APP + ".renderList();")
+wsm.eval(APP + ".setView('map');")
+check("star web: map view with 스타 selected (0 events) shows the star empty notice, no pins",
+      wsm.eval("document.getElementById('mapEmpty').hidden") is False
+      and "아직 등록된 공식 스타 일정이 없어요" in wsm.eval("document.getElementById('mapEmpty').innerHTML")
+      and "매일 오전 7시 후보함에서" in wsm.eval("document.getElementById('mapEmpty').innerHTML")
+      and wsm.eval("__L.groups.length > 0 ? __L.groups[0].layers.length : 0") == 0,
+      (wsm.eval("document.getElementById('mapEmpty').hidden"), wsm.eval("document.getElementById('mapEmpty').innerHTML")))
+
+# ---- 스타 일정이 1건 있으면: 필터에 잡히고 핀도 --c-스타, 빈 안내는 숨는다 ----
+wst = new_ctx(with_L=True)
+wst.eval("__DATA.events.push({id:'star-test', title:'아이돌 팬미팅', category:'스타', region:'서울', venue:'고척스카이돔', startDate:'2027-01-10', endDate:'2027-01-10', priceText:'요금 정보 없음', isFree:null, officialUrl:'https://example.com/', source:'테스트', lat:37.5, lng:126.9, address:'서울 구로구 경인로 430'});")
+wst.eval(APP + ".boot();")
+flush(wst)
+wst.eval(APP + ".state.cat = '스타'; " + APP + ".renderChips(); " + APP + ".renderList();")
+check("star web: a registered 스타 event is listed under the 스타 chip (not star-empty)",
+      wst.eval(APP + ".visibleEvents().length") == 1 and wst.eval(APP + ".visibleEvents()[0].id") == "star-test"
+      and wst.eval(APP + ".isStarEmpty()") is False and wst.eval("document.getElementById('empty').hidden") is True,
+      (wst.eval(APP + ".visibleEvents().length"), wst.eval(APP + ".isStarEmpty()"), wst.eval("document.getElementById('empty').hidden")))
+wst.eval(APP + ".setView('map');")
+ic_star = json.loads(wst.eval("JSON.stringify(__L.groups[0].layers[0].opt.icon.icon)"))
+check("star web: map pin for a 스타 event uses --c-스타 and aria/label title",
+      "--c:var(--c-스타)" in ic_star["html"] and wst.eval("document.getElementById('mapEmpty').hidden") is True, ic_star)
+
+# ---- collect.py 스타 분류 규칙 (웹 사본) ----
+import importlib.util as _ilu2
+_cspec = _ilu2.spec_from_file_location("events_collect_web", os.path.join(BASE, "collect.py"))
+_cmod = _ilu2.module_from_spec(_cspec)
+_cspec.loader.exec_module(_cmod)
+check("star collect web: keywords 팬미팅/무대인사/팬사인회/쇼케이스/포토월/제작발표회 → 스타",
+      all(_cmod.is_star_event(t) for t in ["아이돌 팬미팅 개최", "팬 미팅", "영화 무대인사 확정", "팬사인회 개최", "앨범 발매 기념 쇼케이스", "포토월 행사", "드라마 제작발표회"]))
+check("star collect web: 뮤지컬 쇼케이스·온 에어/온 플로어 쇼케이스 같은 공연 쇼케이스는 제외",
+      _cmod.is_star_event("뮤지컬 쇼케이스", "뮤지컬") is False and _cmod.is_star_event("온 에어/온 플로어 쇼케이스", "복합") is False)
+check("star collect web: 해외 일정(일본·도쿄·대만·베이징·북미·아시아 투어) 제외, 국내는 포함",
+      all(_cmod.is_star_event(t) is False for t in ["일본 팬미팅", "도쿄 팬사인회", "대만 팬미팅", "베이징 팬미팅", "북미 투어 무대인사", "아시아 단독 팬미팅 투어"])
+      and _cmod.is_star_event("부산·대구→서울 무대인사 확정") is True)
+check("star collect web: apply_star_category reclassifies star rows only; main calls it; current 411 has none left",
+      _cmod.apply_star_category([{"title": "아이돌 팬미팅", "category": "공연"}, {"title": "봄 전시회", "category": "전시"}]) == 1
+      and "star_n = apply_star_category(dedup)" in c_src
+      and all(not _cmod.is_star_event(e.get("title", ""), e.get("genre", "")) or e.get("category") == "스타" for e in events),
+      [e["id"] for e in events if _cmod.is_star_event(e.get("title", ""), e.get("genre", "")) and e.get("category") != "스타"][:5])
+
+# ---- collect_popup_rss.py: fanmeeting · star_event 해외 일정 제외 ----
+_rspec = _ilu2.spec_from_file_location("events_rss_web", os.path.join(BASE, "collect_popup_rss.py"))
+_rmod = _ilu2.module_from_spec(_rspec)
+_rspec.loader.exec_module(_rmod)
+check("star rss: overseas_reason catches 일본/도쿄/대만/마카오/베이징/중국/북미/중남미/유럽/아시아 투어",
+      all(_rmod.overseas_reason(t) for t in ["일본 팬미팅", "도쿄 팬미팅", "대만 팬미팅", "마카오 팬사인회", "베이징 팬미팅", "중국 쇼케이스",
+                                              "북미 투어 무대인사", "중남미까지 글로벌 팬미팅 투어", "유럽 팬미팅", "첫 아시아 단독 팬미팅 투어", "첫 日 단독 팬미팅"]),
+      [(t, _rmod.overseas_reason(t)) for t in ["일본 팬미팅", "도쿄 팬미팅", "대만 팬미팅", "마카오 팬사인회", "베이징 팬미팅", "중국 쇼케이스",
+                                              "북미 투어 무대인사", "중남미까지 글로벌 팬미팅 투어", "유럽 팬미팅", "첫 아시아 단독 팬미팅 투어", "첫 日 단독 팬미팅"]])
+check("star rss: domestic titles are kept (부산·대구→서울 무대인사, 서울 팬미팅, 국내 팬사인회)",
+      all(_rmod.overseas_reason(t) is None for t in ["류승룡·박해준·옹성우 총출동…'정가네' 부산·대구→서울 무대인사 확정", "서울 팬미팅 개최", "신곡 발매 기념 팬사인회 개최", "영화 무대인사 일정"]))
+check("star rss: package constants keep OVERSEAS_KINDS = fanmeeting, star_event and only those kinds get filtered",
+      _rmod.OVERSEAS_KINDS == ("fanmeeting", "star_event") and "if kind in OVERSEAS_KINDS and overseas_reason(text):" in open(os.path.join(BASE, "collect_popup_rss.py"), encoding="utf-8").read())
+cand = json.load(open(os.path.join(BASE, "docs", "popup_candidates.json"), encoding="utf-8"))
+ov_left = [it["title"] for it in cand["items"] if it["kind"] in ("fanmeeting", "star_event") and _rmod.overseas_reason(it.get("title", ""))]
+check("star rss: docs/popup_candidates.json has no overseas fanmeeting/star_event candidates left",
+      len(ov_left) == 0, ov_left[:5])
+check("star rss: candidate counts match items and both domestic kinds remain",
+      cand["count"] == len(cand["items"])
+      and cand["counts"].get("fanmeeting", 0) > 0 and cand["counts"].get("star_event", 0) > 0
+      and all(cand["counts"][k] == sum(1 for it in cand["items"] if it["kind"] == k) for k in cand["counts"]),
+      (cand["count"], len(cand["items"]), cand["counts"]))
+
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
 print("checks:", len(checks), "passed:", len(checks) - len(fails), "failed:", len(fails))

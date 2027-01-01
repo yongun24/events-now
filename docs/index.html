@@ -40,6 +40,7 @@
     --c-축제: #D9552B;
     --c-공연: #B3398F;
     --c-팝업: #B8860B;
+    --c-스타: #e11d48;
     --c-문화행사: #2E7D6B;
   }
   @media (prefers-color-scheme: dark) {
@@ -50,7 +51,7 @@
       --red: #FF8A80; --red-bg: rgb(255 99 88 / .16);
       --green: #7DDBA4; --green-bg: rgb(70 200 130 / .16);
       --amber: #FFD27A; --amber-bg: rgb(255 196 80 / .16);
-      --c-전시: #9C8FF0; --c-박람회: #6FB1E8; --c-축제: #F08A63; --c-공연: #E389CC; --c-팝업: #E3BC55; --c-문화행사: #63B8A5;
+      --c-전시: #9C8FF0; --c-박람회: #6FB1E8; --c-축제: #F08A63; --c-공연: #E389CC; --c-팝업: #E3BC55; --c-스타: #fb7185; --c-문화행사: #63B8A5;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -847,7 +848,7 @@
     <ul class="list" id="list"></ul>
     <div class="empty" id="empty" hidden>
       <b id="emptyTitle">조건에 맞는 행사가 없어요</b>
-      검색어나 필터를 바꿔 보세요.
+      <span id="emptyDesc">검색어나 필터를 바꿔 보세요.</span>
       <div><button type="button" id="resetFilters">필터 초기화</button></div>
     </div>
     <button type="button" class="more" id="moreBtn" hidden>더 보기</button>
@@ -861,7 +862,7 @@
         <div class="map-preview" id="mapPreview" hidden></div>
       </div>
       <div class="map-legend" id="mapLegend" aria-hidden="true">
-        <span><i style="--c:var(--c-전시)"></i>전시</span><span><i style="--c:var(--c-공연)"></i>공연</span><span><i style="--c:var(--c-축제)"></i>축제</span><span><i style="--c:var(--c-박람회)"></i>박람회</span><span><i style="--c:var(--c-팝업)"></i>팝업</span><span><i style="--c:var(--c-문화행사)"></i>문화행사</span>
+        <span><i style="--c:var(--c-전시)"></i>전시</span><span><i style="--c:var(--c-공연)"></i>공연</span><span><i style="--c:var(--c-축제)"></i>축제</span><span><i style="--c:var(--c-박람회)"></i>박람회</span><span><i style="--c:var(--c-팝업)"></i>팝업</span><span><i style="--c:var(--c-스타)"></i>스타</span><span><i style="--c:var(--c-문화행사)"></i>문화행사</span>
       </div>
     </section>
 
@@ -1067,8 +1068,12 @@
   // 웹 버전은 데이터를 인라인하지 않고 GitHub Pages의 ./events.json 을 그대로 불러온다(매일 07:00 KST 자동 갱신분).
   let DATA = null;
   let EVENTS = [];
-  const CATS = ['전체', '전시', '박람회', '축제', '공연', '팝업', '문화행사'];
-  const CATS_ALL = ['전시', '박람회', '축제', '공연', '팝업', '문화행사'];
+  const CATS = ['전체', '팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];
+  const CATS_ALL = ['팝업', '스타', '전시', '공연', '축제', '박람회', '문화행사'];
+  // 스타(연예인 공식 홍보 일정) 카테고리에 아직 등록된 일정이 없을 때 보여 줄 빈 상태 문구
+  const STAR_EMPTY_TITLE = '아직 등록된 공식 스타 일정이 없어요';
+  const STAR_EMPTY_DESC = '매일 오전 7시 후보함에서 새 스타 일정을 찾아 업데이트됩니다.';
+  function isStarEmpty() { return state.cat === '스타' && !EVENTS.some(e => e.category === '스타'); }
   const REG_FILTERS = ['전국', '서울', '경기', '기타'];
   const REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
   const SOURCE_LABEL = { TourAPI: '한국관광공사', KOPIS: 'KOPIS', '서울시': '서울시', KINTEX: 'KINTEX', COEX: 'COEX' };
@@ -2063,6 +2068,13 @@
       $('emptyTitle').textContent = '조건에 맞는 행사가 없어요';
       $('sortNote').textContent = '마감 임박 · 진행중 · 곧 시작 순';
     }
+    // 스타 카테고리: 아직 등록된 공식 스타 일정이 없으면 스타 전용 빈 상태 안내를 보여 준다.
+    if (isStarEmpty()) {
+      $('emptyTitle').textContent = STAR_EMPTY_TITLE;
+      $('emptyDesc').textContent = STAR_EMPTY_DESC;
+    } else {
+      $('emptyDesc').textContent = '검색어나 필터를 바꿔 보세요.';
+    }
     if (state.view === 'map') {
       $('list').hidden = true; $('empty').hidden = true; $('moreBtn').hidden = true;
       renderMapView(false);
@@ -2757,7 +2769,12 @@
     const pts = mapPointsFrom(currentList);
     mapState.points = pts;
     const empty = $('mapEmpty');
-    if (empty) empty.hidden = pts.length > 0;
+    if (empty) {
+      empty.hidden = pts.length > 0;
+      empty.innerHTML = isStarEmpty()
+        ? '<div><b>' + STAR_EMPTY_TITLE + '</b><br>' + STAR_EMPTY_DESC + '</div>'
+        : '<div><b>지도에 표시할 좌표가 있는 행사가 없어요</b><br>필터를 바꿔 보세요.</div>';
+    }
     const g = mapClusterGroup();
     g.clearLayers();
     mapState.markers = {};
@@ -3593,7 +3610,7 @@
       openLocSheet, renderLocSheet, renderNearPanel, useCurrentLocation, pickLocResult, pickRegChip, renderChips, locResults: () => locCandidates,
       isClosingSoon, ddayLabel, isNewEvent, badgeText, hotBadges, THEMES, isIndoor, isKidsFriendly, isWeekendFree, themeMatch, renderThemeChips, setTheme,
       setFilterDrawer, toggleFilterDrawer, filterChips, activeFilterCount, renderFilterSummary, clearFilter,
-      syncChipStrips, stripScrollMore, stripScroller,
+      syncChipStrips, stripScrollMore, stripScroller, isStarEmpty, STAR_EMPTY_TITLE, STAR_EMPTY_DESC, CATS, CATS_ALL,
       mapState, mapPointsFrom, mapFitPoints, renderMapView, renderMapPreview, selectMapEvent, closeMapPreview, mapZoomBy, mapReset, setView, mapEventById,
       ensureLeafletMap, mapClusterGroup, mapAttachTiles, mapTileLayer, mapTileKind, mapFallbackKind, TILE_OSM, TILE_ESRI_DARK, TILE_ESRI_STREET, ATTR_MAP, KR_CENTER, prefersDark,
       STORE_URLS, NOMINATIM_URL, nominatimToLocResult, storeUrl, storeLabel, openStore, showToast, promoHTML, footerHTML, footMetaText, setMeta, landingArticleHTML,

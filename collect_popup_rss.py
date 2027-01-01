@@ -293,6 +293,35 @@ def matches_kind(kind, text):
     return False
 
 
+# ---------------------------------------------------------------- 해외 일정 제외 (fanmeeting · star_event)
+# 국내 팬미팅·무대인사만 후보함에 남기도록 일본·중화권·동남아·북미·중남미·유럽 등
+# 해외 일정은 kind 가 fanmeeting / star_event 일 때만 걸러낸다.
+OVERSEAS_KINDS = ("fanmeeting", "star_event")
+OVERSEAS_WORDS = (
+    "일본", "도쿄", "동경", "오사카", "교토", "나고야", "후쿠오카", "삿포로", "요코하마",
+    "대만", "타이베이", "가오슝", "마카오", "홍콩", "베이징", "상하이", "광저우", "칭다오", "중국",
+    "동남아", "북미", "중남미", "남미", "유럽", "미국", "캐나다", "멕시코", "브라질",
+    "영국", "프랑스", "독일", "스페인", "이탈리아", "호주", "뉴질랜드",
+    "태국", "방콕", "베트남", "하노이", "호치민", "필리핀", "마닐라",
+    "인도네시아", "자카르타", "말레이시아", "쿠알라룸푸르", "싱가포르", "두바이", "사우디",
+    "월드투어", "월드 투어", "아시아 투어", "글로벌 투어",
+)
+OVERSEAS_RE = re.compile(
+    r"(?:월드|글로벌|아시아)\s*(?:단독\s*)?(?:팬미팅|팬콘|콘서트|공연)?\s*(?:투어|순회)"
+    r"|(?<![0-9A-Za-z])日\s*(?:단독|팬|투어|오사카|도쿄|콘서트)"
+)
+
+
+def overseas_reason(text):
+    """해외 일정이면 그 근거 낱말(예: '도쿄', '아시아 단독 팬미팅 투어')을, 국내 일정이면 None."""
+    t = text or ""
+    for w in OVERSEAS_WORDS:
+        if w in t:
+            return w
+    m = OVERSEAS_RE.search(t)
+    return m.group(0) if m else None
+
+
 # ---------------------------------------------------------------- 끝난 행사 제외
 # 이미 끝난 행사 후기(성료·폐막·종료·마무리…), 취소·불참된 일정, 다녀온 뒤의 동원 후기 표현.
 _ENDED_WORDS = (
@@ -583,6 +612,7 @@ def collect():
     ok_queries = 0
     failed_queries = []
     dropped_ended = 0
+    dropped_overseas = 0
 
     for qi, (kind, query) in enumerate(QUERIES):
         if qi:
@@ -613,6 +643,10 @@ def collect():
             # 이미 끝난 행사 후기·취소된 일정은 후보에서 뺀다.
             if ended_reason(text):
                 dropped_ended += 1
+                continue
+            # 팬미팅·공식 홍보 일정은 국내 일정만 남긴다(일본·중화권·북미·중남미·유럽·아시아 투어 등 제외).
+            if kind in OVERSEAS_KINDS and overseas_reason(text):
+                dropped_overseas += 1
                 continue
             link_key = link.split("?oc=")[0].rstrip("/")
             title_key = norm_name(title)
@@ -675,8 +709,8 @@ def collect():
         f.write("\n")
     os.replace(tmp_path, OUT_PATH)
     print(
-        "필터: 끝난 행사·취소 기사 %d건 제외 / 중복 묶기: 기사 %d건 → 대표 %d건 %s"
-        % (dropped_ended, len(items), len(final), counts)
+        "필터: 끝난 행사·취소 기사 %d건 · 해외 일정 %d건 제외 / 중복 묶기: 기사 %d건 → 대표 %d건 %s"
+        % (dropped_ended, dropped_overseas, len(items), len(final), counts)
     )
     print("저장: %s (%d건, 성공 쿼리 %d/%d)" % (OUT_PATH, len(final), ok_queries, len(QUERIES)))
     if failed_queries:
