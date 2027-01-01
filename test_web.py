@@ -640,7 +640,7 @@ PY_TOPICS = [
     ("game", "게임·애니", ["게임", "애니", "캐릭터", "닌텐도", "포켓몬", "치이카와", "피규어", "코믹", "웹툰", "보드게임", "캡콤"]),
     ("art", "사진·미술", ["사진", "미술", "회화", "조각", "드로잉", "전시회", "아트페어", "갤러리", "현대미술"]),
     ("biz", "재테크·창업", ["재테크", "창업", "프랜차이즈", "부동산", "투자", "스타트업", "비즈니스"]),
-    ("kpop", "K-POP·아이돌", ["K-POP", "케이팝", "아이돌", "팬미팅", "팬콘", "쇼케이스", "BT21", "BTS", "방탄", "스트레이", "블랙핑크", "트와이스", "엔시티", "세븐틴"]),
+    ("kpop", "K-POP·콘서트", ["K-POP", "케이팝", "아이돌", "대중음악", "팬미팅", "팬콘", "쇼케이스", "BT21", "BTS", "방탄", "스트레이", "블랙핑크", "트와이스", "엔시티", "세븐틴"]),
     ("theater", "연극·뮤지컬", ["뮤지컬", "연극", "아동극", "마당극", "넌버벌"]),
     ("classic", "클래식·재즈", ["클래식", "교향악", "오케스트라", "필하모닉", "재즈", "실내악", "소나타", "협주곡", "심포니", "리사이틀", "피아노", "바이올린", "첼로", "성악", "현악", "관현악"]),
     ("trad", "전통·국악", ["국악", "한국음악", "판소리", "사물놀이", "민요", "가야금", "해금", "농악", "한국무용", "전통무용", "한옥", "한복", "서예", "궁중"]),
@@ -1135,6 +1135,40 @@ check("star rss: candidate counts match items and both domestic kinds remain",
       and cand["counts"].get("fanmeeting", 0) > 0 and cand["counts"].get("star_event", 0) > 0
       and all(cand["counts"][k] == sum(1 for it in cand["items"] if it["kind"] == k) for k in cand["counts"]),
       (cand["count"], len(cand["items"]), cand["counts"]))
+
+# ================================================================== K-POP·콘서트 관심사(대중음악) + KOPIS 대중음악 상한
+check("kpop web: label K-POP·콘서트 + keyword 대중음악, id kpop kept",
+      "{ id: 'kpop', label: 'K-POP·콘서트', kws: ['K-POP', '케이팝', '아이돌', '대중음악'," in html
+      and "{ id: 'kpop', label: 'K-POP·아이돌'" not in html)
+wkk = new_ctx()
+wkk.eval(APP + ".boot();")
+flush(wkk)
+rkk = json.loads(wkk.eval(r"""
+(function(){
+  var A = window.__eventsApp, out = {};
+  var t = A.ALERT_TOPICS.filter(function(x){ return x.id === 'kpop'; })[0];
+  out.id = t.id; out.label = t.label; out.hasGenreKw = t.kws.indexOf('대중음악') >= 0;
+  out.count = A.alertTopicCount('kpop');
+  var dm = __DATA.events.filter(function(e){ return e.genre === '대중음악'; });
+  out.dmTotal = dm.length;
+  out.dmMatched = dm.filter(function(e){ return A.alertTopicHayMatch(A.alertTopicHay(e), 'kpop'); }).length;
+  out.totalMatched = __DATA.events.filter(function(e){ return A.alertTopicHayMatch(A.alertTopicHay(e), 'kpop'); }).length;
+  return JSON.stringify(out);
+})()
+"""))
+check("kpop web: id 'kpop' kept, label 'K-POP·콘서트', keyword 대중음악 present",
+      rkk["id"] == "kpop" and rkk["label"] == "K-POP·콘서트" and rkk["hasGenreKw"] is True, rkk)
+check("kpop web: every KOPIS 대중음악 event matches the K-POP·콘서트 topic (title+genre)",
+      rkk["dmTotal"] > 0 and rkk["dmMatched"] == rkk["dmTotal"], (rkk["dmMatched"], rkk["dmTotal"]))
+check("kpop web: live match count == oracle == 48 (45 대중음악 + 3)",
+      rkk["count"] == rkk["totalMatched"] == len(_w_rows(topics=["kpop"])) and rkk["count"] == rkk["dmTotal"] + 3,
+      (rkk["count"], rkk["totalMatched"], rkk["dmTotal"], len(_w_rows(topics=["kpop"]))))
+_other_collect = open(os.path.abspath(os.path.join(BASE, "..", "event-app-api-4sources", "collect.py")), encoding="utf-8").read()
+check("KOPIS 대중음악 상한 상향: collect.py 두 사본 모두 대중음악 100건(다른 장르 그대로)",
+      dict(_cmod.KOPIS_QUOTA)["대중음악"] == 100 and '("대중음악", 100), ("뮤지컬", 30), ("클래식", 25), ("연극", 20),' in c_src
+      and '("대중음악", 100), ("뮤지컬", 30), ("클래식", 25), ("연극", 20),' in _other_collect
+      and [(g, q) for g, q in _cmod.KOPIS_QUOTA] == [("대중음악", 100), ("뮤지컬", 30), ("클래식", 25), ("연극", 20), ("서커스/마술", 12), ("한국음악(국악)", 10), ("무용(서양/한국무용)", 6), ("복합", 4)],
+      _cmod.KOPIS_QUOTA)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
