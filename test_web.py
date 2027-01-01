@@ -449,6 +449,184 @@ flush(nl)
 nl.eval(APP + ".setView('map');")
 check("Leaflet 미로드: 오류 안내(다른 기능은 유지)", "지도를 불러오지 못했어요" in nl.eval("document.getElementById('mapEmpty').innerHTML") and nl.eval("document.getElementById('mapEmpty').hidden") is False)
 
+# ================================================================== 8) 컴팩트 헤더 · 접히는 필터 드로어 · › 힌트
+_hi = html.index('<header class="top" id="topBar"')
+_he = html.index('</header>', _hi)
+_head = html[_hi:_he]
+check("compact: sticky header has only slim search row (search + 필터 + 목록/지도 icons) and slim category row",
+      'id="searchBox"' in _head and 'id="filterToggle"' in _head and 'id="viewList"' in _head and 'id="viewMap"' in _head and 'id="catChips"' in _head
+      and _head.index('id="searchBox"') < _head.index('id="filterToggle"') < _head.index('id="viewList"') < _head.index('id="viewMap"') < _head.index('id="catChips"')
+      and _head.count('class="chips') == 1, _head[:200])
+check("compact: filter toggle is a button with count badge, aria-controls + collapsed default",
+      'id="filterToggle"' in html and 'aria-controls="filterDrawer"' in html and 'aria-expanded="false"' in html and 'id="filterCount"' in html and 'class="fbadge"' in html)
+check("compact: other filter rows live in the collapsed #filterDrawer outside the sticky header",
+      html.index('</header>') < html.index('id="filterDrawer"') and 'id="filterDrawer" hidden' in html
+      and all(('id="%s"' % i) in html[html.index('id="filterDrawer"'):html.index('</section>', html.index('id="filterDrawer"'))] for i in ("nearPanel", "regChips", "dateBar", "toggleRow", "closingOnly", "newOnly", "freeOnly", "favOnly", "themeChips")))
+check("compact: title row is a thin non-sticky line (h1 + today + alert bell) inside main",
+      'class="title-line"' in html and html.index('<main>') < html.index('class="title-line"') and 'id="todayLine"' in html and 'id="openAlert"' in html)
+check("compact: active filter summary row exists right below the sticky header (hidden when empty)",
+      'id="activeFilters"' in html and html.index('</header>') < html.index('id="activeFilters"') < html.index('id="filterDrawer"') and 'aria-label="적용된 필터" hidden' in html)
+check("compact css: sticky header is 2 slim rows (search 38px, filter 38px, view icons 38px, cat chips 32px)",
+      "header.top {" in html and "position: sticky; top: 0; z-index: 1200;" in html
+      and ".search {" in html and "height: 38px; border-radius: 12px;" in html
+      and ".filter-btn {" in html and "height: 38px;" in html
+      and ".view-seg button {" in html and "width: 38px; height: 38px;" in html
+      and ".chips.cat-row .chip { height: 32px;" in html
+      and "position: sticky" not in re.search(r"\.title-line \{(.*?)\}", html, re.S).group(1))
+check("compact css: drawer, summary chips and title line styles present",
+      ".filter-drawer {" in html and ".sum-chip {" in html and ".title-line h1 { margin: 0; font-size: 15px;" in html and ".today {" in html and "font-size: 11.5px;" in html)
+check("compact css: map-mode hides title/list-head/alert/promo/footer and stretches the map",
+      "body.map-mode .title-line" in html and "body.map-mode .list-head" in html and "body.map-mode footer.sources" in html
+      and "body.map-mode #promoTop" in html and "body.map-mode #promoBottom" in html
+      and "body.map-mode .map-surface { height: calc(100vh - 190px); height: calc(100dvh - 190px); min-height: 460px; }" in html)
+check("compact js: filter drawer toggle + summary + clear wired in click handler",
+      "closest('#filterToggle')" in app_js and "toggleFilterDrawer()" in app_js and "closest('#filterClose')" in app_js
+      and "closest('#activeFilters [data-clear]')" in app_js and "clearFilter(sumChip.dataset.clear)" in app_js and "renderFilterSummary();" in app_js)
+check("compact js: setView closes the drawer and toggles body.map-mode",
+      "setFilterDrawer(false)" in app_js and "document.body.classList.toggle('map-mode', mapOn)" in app_js)
+check("html: every horizontal chip row is wrapped in .strip with a .strip-more hint (catChips, activeFilters, radChips, regChips, dateBar, toggleRow, themeChips)",
+      html.count('class="strip"') == 7 and html.count('class="strip-more"') == 7
+      and '<div class="strip">\n      <div class="chips cat-row" id="catChips"' in html
+      and '<div class="strip" id="activeStrip" hidden>' in html
+      and '<div class="chips theme-chips" id="themeChips"' in html
+      and html.count('<b aria-hidden="true">›</b>') == 7, html.count('class="strip"'))
+_strip_css = re.search(r"\.strip \{([^}]*)\}", html).group(1)
+_more_css = re.search(r"\.strip-more \{([^}]*)\}", html).group(1)
+check("css: .strip owns the edge-to-edge margin while the inner scroller has none, drawer strips use the card background",
+      "position: relative" in _strip_css and "margin: 6px -14px 0" in _strip_css
+      and ".strip > .chips, .strip > .toggles, .strip > .active-filters { margin: 0; }" in html
+      and ".filter-drawer .strip { margin: 0; --strip-bg: var(--card); }" in html, _strip_css)
+check("css: .strip-more is hidden by default, shown only with .has-more-right, and draws a right-edge fade",
+      "display: none" in _more_css and "right: 0" in _more_css and "linear-gradient(to left, var(--strip-bg, var(--ground)) 42%, transparent)" in _more_css
+      and ".strip.has-more-right > .strip-more { display: flex; }" in html, _more_css)
+check("css: map mode hides the active-filter strip wrapper too (no 6px gap)", "body.map-mode #activeStrip" in html)
+check("js: scroll (capture) + resize + render hooks recalculate the › hint; tapping › scrolls the row right",
+      "document.addEventListener('scroll', function (e)" in app_js and ", true);" in app_js
+      and "window.addEventListener('resize', function () { syncChipStrips(); });" in app_js
+      and "if (stripMore) { stripScrollMore(stripMore); return; }" in app_js
+      and "renderFilterSummary();\n    syncChipStrips();" in app_js
+      and "syncChipStrips();\n    return state.filterOpen;" in app_js
+      and "sc.scrollBy({ left: step, behavior: 'smooth' })" in app_js)
+check("css: the preview close X is a floating chip above the card (no longer overlaps 상세 보기) and mp-title drops the old right padding",
+      ".mp-close { position: absolute; top: -58px; right: 0; width: 44px; height: 44px; border-radius: 999px;" in html
+      and "background: var(--card);" in re.search(r"\.mp-close \{[^}]*\}", html).group(0)
+      and "padding-right: 26px" not in re.search(r"\.mp-title \{[^}]*\}", html).group(0))
+check("html: view hint lives at the top of the map view (.map-top) and the old view-bar is gone", 'class="map-top"' in html and 'id="viewHint"' in html and 'class="view-bar"' not in html and 'top-row' not in _head and html.index('id="viewHint"') < html.index('class="map-surface"'))
+
+ch = new_ctx()
+ch.eval(APP + ".boot();")
+flush(ch)
+r = json.loads(ch.eval(r"""
+(function(){
+  var A = window.__eventsApp;
+  A.resetAllFilters();
+  var d = document.getElementById('filterDrawer'), b = document.getElementById('filterToggle');
+  var hidden0 = d.hidden, exp0 = b.getAttribute('aria-expanded');
+  var t1 = A.toggleFilterDrawer();
+  var hidden1 = d.hidden, exp1 = b.getAttribute('aria-expanded'), cls1 = b.classList.contains('open');
+  var t2 = A.toggleFilterDrawer();
+  var hidden2 = d.hidden, exp2 = b.getAttribute('aria-expanded');
+  A.setFilterDrawer(true);
+  A.setView('map');
+  var hiddenAfterMap = d.hidden, mapMode = document.body.classList.contains('map-mode');
+  A.setView('list');
+  var hiddenList = d.hidden, mapModeOff = document.body.classList.contains('map-mode');
+  return JSON.stringify({hidden0:hidden0, exp0:exp0, t1:t1, hidden1:hidden1, exp1:exp1, cls1:cls1, t2:t2, hidden2:hidden2, exp2:exp2, hiddenAfterMap:hiddenAfterMap, hiddenList:hiddenList, mapMode:mapMode, mapModeOff:mapModeOff});
+})()
+"""))
+check("compact: filter drawer starts collapsed; 필터 toggle expands/collapses with aria-expanded + open class",
+      r["hidden0"] is True and r["exp0"] == "false" and r["t1"] is True and r["hidden1"] is False and r["exp1"] == "true" and r["cls1"] is True
+      and r["t2"] is False and r["hidden2"] is True and r["exp2"] == "false", r)
+check("compact: switching to the map view collapses the drawer and sets body.map-mode; list view clears it",
+      r["hiddenAfterMap"] is True and r["hiddenList"] is True and r["mapMode"] is True and r["mapModeOff"] is False, r)
+
+r = json.loads(ch.eval(r"""
+(function(){
+  var A = window.__eventsApp;
+  A.resetAllFilters();
+  var totalNow = __DATA.events.filter(function(e){ return A.statusOf(e, A.TODAY).key !== 'ended'; }).length;
+  var el = document.getElementById('activeFilters'), badge = document.getElementById('filterCount'), btn = document.getElementById('filterToggle'), strip = document.getElementById('activeStrip');
+  var zero = { hidden: el.hidden, stripHidden: strip.hidden, badgeHidden: badge.hidden, count: A.activeFilterCount(), on: btn.classList.contains('on') };
+  A.state.cat = '전시'; A.renderChips(); A.renderList();
+  var one = { hidden: el.hidden, stripHidden: strip.hidden, html: el.innerHTML, badgeHidden: badge.hidden, badgeTxt: badge.textContent, count: A.activeFilterCount(), on: btn.classList.contains('on') };
+  A.setDateMode('today');
+  A.setTheme('indoor');
+  A.saveLoc(37.5348, 126.8504, '화곡동');
+  var many = { html: el.innerHTML, badgeTxt: badge.textContent, count: A.activeFilterCount(),
+    labels: A.filterChips().map(function(c){return c.label;}), keys: A.filterChips().map(function(c){return c.k;}) };
+  A.clearFilter('near'); var nearAfter = A.state.near;
+  A.clearFilter('theme'); var themeAfter = A.state.theme;
+  A.clearFilter('date'); var modeAfter = A.state.dateMode;
+  A.clearFilter('cat'); var catAfter = A.state.cat;
+  var end = { hidden: el.hidden, badgeHidden: badge.hidden, count: A.activeFilterCount(), n: A.visibleEvents().length };
+  A.state.freeOnly = true; document.getElementById('freeOnly').setAttribute('aria-pressed', 'true'); A.renderList();
+  var freeOn = { count: A.activeFilterCount(), pressed: document.getElementById('freeOnly').getAttribute('aria-pressed'), html: document.getElementById('activeFilters').innerHTML };
+  A.clearFilter('freeOnly');
+  var freeOff = { pressed: document.getElementById('freeOnly').getAttribute('aria-pressed'), count: A.activeFilterCount() };
+  A.state.q = '코믹'; document.getElementById('q').value = '코믹'; document.getElementById('searchBox').classList.add('has-text'); A.renderList();
+  var qOn = { count: A.activeFilterCount(), html: document.getElementById('activeFilters').innerHTML };
+  A.clearFilter('q');
+  var qOff = { count: A.activeFilterCount(), val: document.getElementById('q').value, cls: document.getElementById('searchBox').classList.contains('has-text') };
+  A.state.cat = '공연'; A.setTheme('kids'); A.renderChips(); A.renderList();
+  var allRet = A.clearFilter('all');
+  var allDone = { count: A.activeFilterCount(), cat: A.state.cat, theme: A.state.theme, hidden: document.getElementById('activeFilters').hidden };
+  return JSON.stringify({zero:zero, one:one, many:many, nearAfter:nearAfter, themeAfter:themeAfter, modeAfter:modeAfter, catAfter:catAfter, end:end,
+    freeOn:freeOn, freeOff:freeOff, qOn:qOn, qOff:qOff, allRet:allRet, allDone:allDone, totalNow: totalNow, baseN: A.visibleEvents().length});
+})()
+"""))
+check("compact: no active filters -> summary hidden, badge hidden, count 0",
+      r["zero"]["hidden"] is True and r["zero"]["stripHidden"] is True and r["zero"]["badgeHidden"] is True and r["zero"]["count"] == 0 and r["zero"]["on"] is False, r["zero"])
+check("compact: one filter (전시) -> summary chip visible, badge shows 1, button marked on",
+      r["one"]["hidden"] is False and r["one"]["stripHidden"] is False and r["one"]["badgeHidden"] is False and r["one"]["badgeTxt"] == "1" and r["one"]["count"] == 1 and r["one"]["on"] is True
+      and 'data-clear="cat"' in r["one"]["html"] and '전시' in r["one"]["html"] and '모두 지우기' not in r["one"]["html"], r["one"])
+check("compact: multiple filters -> summary chips with labels + 모두 지우기, badge count 4",
+      r["many"]["count"] == 4 and r["many"]["badgeTxt"] == "4" and r["many"]["labels"] == ["전시", "내 주변 10km", "오늘", "실내만"]
+      and r["many"]["keys"] == ["cat", "near", "date", "theme"] and '모두 지우기' in r["many"]["html"] and 'data-clear="near"' in r["many"]["html"]
+      and 'data-clear="theme"' in r["many"]["html"], r["many"])
+check("compact: tapping a summary chip clears just that filter (near/theme/date/cat)",
+      r["nearAfter"] is False and r["themeAfter"] is None and r["modeAfter"] == "all" and r["catAfter"] == "전체", (r["nearAfter"], r["themeAfter"], r["modeAfter"], r["catAfter"]))
+check("compact: after clearing everything the summary and badge hide again", r["end"]["hidden"] is True and r["end"]["badgeHidden"] is True and r["end"]["count"] == 0 and r["end"]["n"] == r["totalNow"], r["end"])
+check("compact: quick toggle (무료만) shows in the summary and clears with aria-pressed off",
+      r["freeOn"]["count"] == 1 and r["freeOn"]["pressed"] == "true" and '무료만' in r["freeOn"]["html"] and r["freeOff"]["pressed"] == "false" and r["freeOff"]["count"] == 0, (r["freeOn"], r["freeOff"]))
+check("compact: search query appears as a summary chip and clears the input/search-box state",
+      r["qOn"]["count"] == 1 and '검색: 코믹' in r["qOn"]["html"] and r["qOff"]["count"] == 0 and r["qOff"]["val"] == "" and r["qOff"]["cls"] is False, (r["qOn"], r["qOff"]))
+check("compact: 모두 지우기 resets all filters (cat/theme back to default, summary hidden, full list)",
+      r["allRet"] is True and r["allDone"]["count"] == 0 and r["allDone"]["cat"] == "전체" and r["allDone"]["theme"] is None and r["allDone"]["hidden"] is True and r["baseN"] == r["totalNow"], r["allDone"])
+
+r = json.loads(ch.eval(r"""
+(function(){
+  var A = window.__eventsApp;
+  function cl() { var o = {}; return { add: function(c){o[c]=1;}, remove: function(c){delete o[c];}, contains: function(c){return !!o[c];}, toggle: function(c,on){ if(on===undefined) on=!o[c]; if(on) o[c]=1; else delete o[c]; return !!on; } }; }
+  function mkStrip(left, w, sw) {
+    var sc = { scrollLeft: left, clientWidth: w, scrollWidth: sw, scrolled: [], scrollBy: function(o){ this.scrolled.push(o); } };
+    var st = { classList: cl(), querySelector: function(sel){ return sel.indexOf('.chips') >= 0 ? sc : null; } };
+    return { st: st, sc: sc };
+  }
+  var a = mkStrip(0, 300, 720), b = mkStrip(300, 300, 720), c = mkStrip(420, 300, 720), d = mkStrip(0, 300, 0);
+  var strips = [a.st, b.st, c.st, d.st];
+  var orig = document.querySelectorAll;
+  document.querySelectorAll = function(sel){ return sel === '.strip' ? strips : orig(sel); };
+  var n = A.syncChipStrips();
+  var res = { n: n, a: a.st.classList.contains('has-more-right'), b: b.st.classList.contains('has-more-right'), c: c.st.classList.contains('has-more-right'), d: d.st.classList.contains('has-more-right') };
+  var btn = { closest: function(sel){ return sel === '.strip' ? a.st : null; } };
+  res.tap = A.stripScrollMore(btn);
+  res.scrolled = a.sc.scrolled.length === 1 ? a.sc.scrolled[0] : null;
+  a.sc.scrollLeft = 420;
+  A.syncChipStrips();
+  res.aAfterEnd = a.st.classList.contains('has-more-right');
+  a.sc.scrollLeft = 0;
+  A.syncChipStrips();
+  res.aAgain = a.st.classList.contains('has-more-right');
+  document.querySelectorAll = orig;
+  res.origBack = document.querySelectorAll('.strip').length === 0;
+  return JSON.stringify(res);
+})()
+"""))
+check("chips: › hint shows only when there is more to the right (hidden when scrolled to the end or when the row fits)",
+      r["n"] == 4 and r["a"] is True and r["b"] is True and r["c"] is False and r["d"] is False and r["aAfterEnd"] is False and r["aAgain"] is True, r)
+check("chips: tapping the › hint scrolls that row right by ~70% of its width (smooth)",
+      r["tap"] is True and r["scrolled"] is not None and r["scrolled"]["left"] == 210 and r["scrolled"]["behavior"] == "smooth", r.get("scrolled"))
+
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
 print("checks:", len(checks), "passed:", len(checks) - len(fails), "failed:", len(fails))

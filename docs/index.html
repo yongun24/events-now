@@ -72,70 +72,107 @@
   a { color: inherit; }
   .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 14px calc(28px + env(safe-area-inset-bottom)); }
 
-  /* ---------- header ---------- */
+  /* ---------- header (compact: sticky 2줄 바 + 접히는 필터 드로어) ---------- */
   header.top {
     position: sticky; top: 0; z-index: 1200;
     background: var(--ground);
     background: color-mix(in srgb, var(--ground) 94%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    margin: 0 -14px; padding: calc(10px + env(safe-area-inset-top)) 14px 8px;
+    margin: 0 -14px; padding: calc(6px + env(safe-area-inset-top)) 14px 6px;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .top-row .today { font-size: 12.5px; }
   h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-  .today { margin: 3px 0 0; font-size: 12.5px; color: var(--quiet); }
+  .bar-row { display: flex; align-items: center; gap: 6px; }
+  .title-line { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; }
+  .title-line h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; flex-shrink: 0; }
+  .today { margin: 0; flex: 1; min-width: 0; font-size: 11.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .icon-btn {
-    position: relative; width: 44px; height: 44px; border-radius: 999px;
+    position: relative; width: 34px; height: 34px; border-radius: 999px;
     display: grid; place-items: center; background: var(--card); flex-shrink: 0;
     transition: transform 120ms ease-out;
   }
+  .icon-btn::after { content: ""; position: absolute; inset: -5px; }
   .icon-btn:active { transform: scale(.94); }
-  .icon-btn svg { width: 21px; height: 21px; }
-  .icon-btn .dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); display: none; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .icon-btn .dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: none; }
   .icon-btn.has-on .dot { display: block; }
+  .title-line .icon-btn { margin: -6px 0; }
 
   .search {
-    display: flex; align-items: center; gap: 8px;
-    margin-top: 10px; padding: 0 13px; height: 44px; border-radius: 14px;
+    display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+    margin: 0; padding: 0 10px; height: 38px; border-radius: 12px;
     background: var(--card);
   }
-  .search svg { width: 18px; height: 18px; color: var(--quiet); flex-shrink: 0; }
+  .search svg { width: 17px; height: 17px; color: var(--quiet); flex-shrink: 0; }
   .search input {
     border: 0; outline: 0; background: transparent; flex: 1; min-width: 0;
-    font-size: 15px; color: var(--text);
+    font-size: 14px; color: var(--text);
   }
   .search input::placeholder { color: var(--faint); }
   .search:focus-within { box-shadow: inset 0 0 0 2px var(--key); }
-  .search .clear { width: 32px; height: 44px; display: none; align-items: center; justify-content: center; color: var(--quiet); flex-shrink: 0; }
+  .search .clear { width: 30px; height: 38px; display: none; align-items: center; justify-content: center; color: var(--quiet); flex-shrink: 0; }
   .search.has-text .clear { display: flex; }
 
+  .filter-btn {
+    position: relative; flex: 0 0 auto; height: 38px; padding: 0 10px; border-radius: 12px;
+    background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .filter-btn:active { transform: scale(.96); }
+  .filter-btn svg { width: 15px; height: 15px; flex: 0 0 15px; }
+  .filter-btn .fbadge {
+    font-style: normal; display: inline-grid; place-items: center; min-width: 17px; height: 17px;
+    padding: 0 4px; border-radius: 999px; background: var(--key); color: var(--on-key);
+    font-size: 10.5px; font-weight: 800; line-height: 1;
+  }
+  .filter-btn[aria-expanded="true"], .filter-btn.on { background: var(--key); color: var(--on-key); }
+  .filter-btn[aria-expanded="true"] .fbadge, .filter-btn.on .fbadge { background: var(--on-key); color: var(--key); }
+
+  .view-seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--fill); gap: 1px; flex-shrink: 0; }
+  .view-seg button {
+    width: 38px; height: 38px; border-radius: 999px; padding: 0;
+    display: grid; place-items: center; color: var(--quiet);
+    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .view-seg button:active { transform: scale(.94); }
+  .view-seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .14); }
+  .view-seg svg { width: 17px; height: 17px; }
+
   .chips {
-    display: flex; gap: 6px; overflow-x: auto; margin: 10px -14px 0; padding: 0 14px 2px;
+    display: flex; gap: 5px; overflow-x: auto; margin: 6px -14px 0; padding: 0 14px 2px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex: 0 0 auto; height: 44px; padding: 0 15px; border-radius: 999px;
-    background: var(--card); color: var(--text); font-size: 14px; font-weight: 600;
-    display: inline-flex; align-items: center; gap: 6px;
+    flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
     transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
   }
   .chip:active { transform: scale(.96); }
   .chip .swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--quiet)); }
   .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
   .chip[aria-pressed="true"] .swatch { background: var(--on-key); opacity: .9; }
+  /* 2줄: 가장 자주 쓰는 카테고리 칩만 슬림하게 (높이 32px) */
+  .chips.cat-row { margin-top: 6px; }
+  .chips.cat-row .chip { height: 32px; padding: 0 12px; font-size: 12.5px; }
+  .chips.cat-row .chip::after { content: ""; position: absolute; inset: -4px -2px; }
+  .chips.cat-row .chip { position: relative; }
   .toggles {
-    display: flex; gap: 6px; overflow-x: auto; margin: 8px -14px 0; padding: 0 14px 2px;
+    display: flex; gap: 6px; overflow-x: auto; margin: 0; padding: 0 0 2px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
   .toggles::-webkit-scrollbar { display: none; }
   .toggle {
-    flex: 0 0 auto; height: 44px; padding: 0 13px; border-radius: 999px; background: var(--fill);
-    color: var(--quiet); font-size: 13px; font-weight: 600; white-space: nowrap;
+    flex: 0 0 auto; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill);
+    color: var(--quiet); font-size: 12.5px; font-weight: 600; white-space: nowrap;
     transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
   }
   /* 상황별 1탭 테마 칩 (실내만 · 아이랑 · 주말 무료) */
-  .theme-chips { margin-top: 2px; }
+  .theme-chips { margin-top: 0; }
   .chip.theme {
     background: var(--card); color: var(--text); font-weight: 700;
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--quiet) 24%, transparent);
@@ -143,8 +180,62 @@
   .chip.theme[aria-pressed="true"] { background: var(--key); color: var(--on-key); box-shadow: inset 0 0 0 1.5px var(--key); }
   .toggle:active { transform: scale(.96); }
   .toggle[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
-  .chip.small { height: 44px; padding: 0 13px; font-size: 13px; background: var(--fill); color: var(--quiet); }
+  .chip.small { height: 36px; padding: 0 12px; font-size: 12.5px; background: var(--fill); color: var(--quiet); }
   .chip.small[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  /* 접히는 필터 드로어 (지역 · 날짜 · 빠른 필터 · 상황별) */
+  .filter-drawer {
+    margin-top: 8px; padding: 10px 12px 12px; background: var(--card); border-radius: 18px;
+  }
+  .filter-drawer .chips, .filter-drawer .toggles { margin: 0; padding: 0 0 2px; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .drawer-title { font-size: 13px; font-weight: 800; color: var(--text); }
+  .drawer-close { height: 32px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; }
+  .drawer-close:active { transform: scale(.96); }
+  .drawer-sec { margin-top: 10px; }
+  .drawer-sec > .lbl { display: block; font-size: 11.5px; font-weight: 700; color: var(--quiet); margin: 0 2px 4px; }
+  .filter-drawer .near-panel { margin-top: 8px; background: var(--fill); }
+
+  /* 활성 필터 요약 칩 (1개라도 켜져 있으면 sticky 바 바로 아래 한 줄) */
+  .active-filters {
+    display: flex; gap: 5px; overflow-x: auto; margin: 6px -14px 0; padding: 0 14px 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .active-filters::-webkit-scrollbar { display: none; }
+  .sum-chip {
+    flex: 0 0 auto; height: 28px; padding: 0 10px; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .sum-chip .x { font-size: 10.5px; opacity: .6; }
+  .sum-chip:active { transform: scale(.96); }
+  .sum-chip.sum-all { background: transparent; color: var(--quiet); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--quiet) 30%, transparent); }
+
+  /* 지도 보기일 때: 상단 sticky 바만 남기고 지도가 화면을 꽉 채운다 */
+  body.map-mode .title-line, body.map-mode .active-filters, body.map-mode #activeStrip, body.map-mode .list-head,
+  body.map-mode .alert-card, body.map-mode #promoTop, body.map-mode #promoBottom, body.map-mode footer.sources { display: none; }
+  body.map-mode main { padding-top: 6px; }
+  body.map-mode .map-view { margin-top: 0; }
+  body.map-mode .map-surface { height: calc(100vh - 190px); height: calc(100dvh - 190px); min-height: 460px; }
+
+  /* ---------- 가로 스크롤 칩 줄: 오른쪽에 더 있으면 페이드 + › 힌트 ---------- */
+  /* .strip 이 화면 가장자리까지 번지는 여백을 맡고, 안쪽 스크롤러는 여백 없이 그 안에서 스크롤한다. */
+  .strip { position: relative; margin: 6px -14px 0; }
+  .strip > .chips, .strip > .toggles, .strip > .active-filters { margin: 0; }
+  .filter-drawer .strip { margin: 0; --strip-bg: var(--card); }
+  .strip-more {
+    display: none; position: absolute; top: -5px; right: 0; bottom: -5px; width: 46px; z-index: 2;
+    align-items: center; justify-content: flex-end; padding: 0 1px 0 0;
+    background: linear-gradient(to left, var(--strip-bg, var(--ground)) 42%, transparent);
+    color: var(--text);
+  }
+  .strip.has-more-right > .strip-more { display: flex; }
+  .strip-more b {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 17px; font-weight: 800; line-height: 1;
+    box-shadow: 0 1px 6px rgb(0 0 0 / .18);
+  }
+  .strip-more:active b { transform: scale(.94); }
 
   /* ---------- list ---------- */
   main { padding-top: 8px; }
@@ -506,19 +597,9 @@
   .loc-item { width: 100%; min-height: 50px; padding: 11px 14px; border-radius: 14px; background: var(--fill); color: var(--text); text-align: left; font-size: 14.5px; font-weight: 600; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; transition: transform 120ms ease-out; }
   .loc-item:active { transform: scale(.985); }
 
-  /* ---------- view toggle (목록 ↔ 지도) ---------- */
-  .view-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-  .view-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--fill); gap: 2px; flex-shrink: 0; }
-  .view-seg button {
-    height: 44px; min-width: 78px; padding: 0 18px; border-radius: 999px;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    font-size: 14px; font-weight: 700; color: var(--quiet);
-    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
-  }
-  .view-seg button:active { transform: scale(.96); }
-  .view-seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .14); }
-  .view-seg svg { width: 16px; height: 16px; flex: 0 0 16px; }
-  .view-hint { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* ---------- 지도 보기 상단 힌트 (핀 개수) ---------- */
+  .map-top { display: flex; justify-content: flex-end; align-items: center; min-height: 18px; margin: 0 2px 4px; }
+  .view-hint { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------- map view (Leaflet 1.9.4 로컬 번들 + OpenStreetMap/Esri 실제 타일) ---------- */
   .map-view { margin-top: 8px; }
@@ -577,12 +658,13 @@
   }
   .mp-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .mp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .mp-title { font-size: 14.5px; font-weight: 700; line-height: 1.3; padding-right: 26px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mp-title { font-size: 14.5px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .mp-meta { font-size: 12.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mp-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 1px; }
   .mp-detail { flex: 0 0 auto; height: 44px; padding: 0 14px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: transform 120ms ease-out; }
   .mp-detail:active { transform: scale(.95); }
-  .mp-close { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; color: var(--quiet); }
+  /* 닫기 ✕ 는 카드 오른쪽 위에 떠 있는 44px 칩 — '상세 보기' 버튼과 겹치지 않게 카드 바깥에 둔다. */
+  .mp-close { position: absolute; top: -58px; right: 0; width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgb(0 0 0 / .18); }
   .mp-close:active { transform: scale(.92); }
   .mp-close svg { width: 16px; height: 16px; }
 
@@ -644,59 +726,102 @@
 </head>
 <body>
 <div class="wrap" id="appWrap">
-  <header class="top">
-    <div class="top-row">
-      <div>
-        <h1>지금 행사</h1>
-        <p class="today" id="todayLine"></p>
+  <header class="top" id="topBar">
+    <div class="bar-row">
+      <label class="search" id="searchBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="행사명, 장소, 지역 검색" aria-label="행사 검색">
+        <button type="button" class="clear" id="qClear" aria-label="검색어 지우기">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </label>
+      <button type="button" class="filter-btn" id="filterToggle" aria-expanded="false" aria-controls="filterDrawer" aria-label="필터 열기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        필터
+        <em class="fbadge" id="filterCount" hidden>0</em>
+      </button>
+      <div class="view-seg" role="group" aria-label="보기 방식">
+        <button type="button" id="viewList" aria-pressed="true" aria-label="목록 보기" title="목록">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button type="button" id="viewMap" aria-pressed="false" aria-label="지도 보기" title="지도">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>
+        </button>
       </div>
+    </div>
+    <div class="strip">
+      <div class="chips cat-row" id="catChips" role="group" aria-label="행사 분류"></div>
+      <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="title-line">
+      <h1>지금 행사</h1>
+      <p class="today" id="todayLine"></p>
       <button class="icon-btn" id="openAlert" aria-label="내 관심 분야 알림 설정">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
         <span class="dot"></span>
       </button>
     </div>
-    <label class="search" id="searchBox">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="행사명, 장소, 지역 검색" aria-label="행사 검색">
-      <button type="button" class="clear" id="qClear" aria-label="검색어 지우기">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </label>
-    <div class="chips" id="dateBar" role="group" aria-label="날짜 필터"></div>
-    <div class="chips" id="catChips" role="group" aria-label="행사 분류"></div>
-    <div class="chips" id="regChips" role="group" aria-label="지역"></div>
-    <div class="toggles" id="toggleRow" role="group" aria-label="빠른 필터">
-      <button class="toggle" id="closingOnly" aria-pressed="false">곧 마감</button>
-      <button class="toggle" id="newOnly" aria-pressed="false">NEW</button>
-      <button class="toggle" id="freeOnly" aria-pressed="false">무료만</button>
-      <button class="toggle" id="favOnly" aria-pressed="false">♡ 저장만</button>
+    <div class="strip" id="activeStrip" hidden>
+      <div class="active-filters" id="activeFilters" role="group" aria-label="적용된 필터" hidden></div>
+      <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
     </div>
-    <div class="near-panel" id="nearPanel" hidden>
-      <div class="near-where">
-        <svg class="near-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>
-        <span class="near-label" id="nearLabel"></span>
-        <button type="button" class="near-change" id="nearChange">위치 변경</button>
-      </div>
-      <div class="chips" id="radChips" role="group" aria-label="내 주변 반경"></div>
-    </div>
-  </header>
-  <div id="promoTop"></div>
 
-  <main>
-    <div class="chips theme-chips" id="themeChips" role="group" aria-label="상황별 테마"></div>
-    <div class="view-bar">
-      <div class="view-seg" role="group" aria-label="보기 방식">
-        <button type="button" id="viewList" aria-pressed="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
-          목록
-        </button>
-        <button type="button" id="viewMap" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>
-          지도
-        </button>
+    <section class="filter-drawer" id="filterDrawer" hidden aria-label="필터 설정">
+      <div class="drawer-head">
+        <span class="drawer-title">필터</span>
+        <button type="button" class="drawer-close" id="filterClose">닫기</button>
       </div>
-      <span class="view-hint" id="viewHint"></span>
-    </div>
+      <div class="near-panel" id="nearPanel" hidden>
+        <div class="near-where">
+          <svg class="near-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg>
+          <span class="near-label" id="nearLabel"></span>
+          <button type="button" class="near-change" id="nearChange">위치 변경</button>
+        </div>
+        <div class="strip">
+          <div class="chips" id="radChips" role="group" aria-label="내 주변 반경"></div>
+          <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <span class="lbl">지역</span>
+        <div class="strip">
+          <div class="chips" id="regChips" role="group" aria-label="지역"></div>
+          <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <span class="lbl">날짜</span>
+        <div class="strip">
+          <div class="chips" id="dateBar" role="group" aria-label="날짜 필터"></div>
+          <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <span class="lbl">빠른 필터</span>
+        <div class="strip">
+          <div class="toggles" id="toggleRow" role="group" aria-label="빠른 필터">
+            <button class="toggle" id="closingOnly" aria-pressed="false">곧 마감</button>
+            <button class="toggle" id="newOnly" aria-pressed="false">NEW</button>
+            <button class="toggle" id="freeOnly" aria-pressed="false">무료만</button>
+            <button class="toggle" id="favOnly" aria-pressed="false">♡ 저장만</button>
+          </div>
+          <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <span class="lbl">상황별</span>
+        <div class="strip">
+          <div class="chips theme-chips" id="themeChips" role="group" aria-label="상황별 테마"></div>
+          <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
+        </div>
+      </div>
+    </section>
+
+    <div id="promoTop"></div>
+
     <div class="list-head"><span class="n" id="countLine"></span><span class="n" id="sortNote"></span></div>
     <ul class="list" id="list"></ul>
     <div class="empty" id="empty" hidden>
@@ -707,6 +832,7 @@
     <button type="button" class="more" id="moreBtn" hidden>더 보기</button>
 
     <section class="map-view" id="mapView" hidden aria-label="지도 보기">
+      <div class="map-top"><span class="view-hint" id="viewHint"></span></div>
       <div class="map-surface">
         <div class="map-canvas" id="mapCanvas"></div>
         <button type="button" id="mapReset" class="map-reset-btn" aria-label="지도 초기화">초기화</button>
@@ -1087,7 +1213,7 @@
   }
 
   // ---------- state ----------
-  const state = { cat: '전체', reg: '전국', freeOnly: false, favOnly: false, closingOnly: false, newOnly: false, theme: null, view: 'list', q: '', shown: PAGE, dateMode: 'all', date: null, near: false };
+  const state = { cat: '전체', reg: '전국', freeOnly: false, favOnly: false, closingOnly: false, newOnly: false, theme: null, view: 'list', q: '', shown: PAGE, dateMode: 'all', date: null, near: false, filterOpen: false };
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 외부 이미지·링크 주소는 http(s)만 허용(웹은 ev.imageUrl 원본 주소를 브라우저가 직접 불러온다).
@@ -1842,6 +1968,104 @@
     } else {
       $('list').hidden = false;
     }
+    renderFilterSummary();
+    syncChipStrips();
+  }
+
+  // ---------- 컴팩트 필터 드로어 + 활성 필터 요약 ----------
+  // 접혀 있는 필터(지역·날짜·빠른 필터·상황별)는 '필터' 버튼을 탭했을 때만 펼친다.
+  function setFilterDrawer(open) {
+    state.filterOpen = !!open;
+    const d = $('filterDrawer'), b = $('filterToggle');
+    if (d) d.hidden = !state.filterOpen;
+    if (b) {
+      b.setAttribute('aria-expanded', state.filterOpen ? 'true' : 'false');
+      b.classList.toggle('open', state.filterOpen);
+    }
+    syncChipStrips();
+    return state.filterOpen;
+  }
+  function toggleFilterDrawer() { return setFilterDrawer(!state.filterOpen); }
+  // ---------- 가로 스크롤 칩 줄: 오른쪽에 더 남았을 때만 페이드 + › 힌트 ----------
+  function stripScroller(st) {
+    if (!st || !st.querySelector) return null;
+    return st.querySelector('.chips, .toggles, .active-filters');
+  }
+  function syncChipStrips() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return 0;
+    const strips = document.querySelectorAll('.strip');
+    let n = 0;
+    for (let i = 0; i < strips.length; i++) {
+      const st = strips[i];
+      const sc = stripScroller(st);
+      if (!sc) continue;
+      const more = (Number(sc.scrollLeft) || 0) + (Number(sc.clientWidth) || 0) < (Number(sc.scrollWidth) || 0) - 4;
+      if (st.classList) st.classList.toggle('has-more-right', more);
+      n++;
+    }
+    return n;
+  }
+  function stripScrollMore(btn) {
+    const st = btn && btn.closest ? btn.closest('.strip') : null;
+    const sc = stripScroller(st);
+    if (!sc) return false;
+    const step = Math.max(120, Math.round((Number(sc.clientWidth) || 0) * 0.7));
+    if (sc.scrollBy) sc.scrollBy({ left: step, behavior: 'smooth' });
+    else sc.scrollLeft = (Number(sc.scrollLeft) || 0) + step;
+    return true;
+  }
+  // 지금 켜져 있는 필터를 작은 요약 칩 1줄로 (탭하면 즉시 해제)
+  function filterChips() {
+    const list = [];
+    if (state.cat && state.cat !== '전체') list.push({ k: 'cat', label: state.cat });
+    if (state.near && hasLoc()) list.push({ k: 'near', label: '내 주변 ' + radLabel(locState.radius) });
+    else if (state.reg && state.reg !== '전국') list.push({ k: 'reg', label: state.reg });
+    const df = dateFilterInfo();
+    if (df) list.push({ k: 'date', label: df.short });
+    if (state.freeOnly) list.push({ k: 'freeOnly', label: '무료만' });
+    if (state.favOnly) list.push({ k: 'favOnly', label: '저장만' });
+    if (state.closingOnly) list.push({ k: 'closingOnly', label: '곧 마감' });
+    if (state.newOnly) list.push({ k: 'newOnly', label: 'NEW' });
+    if (state.theme) {
+      const t = THEMES.filter(function (x) { return x[0] === state.theme; })[0];
+      if (t) list.push({ k: 'theme', label: t[1] });
+    }
+    if (state.q) list.push({ k: 'q', label: '검색: ' + state.q });
+    return list;
+  }
+  function activeFilterCount() { return filterChips().length; }
+  function renderFilterSummary() {
+    const chips = filterChips();
+    const n = chips.length;
+    const badge = $('filterCount'), btn = $('filterToggle'), el = $('activeFilters'), strip = $('activeStrip');
+    if (badge) { badge.textContent = String(n); badge.hidden = n === 0; }
+    if (btn) btn.classList.toggle('on', n > 0);
+    if (strip) strip.hidden = n === 0;
+    if (!el) return n;
+    if (!n) { el.hidden = true; el.innerHTML = ''; return 0; }
+    el.hidden = false;
+    el.innerHTML = chips.map(function (c) {
+      return '<button type="button" class="sum-chip" data-clear="' + c.k + '" aria-label="' + esc(c.label) + ' 필터 해제">' + esc(c.label) + '<span class="x" aria-hidden="true">✕</span></button>';
+    }).join('') + (n > 1 ? '<button type="button" class="sum-chip sum-all" data-clear="all">모두 지우기</button>' : '');
+    return n;
+  }
+  function clearFilter(kind) {
+    if (kind === 'all') { resetAllFilters(); return true; }
+    if (kind === 'cat') { state.cat = '전체'; state.shown = PAGE; renderChips(); renderList(); return true; }
+    if (kind === 'near') { if (state.near) { state.near = false; state.shown = PAGE; renderChips(); renderList(); } return true; }
+    if (kind === 'reg') { state.reg = '전국'; state.shown = PAGE; renderChips(); renderList(); return true; }
+    if (kind === 'date') { setDateMode('all'); return true; }
+    if (kind === 'freeOnly') { state.freeOnly = false; $('freeOnly').setAttribute('aria-pressed', 'false'); state.shown = PAGE; renderList(); return true; }
+    if (kind === 'favOnly') { state.favOnly = false; $('favOnly').setAttribute('aria-pressed', 'false'); state.shown = PAGE; renderList(); return true; }
+    if (kind === 'closingOnly') { state.closingOnly = false; $('closingOnly').setAttribute('aria-pressed', 'false'); state.shown = PAGE; renderList(); return true; }
+    if (kind === 'newOnly') { state.newOnly = false; $('newOnly').setAttribute('aria-pressed', 'false'); state.shown = PAGE; renderList(); return true; }
+    if (kind === 'theme') { setTheme(null); return true; }
+    if (kind === 'q') {
+      state.q = ''; const qi = $('q'); if (qi) qi.value = '';
+      if ($('searchBox')) $('searchBox').classList.remove('has-text');
+      state.shown = PAGE; renderList(); return true;
+    }
+    return false;
   }
 
   // ---------- calendar export (Google Calendar link + RFC 5545 .ics) ----------
@@ -2521,6 +2745,8 @@
     if (v !== 'list' && v !== 'map') return false;
     state.view = v;
     const mapOn = v === 'map';
+    if (typeof document !== 'undefined' && document.body && document.body.classList) document.body.classList.toggle('map-mode', mapOn);
+    if (mapOn) setFilterDrawer(false);  // 지도 보기에서는 드로어를 접어 지도를 넓게
     $('mapView').hidden = !mapOn;
     const vl = $('viewList'), vm = $('viewMap');
     if (vl) vl.setAttribute('aria-pressed', mapOn ? 'false' : 'true');
@@ -2629,6 +2855,10 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('#posterClose')) { closeLightbox(); return; }
     if (e.target.id === 'posterOverlay') { closeLightbox(); return; }
+    if (e.target.closest('#filterToggle')) { toggleFilterDrawer(); return; }
+    if (e.target.closest('#filterClose')) { setFilterDrawer(false); return; }
+    const sumChip = e.target.closest('#activeFilters [data-clear]');
+    if (sumChip) { clearFilter(sumChip.dataset.clear); return; }
     if (e.target.closest('#viewList')) { setView('list'); return; }
     if (e.target.closest('#viewMap')) { setView('map'); return; }
     if (e.target.closest('#mapReset')) { mapReset(); return; }
@@ -2637,6 +2867,8 @@
     if (e.target.closest('[data-store]')) { openStore(); return; }
     if (e.target.closest('#lFav')) { if (landingEvent) { setFav(landingEvent.id, !isFav(landingEvent.id)); updateLandingFav(landingEvent); } return; }
     if (e.target.closest('#lShare')) { if (landingEvent) shareLanding(landingEvent); return; }
+    const stripMore = e.target.closest('.strip-more');
+    if (stripMore) { stripScrollMore(stripMore); return; }
     const themeChip = e.target.closest('#themeChips .chip');
     if (themeChip) { setTheme(themeChip.dataset.theme); return; }
     const chip = e.target.closest('#catChips .chip');
@@ -2755,6 +2987,18 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'dThumb') { e.preventDefault(); openLightbox(); return; }
     if (e.key === 'Enter' && e.target && e.target.id === 'locQ') { e.preventDefault(); runLocSearch(); return; }
   });
+
+  // 가로 스크롤 칩 줄: 스크롤·창 크기 변경 때마다 › 힌트를 다시 계산한다(스크롤은 버블하지 않아 캐치 단계로 받는다).
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('scroll', function (e) {
+      const t = e && e.target;
+      if (t && t.classList && (t.classList.contains('chips') || t.classList.contains('toggles') || t.classList.contains('active-filters'))) syncChipStrips();
+    }, true);
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('resize', function () { syncChipStrips(); });
+    window.addEventListener('load', function () { syncChipStrips(); });
+  }
 
   // 웹 버전은 ./events.json 을 불러온 뒤 목록 또는 공유 랜딩을 그린다. (테스트에서는 __skipBoot 로 끄고 직접 호출)
   if (typeof document !== 'undefined' && document.getElementById && !(typeof window !== 'undefined' && window.__skipBoot)) {
@@ -2977,6 +3221,7 @@
     renderDateBar();
     renderThemeChips();
     renderChips();
+    setFilterDrawer(false);
     renderList();
     updateAlertMatch();
     if ($('footMeta')) $('footMeta').textContent = footMetaText();
@@ -3020,6 +3265,8 @@
       locState, LOC_KEY, RADII, DEFAULT_RADIUS, GEO_DICT, geoNorm, geoDictSearch, validLocResult, renderLocResults, runLocSearch,
       openLocSheet, renderLocSheet, renderNearPanel, useCurrentLocation, pickLocResult, pickRegChip, renderChips, locResults: () => locCandidates,
       isClosingSoon, ddayLabel, isNewEvent, badgeText, hotBadges, THEMES, isIndoor, isKidsFriendly, isWeekendFree, themeMatch, renderThemeChips, setTheme,
+      setFilterDrawer, toggleFilterDrawer, filterChips, activeFilterCount, renderFilterSummary, clearFilter,
+      syncChipStrips, stripScrollMore, stripScroller,
       mapState, mapPointsFrom, mapFitPoints, renderMapView, renderMapPreview, selectMapEvent, closeMapPreview, mapZoomBy, mapReset, setView, mapEventById,
       ensureLeafletMap, mapClusterGroup, mapAttachTiles, mapTileLayer, mapTileKind, mapFallbackKind, TILE_OSM, TILE_ESRI_DARK, TILE_ESRI_STREET, ATTR_MAP, KR_CENTER, prefersDark,
       STORE_URLS, NOMINATIM_URL, nominatimToLocResult, storeUrl, storeLabel, openStore, showToast, promoHTML, footerHTML, footMetaText, setMeta, landingArticleHTML,
