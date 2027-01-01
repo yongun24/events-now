@@ -754,6 +754,30 @@ def norm_title(t):
     return t.lower()
 
 
+def apply_first_seen(dedup, prev_events, today):
+    """기존 events.json 의 id→firstSeen 맵을 유지하고, 처음 보는 신규 id 에만 today(YYYY-MM-DD)를
+    firstSeen 으로 남긴다. 기존 데이터에 firstSeen 이 없는 항목은 비워 둔다 — 새로 들어오는 것부터 NEW 추적."""
+    prev_first = {}
+    prev_ids = set()
+    for pe in prev_events or []:
+        pid = pe.get("id")
+        if not pid:
+            continue
+        prev_ids.add(pid)
+        fs = pe.get("firstSeen")
+        if isinstance(fs, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", fs):
+            prev_first[pid] = fs
+    new_ids = 0
+    for r in dedup:
+        rid = r.get("id")
+        if rid in prev_first:
+            r["firstSeen"] = prev_first[rid]
+        elif rid not in prev_ids:
+            r["firstSeen"] = today
+            new_ids += 1
+    return len(prev_first), new_ids
+
+
 def main():
     allrows = []
     counts = {}
@@ -837,6 +861,16 @@ def main():
             r["id"] = f"{base}-{n}"
         ids.add(r["id"])
     dedup.sort(key=lambda r: (r["startDate"], r["endDate"], r["title"]))
+    # firstSeen 추적: 기존 events.json 의 id→firstSeen 맵을 유지하고, 처음 보는 신규 id 에만 오늘 날짜를 기록한다.
+    prev_events = []
+    if os.path.exists(OUT):
+        try:
+            with open(OUT, encoding="utf-8") as pf:
+                prev_events = json.load(pf).get("events", [])
+        except Exception as ex:
+            print("firstSeen: 기존 파일을 읽지 못했습니다:", ex)
+    kept, new_ids = apply_first_seen(dedup, prev_events, TODAY)
+    print("firstSeen: 기존", kept, "유지 · 신규", new_ids)
     now = datetime.now(KST).isoformat(timespec="seconds")
     sources_counts = {}
     for r in dedup:
