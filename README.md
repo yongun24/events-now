@@ -48,11 +48,23 @@
       "source": "팝업큐레이션",
       "lat": 37.5258352, "lng": 126.9283528,      // 모르면 null
       "timeText": "월~목 10:30~20:00 ...",        // 있을 때만
-      "note": "..."                               // 있을 때만
+      "targetText": "누구나",                     // 관람연령·이용대상
+      "runtime": "1시간 30분",                    // KOPIS prfruntime / TourAPI 소요시간
+      "cast": "홍길동, 김철수",                  // 출연진 (KOPIS prfcast 등)
+      "crew": "연출 이영희",                     // 제작진 (KOPIS prfcrew)
+      "organizer": "주최·기획",
+      "contact": "02-1234-5678",                 // 문의 전화
+      "program": "1부 ...",                      // TourAPI program
+      "description": "상세 소개 (줄바꿈 유지)",     // KOPIS sty / TourAPI overview / 서울시 상세보기
+      "subway": "3호선 경복궁 ...",              // 서울시 지하철
+      "bookingText": "인터파크 예매",           // TourAPI bookingplace
+      "note": "..."                               // 있을 때만 (팝업 큐레이션 메모)
     }
   ]
 }
 ```
+
+- 상세 필드(`cast`·`crew`·`runtime`·`targetText`·`timeText`·`organizer`·`contact`·`description`·`program`·`subway`·`bookingText`)는 **원본에 값이 있을 때만** 들어갑니다(없으면 키 자체가 없음). 지어낸 값은 없습니다.
 
 - 중복 제거: `(제목(숫자·기호 제거), 시작일)`이 같으면 우선순위 `팝업큐레이션 > TourAPI > KOPIS > 서울시 > KINTEX > COEX` 한 건만 남깁니다.
 - 날짜 창(`window`) 안의 행사만 담습니다. 이번 창은 `2027-01-01 ~ 2027-03-31` (새 분기가 시작되면 `collect.py`의 `WINDOW_START`/`WINDOW_END`를 바꿉니다).
@@ -61,7 +73,8 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `collect.py` | 6개 출처 수집 → 중복 제거 → `docs/events.json` |
+| `collect.py` | 6개 출처 수집 → 중복 제거 → `docs/events.json` (수집하며 상세 필드도 채움) |
+| `enrich_details.py` | 캐시(`raw/`)에서 상세 필드 보강·집계 (KOPIS·서울시·TourAPI) |
 | `enrich_images.py` | 서울시·KINTEX 대표 이미지 보강, 상대경로·배경이미지 같은 비-행사 이미지는 비움 |
 | `enrich_addresses.py` | TourAPI·KOPIS·서울시 상세에서 도로명 주소·좌표 보강 |
 | `popup_curated.json` | 팝업스토어 수동 큐레이션 목록 |
@@ -79,10 +92,23 @@
 pip install -r requirements.txt
 DATA_GO_KR_API_KEY=... KOPIS_API_KEY=... \
   EVENTS_OUT=docs/events.json EVENTS_JSON=docs/events.json \
-  bash -c 'python3 collect.py && python3 enrich_images.py && python3 enrich_addresses.py'
+  bash -c 'python3 collect.py && python3 enrich_details.py && python3 enrich_images.py && python3 enrich_addresses.py'
 ```
 
 `EVENTS_OUT`/`EVENTS_JSON`을 주지 않으면 기본값(`docs/events.json` 기준 상대경로)으로 동작합니다.
+
+## 상세 필드 채움 현황 (2027-01-01 기준)
+
+| 출처 | 건수 | 시간 | 대상/연령 | 러닝타임 | 출연진 | 제작진 | 주최/기획 | 문의 | 소개 | 기타 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| KOPIS | 127 | 127 | 127 | 120 | 74 | 44 | 114 | – | 9 | 분야 127 |
+| 서울시 | 189 | 189 | 189 | – | 2 | – | 5 | 188 | 189 | 지하철 172 |
+| TourAPI | 37 | 37 | 6 | – | – | – | 37 | 37 | 37 | 프로그램 36 |
+| 팝업큐레이션 | 30 | 일부 | – | – | – | – | – | – | – | 시간·메모 일부 |
+| KINTEX | 4 | – | – | – | – | – | 4 | – | – | – |
+| COEX | 27 | – | – | – | – | – | – | – | – | – |
+
+합계: 시간 361 · 대상/연령 322 · 러닝타임 120 · 출연진 76 · 제작진 44 · 주최/기획 159 · 문의 225 · 소개 235 · 프로그램 36 · 지하철 172.
 
 ## 한계
 

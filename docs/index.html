@@ -37,8 +37,8 @@
   <div class="card">
     <h2>수집원</h2>
     <table>
-      <tr><th>출처</th><th>내용</th><th class="num">건수</th></tr>
-      <tbody id="srcRows"><tr><td colspan="3" class="muted">events.json을 불러오는 중…</td></tr></tbody>
+      <tr><th>출처</th><th class="num">건수</th></tr>
+      <tbody id="srcRows"><tr><td colspan="2" class="muted">events.json을 불러오는 중…</td></tr></tbody>
     </table>
     <p class="muted" id="meta" style="margin:10px 0 0"></p>
   </div>
@@ -51,12 +51,12 @@
 <script>
 fetch('./events.json').then(function (r) { return r.json(); }).then(function (d) {
   var rows = Object.keys(d.sources || {}).sort(function (a, b) { return d.sources[b] - d.sources[a]; }).map(function (k) {
-    return '<tr><td>' + k + '</td><td>' + (d.categories ? Object.keys(d.categories).join(' · ') : '') + '</td><td class="num">' + d.sources[k] + '</td></tr>';
+    return '<tr><td>' + k + '</td><td class="num">' + d.sources[k] + '</td></tr>';
   }).join('');
   document.getElementById('srcRows').innerHTML = rows;
   document.getElementById('meta').textContent = '전체 ' + d.totalCount + '건 · 갱신 ' + d.updatedAt + ' · 기간 ' + (d.window ? d.window.start + ' ~ ' + d.window.end : '');
 }).catch(function () {
-  document.getElementById('srcRows').innerHTML = '<tr><td colspan="3" class="muted">events.json을 불러오지 못했습니다. <a href="./events.json">파일 직접 열기</a></td></tr>';
+  document.getElementById('srcRows').innerHTML = '<tr><td colspan="2" class="muted">events.json을 불러오지 못했습니다. <a href="./events.json">파일 직접 열기</a></td></tr>';
 });
 </script>
 </body>

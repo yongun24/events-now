@@ -19,6 +19,8 @@ import os, re, sys, json, time, html, urllib.request, urllib.parse, urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
+import enrich_details as ED
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(BASE, "raw")
 os.makedirs(RAW, exist_ok=True)
@@ -203,6 +205,17 @@ def collect_tourapi():
         except Exception as e:  # noqa
             print("  tour detail fail", cid, e)
             ditem = {}
+        # 개요(overview)·대표 문의(tel) — detailCommon2 는 contentTypeId 없이 호출한다
+        try:
+            p2 = {"serviceKey": key, "MobileOS": "ETC", "MobileApp": "events-now", "_type": "json", "contentId": cid}
+            url2 = "https://apis.data.go.kr/B551011/KorService2/detailCommon2?" + urllib.parse.urlencode(p2, safe="")
+            det2 = json.loads(cache_get(f"tour_common_{cid}.json", url2).decode("utf-8"))
+            citem = det2["response"]["body"]["items"]["item"]
+            if isinstance(citem, list):
+                citem = citem[0]
+        except Exception as e:  # noqa
+            print("  tour common fail", cid, e)
+            citem = {}
         price_text = clean_text(ditem.get("usetimefestival", ""))
         price_text = re.sub(r"\s*-\s*", " / ", price_text).strip(" /")
         price_text = re.sub(r"(?<=[0-9,원])\s*/", " /", price_text)
@@ -248,6 +261,7 @@ def collect_tourapi():
             "source": "TourAPI",
             "lat": lat, "lng": lng,
             "address": address,
+            **ED.tour_fields(ditem, citem),
         })
     return out
 
@@ -371,6 +385,7 @@ def collect_kopis():
             "lat": p_lat, "lng": p_lng,
             "address": clean_text((pinfo or {}).get("adres", "")),
             "genre": r.get("genrenm", ""),
+            **ED.kopis_fields(det),
         })
     return out
 
@@ -465,6 +480,7 @@ def collect_seoul():
             "district": r.get("gcodeCdNm") or "",
             "timeText": fields.get("시간", ""),
             "targetText": fields.get("대상", ""),
+            **{k: v for k, v in ED.seoul_fields(fields, hs).items() if k not in ("timeText", "targetText")},
         })
     return out
 

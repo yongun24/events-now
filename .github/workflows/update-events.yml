@@ -38,6 +38,7 @@ jobs:
           EVENTS_JSON: docs/events.json
         run: |
           python3 collect.py
+          python3 enrich_details.py
           python3 enrich_images.py
           python3 enrich_addresses.py
 
