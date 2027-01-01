@@ -12,10 +12,12 @@
   5) COEX 공식 행사 일정(HTML 목록)
   6) 팝업스토어 수동 큐레이션(popup_curated.json) -- 언론 보도·공식 안내로 기간·장소를
      확인한 건만 담은 파일. 공식 API가 없어 자동 수집되지 않는다.
+  7) 뉴스 검증(자동) — Gemini 무인 검증을 통과한 RSS 후보(docs/auto_rss_events.json).
+     enrich_rss_gemini.py 가 만들며, 오늘(KST) 이후에 끝나는 항목만 events.json 에 병합한다.
 
 API 키 값은 어떤 파일에도 쓰지 않는다(환경변수로만 읽는다).
 """
-import os, re, sys, json, time, html, urllib.request, urllib.parse, urllib.error
+import os, re, sys, json, time, html, hashlib, urllib.request, urllib.parse, urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
@@ -33,6 +35,10 @@ WINDOW_START = "2027-01-01"
 WINDOW_END = "2027-03-31"
 KST = timezone(timedelta(hours=9))
 TODAY = datetime.now(KST).strftime("%Y-%m-%d")
+
+# Gemini 무인 검증을 통과한 RSS 행사(뉴스 검증 자동) — docs/auto_rss_events.json
+AUTO_RSS_EVENTS = os.path.join(BASE, "docs", "auto_rss_events.json")
+AUTO_RSS_SOURCE = "뉴스 검증(자동)"
 
 
 def cache_get(name, url, headers=None, data=None, timeout=30):
@@ -756,6 +762,60 @@ def collect_popup_curated():
     return out
 
 
+# ------------------------------------------------------------------ 뉴스 검증(자동) RSS
+def collect_auto_rss():
+    """enrich_rss_gemini.py 가 Gemini 로 검증해 저장한 docs/auto_rss_events.json 중
+    endDate >= 오늘(KST) 인 항목만 events 스키마로 변환한다. (지어내기 0% 안전 게이트는 생성 단계에서 완료)"""
+    if not os.path.exists(AUTO_RSS_EVENTS):
+        return []
+    try:
+        with open(AUTO_RSS_EVENTS, encoding="utf-8") as f:
+            src = json.load(f)
+    except Exception as e:  # noqa: BLE001
+        print("  [warn] auto_rss_events.json 읽기 실패:", e)
+        return []
+    out = []
+    for it in src.get("items", []):
+        if not isinstance(it, dict):
+            continue
+        start = norm_date(it.get("startDate", ""))
+        end = norm_date(it.get("endDate", "")) or start
+        if not start or not end:
+            continue
+        start, end = min(start, end), max(start, end)
+        if end < TODAY:      # 이미 끝난 검증 행사는 자동 정리
+            continue
+        cat = it.get("category")
+        if cat not in ("팝업", "스타"):
+            continue
+        url = it.get("officialUrl") or it.get("link") or ""
+        row = {
+            "id": it.get("id") or ("rss-" + hashlib.sha1((url or it.get("title", "")).encode("utf-8")).hexdigest()[:10]),
+            "title": it.get("title", ""),
+            "category": cat,
+            "region": it.get("region") or "서울",
+            "venue": it.get("venue", ""),
+            "startDate": start,
+            "endDate": end,
+            "priceText": it.get("priceText") or "요금 정보 없음",
+            "isFree": it.get("isFree"),
+            "imageUrl": it.get("imageUrl") or "",
+            "officialUrl": url,
+            "link": url,
+            "source": AUTO_RSS_SOURCE,
+            "lat": it.get("lat"),
+            "lng": it.get("lng"),
+            "address": it.get("address") or "",
+        }
+        if it.get("genre"):
+            row["genre"] = it["genre"]
+        if not row["title"] or not row["venue"]:
+            continue
+        out.append(row)
+    print("  auto rss verified items:", len(out))
+    return out
+
+
 # ------------------------------------------------------------------ merge
 def norm_title(t):
     t = re.sub(r"\[[^\]]*\]|\([^)]*\)|〈[^〉]*〉|<[^>]*>", "", t or "")
@@ -831,10 +891,11 @@ def is_star_event(title, genre=""):
 
 
 def apply_star_category(rows):
-    """모든 수집원 결과에 스타 분류 규칙을 적용해 category 를 '스타'로 바꾼다. 바꾼 건수 반환."""
+    """모든 수집원 결과에 스타 분류 규칙을 적용해 category 를 '스타'로 바꾼다. 바꾼 건수 반환.
+    뉴스 검증(자동) 항목은 Gemini 가 이미 category 를 정했으므로 그대로 둔다."""
     changed = 0
     for r in rows:
-        if r.get("category") == "스타":
+        if r.get("category") == "스타" or r.get("source") == AUTO_RSS_SOURCE:
             continue
         if is_star_event(r.get("title", ""), r.get("genre", "")):
             r["category"] = "스타"
@@ -847,13 +908,14 @@ def main():
     counts = {}
     for name, fn in [("TourAPI", collect_tourapi), ("KOPIS", collect_kopis), ("서울시", collect_seoul),
                      ("KINTEX", collect_kintex), ("COEX", collect_coex),
-                     ("팝업큐레이션", collect_popup_curated)]:
+                     ("팝업큐레이션", collect_popup_curated),
+                     (AUTO_RSS_SOURCE, collect_auto_rss)]:
         print("collect", name)
         rows = fn()
         counts[name] = len(rows)
         allrows += rows
-    # 중복 제거: 같은 제목+같은 시작일 → 우선순위 팝업큐레이션 > TourAPI > KOPIS > 서울시 > KINTEX > COEX
-    prio = {"팝업큐레이션": 0, "TourAPI": 1, "KOPIS": 2, "서울시": 3, "KINTEX": 4, "COEX": 5}
+    # 중복 제거: 같은 제목+같은 시작일 → 우선순위 팝업큐레이션 > 뉴스 검증(자동) > TourAPI > KOPIS > 서울시 > KINTEX > COEX
+    prio = {"팝업큐레이션": 0, AUTO_RSS_SOURCE: 1, "TourAPI": 2, "KOPIS": 3, "서울시": 4, "KINTEX": 5, "COEX": 6}
     allrows.sort(key=lambda r: (r["startDate"], prio.get(r["source"], 9), r["title"]))
     seen = {}
     dedup = []

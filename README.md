@@ -44,21 +44,35 @@
 | `KINTEX` | 킨텍스 공식 행사 일정 | 공식 엑셀(`downExcel.do`) + 캘린더 JSON + 목록 썸네일 |
 | `COEX` | 코엑스 공식 행사 일정 | `coex.co.kr/event/full-schedules` HTML |
 | `팝업큐레이션` | 팝업스토어 (언론 보도·주최 측 공식 안내로 기간·장소를 확인한 건) | `popup_curated.json` 수동 갱신 |
+| `뉴스 검증(자동)` | 뉴스 기사로 확인된 팝업·스타(팬미팅·무대인사·팬사인회·쇼케이스·포토월·제작발표회) 단기 행사 | `collect_popup_rss.py` 후보 → `enrich_rss_gemini.py`(무료 Gemini REST, `GEMINI_API_KEY`)가 기사 원문을 판정 → `docs/auto_rss_events.json` |
 
 > 팝업스토어는 공식 오픈 API가 없습니다(popply·popga 등 민간 집계 사이트는 수집 대상에서 제외).
 > 그래서 `팝업큐레이션`만 자동 수집이 아니라 **사람이 확인해 `popup_curated.json`에 적는 수동 큐레이션**입니다.
 > 새 팝업을 넣을 때는 ① 기사 또는 주최 측 공식 안내로 `startDate`·`endDate`·`venue` 확인,
 > ② 주소·좌표는 확인된 값만(모르면 `lat`/`lng`는 `null`), ③ `officialUrl`은 확인에 쓴 기사·공식 안내 링크를 적습니다.
 
+### 자동 검증 파이프라인 (`뉴스 검증(자동)`)
+
+매일 07:00 KST 무인 갱신은 `collect_popup_rss.py`(후보 수집) → `enrich_rss_gemini.py --merge-events`(검증·병합) 순서로 돕니다.
+
+1. 후보(`docs/popup_candidates.json` — `popup`·`fanmeeting`·`star_event`) 중 **아직 판정 안 한 새 기사**를 `articleCount` 높은 순 → 최신순으로 1회 최대 **15건**만 골라 처리합니다(무료 티어 RPM 보호).
+2. Google News 리다이렉트 링크를 언론사 원문 URL로 풀고(batchexecute `Fbv4je`) 기사 본문을 발췌합니다. 본문을 못 불러오면 제목·언론사·발행일만으로 판정하되 모델이 고신뢰를 주지 않게 안내합니다.
+3. Gemini REST (`generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, `responseMimeType: application/json` + `responseSchema`)로 JSON 판정을 받습니다. 사용 모델은 자동 확인(무료 티어에서 실제로 200을 주는 flash 모델)하고 `docs/auto_rss_cache.json`의 `model`에 기록합니다(2027-01-02 실측: `gemini-3.5-flash-lite`).
+4. **강제 안전 게이트** — `isRealEvent=true` + `isDomesticKorea=true` + `confidence="high"` + 유효한 `YYYY-MM-DD`(오늘 ≤ endDate, startDate ≤ endDate) + 구체적 `venue`(서울·미정·온라인·해외·지역 목록·전국 등 모호값 제외) + 행사명 존재. 하나라도 어기면 탈락을 캐시에 남깁니다.
+5. 통과분만 `docs/auto_rss_events.json`에 씩니다. `id`는 `rss-<sha1(링크)[:10]>` 고정, 만료(`endDate < 오늘`)된 건 자동 정리, 같은 행사 중복 기사·이미 다른 출처에 있는 행사는 합칩니다.
+6. 좌표는 `venue`+`region`으로 보강합니다 — 내장 주요 장소 사전(더현대 서울·성수·잠실·코엑스·용산 아이파크몰·마곡 원그로브 등) → Nominatim(`User-Agent: EventsNowGeocoder/1.0`, 1초 간격, 캐시) → 시·도 중심 좌표.
+7. 같은 실행에서 `--merge-events`가 `docs/events.json`에 바로 병합해 그날 아침부터 `팝업`/`스타` 탭에 보입니다. `collect.py`도 다음 날 `docs/auto_rss_events.json`의 `endDate >= 오늘` 항목을 계속 합칩니다.
+8. `docs/auto_rss_cache.json`에 `link`(추적 파라미터 `?oc=` 제거) 기준 성공/탈락 판정을 기록해 이미 본 기사는 다시 부르지 않습니다(멱등·무료 호출 절약). `GEMINI_API_KEY`가 없으면 조용히 경고 후 `exit 0` — 본 `events.json` 갱신을 절대 깨지 않습니다.
+
 ## `events.json` 구조
 
 ```jsonc
 {
-  "updatedAt": "2027-01-01T23:05:00+09:00",   // 마지막 갱신 시각 (KST)
-  "totalCount": 411,
-  "sources": { "서울시": 186, "TourAPI": 37, "팝업큐레이션": 30, "KOPIS": 127, "COEX": 27, "KINTEX": 4 },
-  "sourceCollected": { "TourAPI": 37, "KOPIS": 127, "서울시": 189, "KINTEX": 5, "COEX": 27, "팝업큐레이션": 30 },
-  "categories": { "공연": 173, "전시": 100, "문화행사": 44, "축제": 39, "팝업": 30, "박람회": 25 },
+  "updatedAt": "2027-01-02T08:33:00+09:00",   // 마지막 갱신 시각 (KST)
+  "totalCount": 418,
+  "sources": { "서울시": 186, "TourAPI": 37, "팝업큐레이션": 30, "KOPIS": 127, "COEX": 27, "KINTEX": 4, "뉴스 검증(자동)": 7 },
+  "sourceCollected": { "TourAPI": 37, "KOPIS": 127, "서울시": 189, "KINTEX": 5, "COEX": 27, "팝업큐레이션": 30, "뉴스 검증(자동)": 7 },
+  "categories": { "공연": 173, "전시": 100, "문화행사": 44, "축제": 39, "팝업": 34, "박람회": 25, "스타": 3 },
   "window": { "start": "2027-01-01", "end": "2027-03-31" },
   "events": [
     {
@@ -96,7 +110,7 @@
 - 상세 필드(`cast`·`crew`·`runtime`·`targetText`·`timeText`·`organizer`·`contact`·`description`·`program`·`subway`·`bookingText`·`parking`·`parkingText`)는 **원본에 값이 있을 때만** 들어갑니다(없으면 키 자체가 없음). 지어낸 값은 없습니다.
 - 주차: KOPIS 공연장 시설정보(`parkinglot` Y/N), KINTEX·COEX(주차장 있음·유료)는 원천에 명시된 값이고, 서울시·TourAPI·팝업은 상세 본문에 `주차` 안내가 적혀 있을 때만 그 구절을 발췌합니다(`enrich_details.py`의 `text_parking`·`kopis_facility_parking`).
 
-- 중복 제거: ① `(제목(숫자·기호 제거), 시작일)`이 같거나 ② 시작·종료일·지역이 같고 제목이 한쪽을 포함(4자 이상)·장소도 같은 권역(포함 또는 공통 접두 3자 이상)이면 중복으로 보고 우선순위 `팝업큐레이션 > TourAPI > KOPIS > 서울시 > KINTEX > COEX` 한 건만 남깁니다(버린 쪽에만 있던 상세 필드는 남긴 쪽에 보강).
+- 중복 제거: ① `(제목(숫자·기호 제거), 시작일)`이 같거나 ② 시작·종료일·지역이 같고 제목이 한쪽을 포함(4자 이상)·장소도 같은 권역(포함 또는 공통 접두 3자 이상)이면 중복으로 보고 우선순위 `팝업큐레이션 > 뉴스 검증(자동) > TourAPI > KOPIS > 서울시 > KINTEX > COEX` 한 건만 남깁니다(버린 쪽에만 있던 상세 필드는 남긴 쪽에 보강). `뉴스 검증(자동)`은 `apply_star_category`가 분류를 덮어쓰지 않습니다(Gemini 판정 유지).
 - 스타 분류: 제목·장르에 `팬미팅`·`무대인사`·`팬사인회`·`쇼케이스`·`포토월`·`제작발표회`가 들어간 국내 공식 홍보 일정은 `collect.py`의 `apply_star_category`가 `category: "스타"`로 분류합니다. `뮤지컬 쇼케이스`·`온 에어/온 플로어 쇼케이스` 같은 공연 쇼케이스 오탐과 일본·도쿄·대만·베이징·북미·중남미·유럽·아시아 투어 등 해외 일정은 제외합니다(2027-01-02 기준 기존 411건 중 재분류 0건 — 유일한 키워드 매칭이 KOPIS 공연 `온 에어/온 플로어 쇼케이스`(장르 복합)라 오탐으로 제외).
 - 날짜 창(`window`) 안의 행사만 담습니다. 이번 창은 `2027-01-01 ~ 2027-03-31` (새 분기가 시작되면 `collect.py`의 `WINDOW_START`/`WINDOW_END`를 바꿉니다).
 
@@ -110,12 +124,13 @@
 | `enrich_addresses.py` | TourAPI·KOPIS·서울시 상세에서 도로명 주소·좌표 보강 |
 | `popup_curated.json` | 팝업스토어 수동 큐레이션 목록 |
 | `collect_popup_rss.py` | Google News RSS 후보 수집 → `docs/popup_candidates.json` (팝업·팬미팅·aT센터·공식 홍보 일정 후보만; `fanmeeting`·`star_event`는 일본·도쿄·대만·마카오·베이징·중국·북미·중남미·유럽·아시아 투어 등 해외 일정 제외, `events.json` 미변경) |
+| `enrich_rss_gemini.py` | RSS 후보 기사를 무료 Gemini API로 무인 검증 → `docs/auto_rss_events.json` · `docs/auto_rss_cache.json` (`--merge-events` 면 `docs/events.json` 에 바로 병합) |
 
 원본 응답 캐시는 `raw/`에만 쓰고 커밋하지 않습니다(`.gitignore`).
 
 ## 안전장치
 
-- `DATA_GO_KR_API_KEY` · `KOPIS_API_KEY` 는 GitHub Repository Secret 으로만 보관하며 코드·로그·파일 어디에도 남기지 않습니다(스크립트는 환경변수로만 읽음).
+- `DATA_GO_KR_API_KEY` · `KOPIS_API_KEY` · `GEMINI_API_KEY` 는 GitHub Repository Secret 으로만 보관하며 코드·로그·파일 어디에도 남기지 않습니다(스크립트는 환경변수로만 읽음).
 - `raw/` 캐시와 `tmp/`는 저장소에 올리지 않습니다.
 
 ## 직접 실행
@@ -128,6 +143,13 @@ DATA_GO_KR_API_KEY=... KOPIS_API_KEY=... \
 ```
 
 `EVENTS_OUT`/`EVENTS_JSON`을 주지 않으면 기본값(`docs/events.json` 기준 상대경로)으로 동작합니다.
+
+```bash
+# RSS 후보 자동 검증 (무료 Gemini) — 새 후보 최대 15건, 이미 본 기사는 캐시로 건넌다
+GEMINI_API_KEY=... python3 enrich_rss_gemini.py --limit 10
+# 검증 결과를 docs/events.json 에 바로 병합
+GEMINI_API_KEY=... python3 enrich_rss_gemini.py --merge-events
+```
 
 ## 상세 필드 채움 현황 (2027-01-01 기준)
 
@@ -144,6 +166,7 @@ DATA_GO_KR_API_KEY=... KOPIS_API_KEY=... \
 
 ## 한계
 
+- `뉴스 검증(자동)`은 보수적입니다(지어내기 0% 게이트: `confidence="high"` + 구체적 장소 + 확정 날짜만 통과). 여러 극장에서 열리는 무대인사 투어·모음 기사·기간 미정 행사는 탈락합니다. 하루 최대 15건 새 후보만 처리하므로 후보가 많으면 며칠에 걸쳐 따라잡습니다.
 - 팝업스토어(`팝업큐레이션`)는 자동 갱신이 아닙니다. `popup_curated.json`의 `updatedAt` 이후 새 팝업·기간 변경은 사람이 반영해야 합니다. 기간이 지난 팝업은 `collect.py`가 날짜 창 기준으로 자동 제외합니다.
 - KOPIS는 1~3월 전체가 아니라 장르별 균등 샘플만 담습니다(상한 `KOPIS_QUOTA`: 대중음악 100 · 뮤지컬 30 · 클래식 25 · 연극 20 · 서커스/마술 12 · 국악 10 · 무용 6 · 복합 4). 2027-01-02 기준 적재분은 대중음악 상한 상향 전 데이터라 127건(대중음악 45건)이며, 다음 자동 갱신 때부터 대중음악이 최대 100건으로 늘어납니다.
 - 서울 열린데이터광장 OpenAPI(`openapi.seoul.go.kr:8088`)는 http 전용이라 쓰지 않고, 같은 원천 데이터를 주는 서울문화포털(HTTPS)을 씁니다.

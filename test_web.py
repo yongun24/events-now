@@ -6,6 +6,7 @@ Node 가 없는 환경이라 quickjs(Python 모듈)로 웹 페이지의 인라�
 Nominatim 검색, 내 주변, 테마/필터, Leaflet 지도)을 확인한다.
 """
 import json, math, os, re, sys
+from datetime import datetime
 import quickjs
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +16,15 @@ DATA_PATH = os.path.join(BASE, "docs", "events.json")
 html = open(HTML_PATH, encoding="utf-8").read()
 d = json.load(open(DATA_PATH, encoding="utf-8"))
 events = d["events"]
+# 데이터 건수·기준시각은 events.json 이 바뀔 때마다(매일 07시 무인 갱신) 함께 움직이도록 변수로 둔다.
+N_EVENTS = len(events)
+UPDATED_TEXT = str(d.get("updatedAt") or "").replace("T", " ")[:16]
+STAR_EVENTS = [e for e in events if e.get("category") == "스타"]
+N_STAR = len(STAR_EVENTS)
+# 스타 일정이 0건이던 시절의 빈 상태(안내 문구·지도 빈 안내)를 검증하기 위한 별도 데이터 셋
+D_NO_STAR = dict(d)
+D_NO_STAR["events"] = [e for e in events if e.get("category") != "스타"]
+N_NO_STAR = len(D_NO_STAR["events"])
 
 scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
 assert len(scripts) == 1, len(scripts)
@@ -50,7 +60,7 @@ check("html: 문서 z-index 순서 — 헤더 1200 · 오버레이 2000 · 포�
 check("html: 핀 미리보기는 지도 표면 안쪽 하단 플로팅 카드(absolute·1001)", re.search(r"\.map-preview \{\s*position: absolute; left: 10px; right: 10px; bottom: 26px; z-index: 1001;", html) is not None and html.index('id="mapPreview"') < html.index('id="mapLegend"') and html.index('id="mapCanvas"') < html.index('id="mapPreview"'))
 check("html: Leaflet 타일 — 라이트 OSM(기본) · 다크 Esri Dark Gray · 실패 시 Esri Street 폴백, CARTO 미사용", "https://tile.openstreetmap.org/{z}/{x}/{y}.png" in html and "Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}" in html and "World_Street_Map/MapServer/tile/{z}/{y}/{x}" in html and "basemaps.cartocdn.com" not in html and "jsDelivr" not in html)
 check("html: 지도 저작권 표기 © OpenStreetMap · © Esri", "OpenStreetMap</a> · &copy; <a href=\"https://www.esri.com/\" target=\"_blank\" rel=\"noopener\">Esri</a>" in html)
-check("events.json: 411건 + 주차 필드 포함", len(events) == 411 and sum(1 for e in events if "parking" in e) >= 150 and sum(1 for e in events if "parkingText" in e) >= 150,
+check("events.json: %d건(>=411) + 주차 필드 포함" % N_EVENTS, len(events) >= 411 and sum(1 for e in events if "parking" in e) >= 150 and sum(1 for e in events if "parkingText" in e) >= 150,
       (len(events), sum(1 for e in events if "parking" in e), sum(1 for e in events if "parkingText" in e)))
 check("events.json: parking 은 bool, parkingText 는 문자열", all(isinstance(e.get("parking"), bool) for e in events if "parking" in e) and all(isinstance(e.get("parkingText"), str) for e in events if "parkingText" in e))
 check("enrich_details.py: 주차 추출 로직 반영", "def text_parking(" in open(os.path.join(BASE, "enrich_details.py"), encoding="utf-8").read() and '"parking", "parkingText")' in open(os.path.join(BASE, "enrich_details.py"), encoding="utf-8").read())
@@ -182,11 +192,11 @@ def flush(ctx, n=60):
             break
 
 
-def new_ctx(search="", dark=False, with_L=False, ua="Mozilla/5.0 (Linux; Android 14)"):
+def new_ctx(search="", dark=False, with_L=False, ua="Mozilla/5.0 (Linux; Android 14)", data=None):
     c = quickjs.Context()
     c.set_memory_limit(512 * 1024 * 1024)
     c.eval(STUB.replace("Mozilla/5.0 (Linux; Android 14)", ua))
-    c.eval("var __DATA = " + json.dumps(d, ensure_ascii=False) + ";")
+    c.eval("var __DATA = " + json.dumps(data if data is not None else d, ensure_ascii=False) + ";")
     if dark:
         c.eval("window.matchMedia = function(){ return { matches: true, addEventListener: function(){} }; };")
     if with_L:
@@ -204,9 +214,9 @@ ctx = new_ctx()
 ctx.eval(APP + ".boot();")
 flush(ctx)
 check("boot: ./events.json 을 한 번 fetch", ctx.eval("JSON.stringify(__fetches)") == '["./events.json"]', ctx.eval("JSON.stringify(__fetches)"))
-check("boot: 411건 로드", ctx.eval(APP + ".bootState().events") == 411)
+check("boot: %d건 로드" % N_EVENTS, ctx.eval(APP + ".bootState().events") == N_EVENTS)
 check("list: 첫 페이지 40장 렌더", ctx.eval("(document.getElementById('list').innerHTML.match(/class=\"card\"/g)||[]).length") == 40)
-check("list: 카운트 줄", "411" in ctx.eval("document.getElementById('countLine').innerHTML"))
+check("list: 카운트 줄", str(N_EVENTS) in ctx.eval("document.getElementById('countLine').innerHTML"))
 li = ctx.eval("document.getElementById('list').innerHTML")
 check("list: 하트 저장 버튼(컴팩트) 렌더", li.count('class="heart"') == 40 and 'data-fav="' in li)
 check("list: 썸네일 원본 imageUrl 직접 로드 + referrerpolicy", 'referrerpolicy="no-referrer"' in li and "api/img" not in li)
@@ -217,7 +227,7 @@ check("list: 상단·하단 앱 설치 배너 주입", "promo-btn" in ctx.eval("
 check("list: 배너 문구 '설치 준비중'(STORE_URLS 비어 있음)", "설치 준비중" in ctx.eval("document.getElementById('promoTop').innerHTML"))
 check("list: 상황별 테마 칩 3개", ctx.eval("(document.getElementById('themeChips').innerHTML.match(/data-theme=/g)||[]).length") == 3 and "실내만" in ctx.eval("document.getElementById('themeChips').innerHTML") and "아이랑" in ctx.eval("document.getElementById('themeChips').innerHTML") and "주말 무료" in ctx.eval("document.getElementById('themeChips').innerHTML"))
 check("list: 날짜 필터·분류·지역·빠른필터 칩 렌더", "전체 기간" in ctx.eval("document.getElementById('dateBar').innerHTML") and "곧 마감" in ctx.eval("document.getElementById('newOnly').textContent + '곧 마감' + document.getElementById('closingOnly').textContent"))
-check("list: 하단 메타(데이터 기준·전체 411건)", "2027-01-01 23:58" in ctx.eval("document.getElementById('footMeta').textContent") and "411" in ctx.eval("document.getElementById('footMeta').textContent"))
+check("list: 하단 메타(데이터 기준·전체 %d건)" % N_EVENTS, UPDATED_TEXT in ctx.eval("document.getElementById('footMeta').textContent") and str(N_EVENTS) in ctx.eval("document.getElementById('footMeta').textContent"), (UPDATED_TEXT, ctx.eval("document.getElementById('footMeta').textContent")))
 check("list: 지도 보기 초기 숨김(정적 hidden)", 'id="mapView" hidden' in html)
 
 # STORE_URLS: 비었을 때 토스트, 채우면 플랫폼별 링크
@@ -253,7 +263,7 @@ check("NEW 판별: firstSeen 있으면 오늘/어제만", ctx.eval(APP + ".isNew
 ctx.eval(APP + ".state.cat='전체'; " + APP + ".state.newOnly=true; " + APP + ".renderList();")
 cnt_new = ctx.eval("(document.getElementById('list').innerHTML.match(/class=\"card\"/g)||[]).length")
 tot_new = ctx.eval(APP + ".visibleEvents().length")
-check("필터: NEW 만 켜면 NEW 행사만", tot_new > 0 and tot_new < 411 and ctx.eval(APP + ".visibleEvents().every(function(e){return " + APP + ".isNewEvent(e, " + APP + ".TODAY);})") is True and tot_new == ctx.eval("__DATA.events.filter(function(e){return " + APP + ".statusOf(e, " + APP + ".TODAY).key !== 'ended' && " + APP + ".isNewEvent(e, " + APP + ".TODAY);}).length"), (tot_new, ctx.eval("__DATA.events.filter(function(e){return " + APP + ".isNewEvent(e, " + APP + ".TODAY);}).length")))
+check("필터: NEW 만 켜면 NEW 행사만", tot_new > 0 and tot_new < N_EVENTS and ctx.eval(APP + ".visibleEvents().every(function(e){return " + APP + ".isNewEvent(e, " + APP + ".TODAY);})") is True and tot_new == ctx.eval("__DATA.events.filter(function(e){return " + APP + ".statusOf(e, " + APP + ".TODAY).key !== 'ended' && " + APP + ".isNewEvent(e, " + APP + ".TODAY);}).length"), (tot_new, ctx.eval("__DATA.events.filter(function(e){return " + APP + ".isNewEvent(e, " + APP + ".TODAY);}).length")))
 ctx.eval(APP + ".state.newOnly=false; " + APP + ".state.closingOnly=true; " + APP + ".renderList();")
 check("필터: 곧 마감(D-3)만 켜면 모두 곧 마감 행사", ctx.eval(APP + ".visibleEvents().every(function(e){return " + APP + ".isClosingSoon(e, " + APP + ".TODAY);})") is True and ctx.eval(APP + ".visibleEvents().length") > 0)
 ctx.eval(APP + ".state.closingOnly=false; " + APP + ".resetAllFilters();")
@@ -787,7 +797,7 @@ check("web alert v2 js: same matcher + setters + toggle wired (hayHasTerm, toggl
       and "if (state.interestOnly && !alertInterestMatch(ev)) return false;" in app_js and "{ k: 'interestOnly', label: '내 관심사' }" in app_js
       and "kind === 'interestOnly'" in app_js and "state.interestOnly = alertHasInterest();" in app_js and "state.alertOnly = alertHasRegion();" in app_js)
 
-# ---- 주제 16종 + 매칭 건수 (웹 데이터 411건, 오늘 2027-01-01) ----
+# ---- 주제 16종 + 매칭 건수 (웹 데이터 %d건, 오늘 2027-01-01) ----
 wc = _web_ctx()
 r = json.loads(wc.eval(r"""
 (function(){
@@ -805,7 +815,7 @@ for t in r["topics"]:
 check("web alert v2: 4 added topics catch >= 10 live events with title+genre; aqua/auto/biz stay 0 for future fairs",
       all(t["n"] >= 10 for t in r["topics"][12:]) and all(next(t["n"] for t in r["topics"] if t["id"] == x) == 0 for x in ("aqua", "auto", "biz")),
       [(t["label"], t["n"]) for t in r["topics"][12:]])
-check("web alert v2: no selection -> all 411 active events match", r["total"] == 411, r["total"])
+check("web alert v2: no selection -> all %d active events match" % N_EVENTS, r["total"] == N_EVENTS, r["total"])
 r2 = json.loads(wc.eval(r"""
 (function(){
   var A = window.__eventsApp;
@@ -818,7 +828,7 @@ r2 = json.loads(wc.eval(r"""
 """))
 check("web alert v2: sheet renders 16 topic chips each with a count badge (3 zeros: aqua/auto/biz included) and no 내 주변 without location",
       r2["topicsHtml"].count("data-atopic=") == 16 and r2["topicsHtml"].count('class="cnt"') == 16 and r2["topicsHtml"].count('<span class="cnt">0</span>') == 3
-      and "data-anear" not in r2["regsHtml"] and r2["match"] == "411" and r2["disabled"] is True
+      and "data-anear" not in r2["regsHtml"] and r2["match"] == str(N_EVENTS) and r2["disabled"] is True
       and r2["note"] == "관심 주제나 키워드를 고르면 맞는 행사를 골라 드려요", (r2["match"], r2["disabled"], r2["note"]))
 
 # ---- 필수 검증: 반려동물 주제(제목+장르) 실데이터 — 서울 1건, 전국 2건만 ----
@@ -962,7 +972,7 @@ r = json.loads(wi.eval(r"""
 """))
 _theater = len(_w_rows(topics=["theater"]))
 check("web interest toggle: no saved interests -> opens the alert settings sheet, no filter on",
-      r["tap0"] == "sheet" and r["sheet0"] is True and r["pressed0"] == "false" and r["n0"] == 411, (r["tap0"], r["sheet0"], r["pressed0"]))
+      r["tap0"] == "sheet" and r["sheet0"] is True and r["pressed0"] == "false" and r["n0"] == N_EVENTS, (r["tap0"], r["sheet0"], r["pressed0"]))
 check("web interest toggle: '맞는 행사 보기' after picking 연극·뮤지컬 turns on 내 관심사 filter, closes sheet, lists %d matches" % _theater,
       r["showRet"] is True and r["after"]["interestOnly"] is True and r["after"]["alertOnly"] is False and r["after"]["sheetOpen"] is False
       and r["after"]["view"] == "list" and r["after"]["n"] == r["after"]["alertCount"] == _theater and r["after"]["allMatch"] is True
@@ -972,9 +982,9 @@ check("web interest toggle: '맞는 행사 보기' after picking 연극·뮤지�
 check("web interest toggle: AND-combines with category (연극·뮤지컬 & 박람회) and region (연극·뮤지컬 & 서울 = %d)" % len(_w_rows(topics=["theater"], regs=["서울"])),
       r["withCat"]["n"] == len([e for e in _w_rows(topics=["theater"]) if e["category"] == "박람회"]) and [c["k"] for c in r["withCat"]["chips"]] == ["interestOnly", "cat"]
       and r["onSeoul"]["n"] == len(_w_rows(topics=["theater"], regs=["서울"])) and [c["k"] for c in r["onSeoul"]["chips"]] == ["interestOnly", "reg"], (r["withCat"], r["onSeoul"]))
-check("web interest toggle: tapping again turns it off (411 back, chip gone, aria-pressed false); summary-chip clear also turns it off",
-      r["tapOff"] is False and r["off"]["interestOnly"] is False and r["off"]["n"] == 411 and r["off"]["chips"] == [] and r["off"]["pressed"] == "false"
-      and r["clear"]["ret"] is True and r["clear"]["interestOnly"] is False and r["clear"]["n"] == 411 and r["clear"]["pressed"] == "false", (r["off"], r["clear"]))
+check("web interest toggle: tapping again turns it off (%d back, chip gone, aria-pressed false); summary-chip clear also turns it off" % N_EVENTS,
+      r["tapOff"] is False and r["off"]["interestOnly"] is False and r["off"]["n"] == N_EVENTS and r["off"]["chips"] == [] and r["off"]["pressed"] == "false"
+      and r["clear"]["ret"] is True and r["clear"]["interestOnly"] is False and r["clear"]["n"] == N_EVENTS and r["clear"]["pressed"] == "false", (r["off"], r["clear"]))
 check("web alert near: saveLoc then 내 주변 -> count == oracle(연극·뮤지컬 & 10km) and note shows 내 주변 10km",
       r["nearPet"]["n"] == len([e for e in _w_rows(topics=["theater"]) if _w_dist(e) is not None and _w_dist(e) <= 10.0])
       and "내 주변 10km" in r["nearPet"]["note"], r["nearPet"])
@@ -995,7 +1005,7 @@ check("web alert reload: summary starts '알림 조건: ' and names the restored
       r["summary"].startswith("알림 조건: ") and "연극·뮤지컬" in r["summary"] and "클래식·재즈" in r["summary"] and "수초" in r["summary"] and "서울" in r["summary"], r["summary"])
 _wr2 = _web_ctx({"alert.cat.공연": "1", "alert.cat.전시": "1"})
 r = json.loads(_wr2.eval("JSON.stringify({topics: window.__eventsApp.alertState.topics.size, kws: window.__eventsApp.alertState.keywords.length, n: window.__eventsApp.alertMatchesCount(), legacy: localStorage.getItem('alert.cat.공연')})"))
-check("web alert legacy: alert.cat.* only -> ignored (all 411 match), key left as is, no error", r["topics"] == 0 and r["kws"] == 0 and r["n"] == 411 and r["legacy"] == "1", r)
+check("web alert legacy: alert.cat.* only -> ignored (all %d match), key left as is, no error" % N_EVENTS, r["topics"] == 0 and r["kws"] == 0 and r["n"] == N_EVENTS and r["legacy"] == "1", r)
 
 # ================================================================== 스타 카테고리 신설 · 인기순 재배치 (웹)
 # ---- 정적: CATS 순서 · 색상 토큰(라이트/다크) · 범례 · 빈 상태 안내 ----
@@ -1018,7 +1028,8 @@ check("star web: card/pin/landing/preview read --c-<category> (no hard-coded sta
       and "thumb.style.setProperty('--c', 'var(--c-' + ev.category + ')');" in html)
 
 # ---- 런타임: 칩 순서 · 스타 필터 · 스타 전용 빈 상태 ----
-ws = new_ctx()
+# (스타 일정이 0건일 때의 빈 안내를 보기 위해 스타 항목을 뺀 데이터로 부팅한다)
+ws = new_ctx(data=D_NO_STAR)
 ws.eval(APP + ".boot();")
 flush(ws)
 rs = json.loads(ws.eval(r"""
@@ -1067,11 +1078,11 @@ check("star web: empty state shows '아직 등록된 공식 스타 일정이 없
 check("star web: star empty notice keeps the count line honest (0건)",
       "<b>0</b>" in rs["countLine"], rs["countLine"])
 check("star web: back to 전체 restores default empty hint and full list",
-      rs["backEmptyDesc"] == "검색어나 필터를 바꿔 보세요." and rs["backN"] == 411, (rs["backEmptyDesc"], rs["backN"]))
+      rs["backEmptyDesc"] == "검색어나 필터를 바꿔 보세요." and rs["backN"] == N_NO_STAR, (rs["backEmptyDesc"], rs["backN"]))
 check("star web: card for a 스타 event uses --c-스타 and the 스타 label", rs["cardStar"] is True)
 
 # ---- 스타 일정이 0건일 때 지도 보기의 빈 안내 ----
-wsm = new_ctx(with_L=True)
+wsm = new_ctx(with_L=True, data=D_NO_STAR)
 wsm.eval(APP + ".boot();")
 flush(wsm)
 wsm.eval(APP + ".state.cat = '스타'; " + APP + ".renderChips(); " + APP + ".renderList();")
@@ -1084,7 +1095,7 @@ check("star web: map view with 스타 selected (0 events) shows the star empty n
       (wsm.eval("document.getElementById('mapEmpty').hidden"), wsm.eval("document.getElementById('mapEmpty').innerHTML")))
 
 # ---- 스타 일정이 1건 있으면: 필터에 잡히고 핀도 --c-스타, 빈 안내는 숨는다 ----
-wst = new_ctx(with_L=True)
+wst = new_ctx(with_L=True, data=D_NO_STAR)
 wst.eval("__DATA.events.push({id:'star-test', title:'아이돌 팬미팅', category:'스타', region:'서울', venue:'고척스카이돔', startDate:'2027-01-10', endDate:'2027-01-10', priceText:'요금 정보 없음', isFree:null, officialUrl:'https://example.com/', source:'테스트', lat:37.5, lng:126.9, address:'서울 구로구 경인로 430'});")
 wst.eval(APP + ".boot();")
 flush(wst)
@@ -1110,7 +1121,7 @@ check("star collect web: 뮤지컬 쇼케이스·온 에어/온 플로어 쇼케
 check("star collect web: 해외 일정(일본·도쿄·대만·베이징·북미·아시아 투어) 제외, 국내는 포함",
       all(_cmod.is_star_event(t) is False for t in ["일본 팬미팅", "도쿄 팬사인회", "대만 팬미팅", "베이징 팬미팅", "북미 투어 무대인사", "아시아 단독 팬미팅 투어"])
       and _cmod.is_star_event("부산·대구→서울 무대인사 확정") is True)
-check("star collect web: apply_star_category reclassifies star rows only; main calls it; current 411 has none left",
+check("star collect web: apply_star_category reclassifies star rows only; main calls it; current %d has none left" % N_EVENTS,
       _cmod.apply_star_category([{"title": "아이돌 팬미팅", "category": "공연"}, {"title": "봄 전시회", "category": "전시"}]) == 1
       and "star_n = apply_star_category(dedup)" in c_src
       and all(not _cmod.is_star_event(e.get("title", ""), e.get("genre", "")) or e.get("category") == "스타" for e in events),
@@ -1163,15 +1174,112 @@ check("kpop web: id 'kpop' kept, label 'K-POP·콘서트', keyword 대중음악 
       rkk["id"] == "kpop" and rkk["label"] == "K-POP·콘서트" and rkk["hasGenreKw"] is True, rkk)
 check("kpop web: every KOPIS 대중음악 event matches the K-POP·콘서트 topic (title+genre)",
       rkk["dmTotal"] > 0 and rkk["dmMatched"] == rkk["dmTotal"], (rkk["dmMatched"], rkk["dmTotal"]))
-check("kpop web: live match count == oracle == 48 (45 대중음악 + 3)",
-      rkk["count"] == rkk["totalMatched"] == len(_w_rows(topics=["kpop"])) and rkk["count"] == rkk["dmTotal"] + 3,
+check("kpop web: live match count == oracle == %d (대중음악 %d + 제목·키워드 %d)" % (len(_w_rows(topics=["kpop"])), rkk["dmTotal"], len(_w_rows(topics=["kpop"])) - rkk["dmTotal"]),
+      rkk["count"] == rkk["totalMatched"] == len(_w_rows(topics=["kpop"])) and rkk["count"] >= rkk["dmTotal"],
       (rkk["count"], rkk["totalMatched"], rkk["dmTotal"], len(_w_rows(topics=["kpop"]))))
+# ---- 스타 실데이터: 스타 카테고리에 검증된 일정이 있으면 빈 안내 없이 칩·카드·핀이 보인다 ----
+if N_STAR > 0:
+    wsr = new_ctx(with_L=True)
+    wsr.eval(APP + ".boot();")
+    flush(wsr)
+    wsr.eval(APP + ".state.cat = '스타'; " + APP + ".renderChips(); " + APP + ".renderList();")
+    wsr.eval(APP + ".setView('map');")
+    check("star web live: %d건의 스타 일정이 칩 필터에 잡히고 빈 안내가 숨는다" % N_STAR,
+          wsr.eval(APP + ".visibleEvents().length") == N_STAR and wsr.eval(APP + ".isStarEmpty()") is False
+          and wsr.eval("document.getElementById('empty').hidden") is True
+          and all(e["category"] == "스타" for e in STAR_EVENTS),
+          (wsr.eval(APP + ".visibleEvents().length"), wsr.eval(APP + ".isStarEmpty()"), wsr.eval("document.getElementById('empty').hidden")))
+    check("star web live: 스타 카테고리 events.json 항목은 제목·날짜·장소·좌표를 갖춘다",
+          all(e.get("title") and e.get("startDate") and e.get("endDate") and e.get("venue") and e.get("lat") is not None for e in STAR_EVENTS),
+          [(e.get("title"), e.get("venue")) for e in STAR_EVENTS])
 _other_collect = open(os.path.abspath(os.path.join(BASE, "..", "event-app-api-4sources", "collect.py")), encoding="utf-8").read()
 check("KOPIS 대중음악 상한 상향: collect.py 두 사본 모두 대중음악 100건(다른 장르 그대로)",
       dict(_cmod.KOPIS_QUOTA)["대중음악"] == 100 and '("대중음악", 100), ("뮤지컬", 30), ("클래식", 25), ("연극", 20),' in c_src
       and '("대중음악", 100), ("뮤지컬", 30), ("클래식", 25), ("연극", 20),' in _other_collect
       and [(g, q) for g, q in _cmod.KOPIS_QUOTA] == [("대중음악", 100), ("뮤지컬", 30), ("클래식", 25), ("연극", 20), ("서커스/마술", 12), ("한국음악(국악)", 10), ("무용(서양/한국무용)", 6), ("복합", 4)],
       _cmod.KOPIS_QUOTA)
+
+# ================================================================== RSS 후보 → Gemini 무인 자동 검증 파이프라인
+_gspec = _ilu2.spec_from_file_location("events_gemini_web", os.path.join(BASE, "enrich_rss_gemini.py"))
+_gmod = _ilu2.module_from_spec(_gspec)
+_gspec.loader.exec_module(_gmod)
+_g_src = open(os.path.join(BASE, "enrich_rss_gemini.py"), encoding="utf-8").read()
+_wf = open(os.path.join(BASE, ".github", "workflows", "update-events.yml"), encoding="utf-8").read()
+_auto = json.load(open(os.path.join(BASE, "docs", "auto_rss_events.json"), encoding="utf-8"))
+_gcache = json.load(open(os.path.join(BASE, "docs", "auto_rss_cache.json"), encoding="utf-8"))
+REF_DAY = "2027-01-01"   # 웹 테스트 기준일
+
+check("gemini pipeline: v1beta generateContent + responseSchema JSON + flash 모델 폴백(2.5-flash 포함)",
+      "generativelanguage.googleapis.com/v1beta/models/%s:generateContent" in _g_src and "gemini-2.5-flash" in _g_src
+      and '"responseSchema": RESPONSE_SCHEMA' in _g_src and "responseMimeType" in _g_src
+      and "gemini-3.5-flash-lite" in _g_src)
+check("gemini pipeline: User-Agent 상수에 Pickle 없음 · 기사용은 브라우저 UA · Nominatim 은 EventsNowGeocoder/1.0 · 1초 이상 간격",
+      "pickle" not in (_gmod.READER_UA + _gmod.GEO_UA).lower() and _gmod.READER_UA.startswith("Mozilla/5.0")
+      and _gmod.GEO_UA == "EventsNowGeocoder/1.0" and _gmod.NOMINATIM_INTERVAL >= 1.0, (_gmod.READER_UA[:40], _gmod.GEO_UA))
+check("gemini pipeline: GEMINI_API_KEY 없으면 조용히 경고 후 exit 0 (events.json 갱신을 깨지 않음)",
+      "if not key:" in _g_src and "return 0" in _g_src and 'os.environ.get("GEMINI_API_KEY")' in _g_src)
+check("gemini pipeline: link 기준 캐시(docs/auto_rss_cache.json) + 1회 최대 15건(--limit) + 원문 URL 해석",
+      _gmod.MAX_NEW_PER_RUN == 15 and "auto_rss_cache.json" in _g_src and "resolve_article_url" in _g_src and "batchexecute" in _g_src)
+_today = _gmod.today_kst()
+_ok_res = {"isRealEvent": True, "isDomesticKorea": True, "category": "스타", "title": "아이돌 팬미팅", "startDate": _today, "endDate": _today,
+           "venue": "고척스카이돔", "region": "서울", "address": "", "genre": "팬미팅", "confidence": "high", "reason": "테스트"}
+_cand = {"kind": "fanmeeting", "title": "아이돌 팬미팅 개최"}
+_g1 = _gmod.check_gate(_ok_res, _cand, _today)
+check("gemini gate: 고신뢰·국내·미래 일정 통과 → 이벤트 필드",
+      _g1[0] is True and _g1[2]["category"] == "스타" and _g1[2]["venue"] == "고척스카이돔" and _g1[2]["genre"] == "팬미팅", _g1)
+_bad = [
+    ({**_ok_res, "confidence": "medium"}, "confidence"),
+    ({**_ok_res, "isDomesticKorea": False}, "국내"),
+    ({**_ok_res, "isRealEvent": False}, "실제"),
+    ({**_ok_res, "startDate": "2026-12-20", "endDate": "2026-12-31"}, "종료"),
+    ({**_ok_res, "startDate": "2027-01-31", "endDate": "2027-01-01"}, "startDate>endDate"),
+    ({**_ok_res, "endDate": ""}, "endDate"),
+    ({**_ok_res, "startDate": ""}, "startDate"),
+    ({**_ok_res, "venue": "서울"}, "장소"),
+    ({**_ok_res, "venue": "미정"}, "장소"),
+    ({**_ok_res, "venue": "온라인"}, "장소"),
+    ({**_ok_res, "venue": "해외"}, "장소"),
+    ({**_ok_res, "venue": "서울·대구·부산 극장"}, "장소"),
+    ({**_ok_res, "category": "전시"}, "category"),
+    ({**_ok_res, "title": "팝업스토어"}, "행사명"),
+]
+_bad_results = [_gmod.check_gate(r, _cand, _today) for r, _kw in _bad]
+check("gemini gate: 지어내기·모호한 14종 판정을 모두 탈락시킨다(사유 포함)",
+      all(not res[0] and _kw in res[1] for res, (_r, _kw) in zip(_bad_results, _bad)), _bad_results)
+_tr = _gmod.check_gate({**_ok_res, "venue": "롯데시네마 광복 등 전국 주요 극장", "region": "부산"}, _cand, _today)
+check("gemini gate: '… 등 전국 주요 극장' 꼬리를 잘라 대표 장소만 남긴다",
+      _tr[0] is True and _tr[2]["venue"] == "롯데시네마 광복" and _tr[2]["region"] == "부산", _tr)
+
+check("auto_rss_events.json: %d건 — id(rss-해시)·제목·분류(팝업/스타)·날짜·장소·좌표·원문 링크·출처 충족" % len(_auto["items"]),
+      _auto["count"] == len(_auto["items"]) and all(
+          str(it.get("id", "")).startswith("rss-") and it.get("title") and it.get("category") in ("팝업", "스타")
+          and _gmod.valid_date(it.get("startDate")) and _gmod.valid_date(it.get("endDate")) and it["startDate"] <= it["endDate"]
+          and it["endDate"] >= REF_DAY and it.get("venue") and it.get("lat") is not None and it.get("lng") is not None
+          and str(it.get("officialUrl", "")).startswith("http") and "news.google.com" not in it.get("officialUrl", "")
+          and it.get("source") == "뉴스 검증(자동)" for it in _auto["items"]), _auto["items"][:1])
+_ev_auto = [e for e in events if e.get("source") == "뉴스 검증(자동)"]
+check("events.json: auto_rss_events.json 검증 통과분이 '뉴스 검증(자동)' 출처로 병합(%d건) — id 일치, 기사 원문 링크" % len(_ev_auto),
+      {e["id"] for e in _ev_auto} == {it["id"] for it in _auto["items"]} and len(_ev_auto) == len(_auto["items"])
+      and all("news.google.com" not in e.get("officialUrl", "") and e.get("link") for e in _ev_auto), [e["id"] for e in _ev_auto])
+check("events.json: 카테고리 합계·sources 합계 = totalCount = %d, 스타 %d건 포함" % (N_EVENTS, N_STAR),
+      sum(d["categories"].values()) == d["totalCount"] == len(events) and N_STAR >= sum(1 for it in _auto["items"] if it["category"] == "스타")
+      and d["sources"].get("뉴스 검증(자동)", 0) == len(_ev_auto) and N_STAR >= 1)
+check("auto_rss_cache.json: link 기준 판정 캐시 %d건(성공/탈락) + 성공 모델 기록(%s)" % (len(_gcache["items"]), _gcache.get("model")),
+      len(_gcache["items"]) >= 10 and all(v.get("status") in ("accepted", "rejected") for v in _gcache["items"].values())
+      and bool(_gcache.get("model")))
+check("collect.py: docs/auto_rss_events.json 의 endDate>=오늘 검증 항목만 events.json 에 병합한다",
+      'AUTO_RSS_SOURCE = "뉴스 검증(자동)"' in c_src and "def collect_auto_rss()" in c_src and "auto_rss_events.json" in c_src
+      and "(AUTO_RSS_SOURCE, collect_auto_rss)" in c_src and "if end < TODAY:" in c_src)
+check("collect.py: apply_star_category 는 뉴스 검증(자동) 항목의 Gemini 분류를 덮어쓰지 않는다",
+      _cmod.apply_star_category([{"title": "아이돌 팬미팅 팝업", "category": "팝업", "source": "뉴스 검증(자동)"}]) == 0)
+check("workflow: Collect popup news candidates 바로 뒤 Enrich RSS candidates with Gemini (continue-on-error, GEMINI_API_KEY, --merge-events)",
+      "python3 collect_popup_rss.py" in _wf and _wf.index("python3 collect_popup_rss.py") < _wf.index("enrich_rss_gemini.py --merge-events")
+      and re.search(r"- name: Enrich RSS candidates with Gemini[^\n]*\n\s+continue-on-error: true\n\s+env:\n\s+GEMINI_API_KEY: \$\{\{ secrets\.GEMINI_API_KEY \}\}\n\s+run: python3 enrich_rss_gemini\.py --merge-events", _wf) is not None,
+      _wf[-900:])
+check("workflow: 커밋 대상에 docs/auto_rss_events.json · docs/auto_rss_cache.json 포함",
+      "git add docs/events.json docs/popup_candidates.json docs/auto_rss_events.json docs/auto_rss_cache.json" in _wf)
+check("web: SOURCE_LABEL 에 '뉴스 검증(자동)' → '뉴스 검증' 표시",
+      "'뉴스 검증(자동)': '뉴스 검증'" in html)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]

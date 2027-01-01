@@ -1,11 +1,12 @@
 {
- "updatedAt": "2027-01-01T23:58:25+09:00",
- "totalCount": 411,
+ "updatedAt": "2027-01-02T08:33:21+09:00",
+ "totalCount": 418,
  "sources": {
   "서울시": 186,
   "TourAPI": 37,
   "팝업큐레이션": 30,
   "KOPIS": 127,
+  "뉴스 검증(자동)": 7,
   "COEX": 27,
   "KINTEX": 4
  },
@@ -15,14 +16,16 @@
   "서울시": 189,
   "KINTEX": 5,
   "COEX": 27,
-  "팝업큐레이션": 30
+  "팝업큐레이션": 30,
+  "뉴스 검증(자동)": 7
  },
  "categories": {
   "전시": 100,
   "문화행사": 44,
-  "팝업": 30,
+  "팝업": 34,
   "축제": 39,
   "공연": 173,
+  "스타": 3,
   "박람회": 25
  },
  "window": {
@@ -3451,6 +3454,26 @@
    "parkingText": "주차 가능"
   },
   {
+   "id": "rss-bb7576a6e6",
+   "title": "Y-3 롯데 에비뉴엘 잠실점 팝업",
+   "category": "팝업",
+   "region": "서울",
+   "venue": "롯데백화점 에비뉴엘 잠실점",
+   "startDate": "2026-12-25",
+   "endDate": "2027-01-10",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://fashionbiz.co.kr/article/232203",
+   "link": "https://fashionbiz.co.kr/article/232203",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.512938,
+   "lng": 127.101529,
+   "address": "서울특별시 송파구 올림픽로 300",
+   "genre": "팝업스토어",
+   "firstSeen": "2027-01-02"
+  },
+  {
    "id": "popup-monchhichi-happy-winter",
    "title": "몬치치 해피 윈터 팝업스토어",
    "category": "팝업",
@@ -3891,6 +3914,26 @@
    "parkingText": "주차 가능"
   },
   {
+   "id": "rss-983ce4ec2f",
+   "title": "T1 x OHTNYC 콜라보 팝업스토어",
+   "category": "팝업",
+   "region": "서울",
+   "venue": "더현대 서울",
+   "startDate": "2026-12-31",
+   "endDate": "2027-01-06",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://www.xportsnews.com/article/2233554",
+   "link": "https://www.xportsnews.com/article/2233554",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.525964,
+   "lng": 126.928418,
+   "address": "서울특별시 영등포구 여의대로 108",
+   "genre": "팝업스토어",
+   "firstSeen": "2027-01-02"
+  },
+  {
    "id": "popup-oliveyoung-harrypotter",
    "title": "CJ올리브영 X 해리포터 컬래버레이션 팝업스토어",
    "category": "팝업",
@@ -4102,6 +4145,26 @@
    "parkingText": "주차 가능"
   },
   {
+   "id": "rss-29e101c3da",
+   "title": "앵그리버드3 2주차 무대인사",
+   "category": "스타",
+   "region": "서울",
+   "venue": "롯데시네마 노원",
+   "startDate": "2027-01-01",
+   "endDate": "2027-01-03",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://www.topstarnews.net/news/articleView.html?idxno=16311957",
+   "link": "https://www.topstarnews.net/news/articleView.html?idxno=16311957",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.655006,
+   "lng": 127.06106,
+   "address": "서울특별시 노원구 상계2동 동일로",
+   "genre": "무대인사",
+   "firstSeen": "2027-01-02"
+  },
+  {
    "id": "seoul-160704",
    "title": "[구립증산도서관] 온라인 북큐레이션 [어른이를 위한 그림책] 1월 : 꿈꾸던 어른이 되었나요?",
    "category": "문화행사",
@@ -4146,6 +4209,26 @@
    "contact": "070-4001-2800 / 070-4062-2800",
    "subway": "강동구청역(8호선) / 천호역(5호선)",
    "description": "◆ 1월 프로그램\n눈으로 그리기\n-내가 만든 도장을 찍어 보내는 신년 엽서\n-꼬마 김홍도 되기\n-새해 소망을 그려요\n-아이템, 시서화 : perzine talk\n-골든럭키 카드 만들기\n-사진 기초부터 실전 촬영까지, 직접 찍어보기!(전회차 필참 프로그램)\n-새해의 소망을 엮는 위빙 워크숍\n-나만의 명함 만들기(전회차 필참 프로그램)\n-나에게 너에게 건네는 드로잉\n-책으로 여는 문장 수업\n-수치심을 고백하는 산문 쓰기\n-기초 웹 스케치업\n◆ 신청 방법\n- 서울시 공공서비스 예약\n- 온라인 접수 : https://litt.ly/artistcenter_songpa\n- 방문 접수\n- 전화 접수\n◆ 신청 시간\n2026.12.22.(화) 16시 이후 신청 오픈!\n* 서울시 공공서비스예약 사이트를 통해 상세 안내(날짜, 회차, 준비물, 재료비, 대상 등) 확인 부탁드립니다.\n* 이동약자 방문 환영, 이용 지원 문의는 유선 연락 바랍니다.\n※ 해당 행사 상세 정보는 상단의 '홈페이지 바로가기' 에서 참고 부탁드립니다."
+  },
+  {
+   "id": "rss-0d9c5c5719",
+   "title": "렉스턴 PHEV 팝업스토어",
+   "category": "팝업",
+   "region": "경기",
+   "venue": "스타필드 하남",
+   "startDate": "2027-01-01",
+   "endDate": "2027-02-07",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://www.specialtimes.co.kr/news/articleView.html?idxno=504598",
+   "link": "https://www.specialtimes.co.kr/news/articleView.html?idxno=504598",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.545445,
+   "lng": 127.224057,
+   "address": "경기도 하남시 신장2동 신장동 미사대로 750",
+   "genre": "팝업스토어",
+   "firstSeen": "2027-01-02"
   },
   {
    "id": "kopis-PF309051",
@@ -4363,6 +4446,26 @@
    "parkingText": "주차 가능"
   },
   {
+   "id": "rss-7dd610b840",
+   "title": "포켓몬 포코피아 판교점 팝업스토어",
+   "category": "팝업",
+   "region": "경기",
+   "venue": "현대백화점 판교점",
+   "startDate": "2027-01-02",
+   "endDate": "2027-01-14",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://www.consumernews.co.kr/news/articleView.html?idxno=771570",
+   "link": "https://www.consumernews.co.kr/news/articleView.html?idxno=771570",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.3928,
+   "lng": 127.111991,
+   "address": "경기도 성남시 분당구 판교 백현동 판교역로146번길 20",
+   "genre": "팝업스토어",
+   "firstSeen": "2027-01-02"
+  },
+  {
    "id": "popup-mini-gt",
    "title": "미니지티(MINI GT) 팝업스토어",
    "category": "팝업",
@@ -4378,6 +4481,26 @@
    "lat": 37.5259902,
    "lng": 126.9283823,
    "address": "서울특별시 영등포구 여의대로 108"
+  },
+  {
+   "id": "rss-cd34c5532d",
+   "title": "영화 정가네 무대인사",
+   "category": "스타",
+   "region": "부산",
+   "venue": "롯데시네마 광복",
+   "startDate": "2027-01-02",
+   "endDate": "2027-01-17",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://enews.imbc.com/News/ViewAmp/529252",
+   "link": "https://enews.imbc.com/News/ViewAmp/529252",
+   "source": "뉴스 검증(자동)",
+   "lat": 35.1796,
+   "lng": 129.0756,
+   "address": "",
+   "genre": "무대인사",
+   "firstSeen": "2027-01-02"
   },
   {
    "id": "seoul-160600",
@@ -8253,6 +8376,26 @@
    "contact": "인터뮤직 02-2235-8956",
    "subway": "5호선 광화문역 1번 출구에서 도보 291m (약 4분 소요)｜3호선 경복궁역 6번 출구에서 도보 481m (약 8분 소요)",
    "description": "자료출처 : 세종문화회관 홈페이지\n※ 해당 행사 상세 정보는 상단의 '홈페이지 바로가기' 에서 참고 부탁드립니다."
+  },
+  {
+   "id": "rss-6d243f251b",
+   "title": "케이 단독 팬미팅 리틀 플래닛",
+   "category": "스타",
+   "region": "서울",
+   "venue": "홍대 H-STAGE",
+   "startDate": "2027-01-30",
+   "endDate": "2027-01-30",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://www.artkoreatv.com/news/articleView.html?idxno=106312",
+   "link": "https://www.artkoreatv.com/news/articleView.html?idxno=106312",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.557275,
+   "lng": 126.92382,
+   "address": "서울특별시 마포구 양화로 160",
+   "genre": "팬미팅",
+   "firstSeen": "2027-01-02"
   },
   {
    "id": "kopis-PF309812",
