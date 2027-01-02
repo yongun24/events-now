@@ -39,6 +39,19 @@ def check(name, cond, detail=""):
         print("FAIL:", name, detail)
 
 
+def contrast_ratio(h1, h2):
+    """WCAG 상대 휘도 대비 (#RRGGBB 두 색)."""
+    def lin(v):
+        v = v / 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    def lum(h):
+        h = h.lstrip("#")
+        r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    a, b = sorted([lum(h1), lum(h2)], reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
 # ================================================================== 1) 정적 구조
 check("html: og:title/og:description/og:url 태그", 'id="ogTitle"' in html and 'id="ogDesc"' in html and 'id="ogUrl"' in html)
 check("html: twitter card + description + canonical", 'name="twitter:card"' in html and 'id="metaDesc"' in html and 'rel="canonical"' in html)
@@ -220,7 +233,7 @@ check("list: 카운트 줄", str(N_EVENTS) in ctx.eval("document.getElementById(
 li = ctx.eval("document.getElementById('list').innerHTML")
 check("list: 하트 저장 버튼(컴팩트) 렌더", li.count('class="heart"') == 40 and 'data-fav="' in li)
 check("list: 썸네일 원본 imageUrl 직접 로드 + referrerpolicy", 'referrerpolicy="no-referrer"' in li and "api/img" not in li)
-check("list: 🅿️ 주차 배지 (첫 페이지에 주차 가능 행사 포함)", "🅿️" in li, li.count("🅿️"))
+check("list: 주차 배지 — 컬러 이모지 대신 단색 SVG P(ico-park)로 통일", 'class="badge park"' in li and 'ico-park' in li and "🅿️" not in html, li.count("badge park"))
 check("list: NEW 배지(최근 시작 행사)", 'badge new' in li)
 check("list: 목록↔지도 보기 전환 버튼(정적 마크업)", 'id="viewMap"' in html and 'id="viewList"' in html and "목록" in html and "지도" in html)
 check("list: 상단·하단 앱 설치 배너 주입", "promo-btn" in ctx.eval("document.getElementById('promoTop').innerHTML") and "promo-btn" in ctx.eval("document.getElementById('promoBottom').innerHTML"))
@@ -251,10 +264,14 @@ check("imgTag: http(s) 아닌 주소는 거부", ctx.eval(APP + ".imgTag({id:'x'
 # 카드 배지: 주차 / NEW / 곧 마감 D-day
 park_ev = next(e for e in events if e.get("parking") is True)
 park_card = ctx.eval(APP + ".cardHTML(__DATA.events.find(function(e){return e.id===" + json.dumps(park_ev["id"]) + "}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id===" + json.dumps(park_ev["id"]) + "}), " + APP + ".TODAY))")
-check("카드: 주차 가능 행사에 🅿️ 배지(badge park)", 'badge park' in park_card and "🅿️" in park_card)
+check("카드: 주차 가능 행사에 SVG P 배지(badge park + ico-park), 이모지 없음", 'badge park' in park_card and '<svg class="ico-park"' in park_card and "🅿️" not in park_card)
 closing_ev = next(e for e in events if e["startDate"] <= "2027-01-01" <= e["endDate"] and e["endDate"] <= "2027-01-04")
 cl_card = ctx.eval(APP + ".cardHTML(__DATA.events.find(function(e){return e.id===" + json.dumps(closing_ev["id"]) + "}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id===" + json.dumps(closing_ev["id"]) + "}), " + APP + ".TODAY))")
-check("카드: 곧 마감 행사에 D-day 배지", 'badge dday' in cl_card and ("D-" in cl_card or "오늘까지" in cl_card))
+check("카드: 곧 마감 행사는 '곧 마감 D-N' 한 배지(별도 dday 배지 없음)", 'badge closing' in cl_card and ('곧 마감 D-' in cl_card or '곧 마감 오늘까지' in cl_card) and 'badge dday' not in cl_card, cl_card[-360:])
+_emp_ev = "{id:'noimg', title:'이미지 없는 행사', startDate:'2027-01-01', endDate:'2027-02-01', region:'서울', venue:'홀', category:'전시', isFree:false, source:'TourAPI'}"
+empty_card = ctx.eval(APP + ".cardHTML(" + _emp_ev + ", " + APP + ".statusOf(" + _emp_ev + ", " + APP + ".TODAY))")
+check("카드: 빈 썸네일 안에는 모노그램 1자(thumb-mono)만 · thumb-cat 알약에만 카테고리명", 'class="thumb-mono"' in empty_card and '>전</span>' in empty_card and '<span class="thumb-cat">전시</span>' in empty_card and '<div class="thumb"><span>' not in empty_card, empty_card[:420])
+check("모노그램: 카테고리별 1자(전시 전 · 공연 공 · 스타 ★ · 미지 분류 첫 글자)", ctx.eval(APP + ".catMono('전시')") == "전" and ctx.eval(APP + ".catMono('공연')") == "공" and ctx.eval(APP + ".catMono('스타')") == "★" and ctx.eval(APP + ".catMono('없는분류')") == "없")
 new_ev = next(e for e in events if not e.get("firstSeen") and "2027-01-01" <= e["startDate"] <= "2027-01-02")
 check("NEW 판별: firstSeen 없고 시작일이 2일 이내", ctx.eval(APP + ".isNewEvent(" + json.dumps(new_ev) + ", '2027-01-01')") is True)
 check("NEW 판별: firstSeen 있으면 오늘/어제만", ctx.eval(APP + ".isNewEvent({startDate:'2026-12-20', firstSeen:'2027-01-01'}, '2027-01-01')") is True and ctx.eval(APP + ".isNewEvent({startDate:'2026-12-20', firstSeen:'2026-12-30'}, '2027-01-01')") is False)
@@ -279,6 +296,8 @@ ctx.eval("window.scrollY = 140; " + APP + ".openDetail(" + json.dumps(park_ev["i
 check("상세: 주차 줄(🅿️/주차 불가/안내) 렌더", "주차" in ctx.eval("document.getElementById('dRows').innerHTML") and park_ev.get("parkingText", "")[:6] in ctx.eval("document.getElementById('dRows').innerHTML"))
 check("상세: 지도 3사 아이콘 + 주소 복사 버튼", 'id="dMapNaver"' in ctx.eval("document.getElementById('dRows').innerHTML") and 'id="dMapKakao"' in ctx.eval("document.getElementById('dRows').innerHTML") and 'id="dMapGoogle"' in ctx.eval("document.getElementById('dRows').innerHTML") and 'id="dCopyAddr"' in ctx.eval("document.getElementById('dRows').innerHTML"))
 check("상세: 포스터 원본 imageUrl + zoom-badge", 'referrerpolicy="no-referrer"' in ctx.eval("document.getElementById('dThumb').innerHTML") and 'zoom-badge' in ctx.eval("document.getElementById('dThumb').innerHTML"))
+_drows = ctx.eval("document.getElementById('dRows').innerHTML")
+check("상세: 주차 가능 줄에 단색 SVG P 아이콘(ico-park), 🅿️ 이모지 없음", 'ico-park' in _drows and '<dt>주차</dt><dd><svg class="ico-park"' in _drows and '🅿️' not in _drows, _drows[_drows.index('<dt>주차</dt>'):_drows.index('<dt>주차</dt>') + 500])
 check("상세: 공유 버튼·관심 버튼·캘린더 2버튼", 'id="dShare"' in html and 'id="dFav"' in html and 'id="dGcal"' in html and 'id="dIcs"' in html)
 check("스크롤 잠금: openDetail → body.sheet-lock + top:-scrollY", ctx.eval("document.body.classList.contains('sheet-lock')") is True and ctx.eval("document.body.style.top") == "-140px")
 ctx.eval(APP + ".closeOverlays();")
@@ -1566,9 +1585,14 @@ st.eval(APP + ".stampEvent({id:'ghost-event-7', title:'끝난 초여름 문화�
 _cv2 = st.eval("(function(){ globalThis.__cTexts = []; var c = " + APP + ".buildStampCardCanvas(); return c ? JSON.stringify({ texts: __cTexts }) : ''; })()")
 _cv2j = json.loads(_cv2) if _cv2 else {}
 _titles_in = [x for x in _cv2j.get("texts", []) if x.startswith("끝난 ") and x != "끝난 "]
-check("stamp card: 스탬프가 7건이어도 최근 5개만 그리고 제목·총 개수는 그대로",
+check("stamp card: 스탬프가 7건이어도 최근 5개만 그리고 제목·총 개수·'외 2곳' 표기는 그대로",
       bool(_cv2j) and "총 7곳 다녀옴" in _cv2j["texts"] and len(_titles_in) == 5
-      and "끝난 초여름 문화행사" in _titles_in and "끝난 겨울 축제" not in _titles_in, _titles_in)
+      and "끝난 초여름 문화행사" in _titles_in and "끝난 겨울 축제" not in _titles_in
+      and "외 2곳" in _cv2j["texts"], (_titles_in, [x for x in _cv2j.get("texts", []) if x.startswith("외 ")]))
+check("stamp card: 하단 파스텔 핑크 브랜드 바(풍선 점 3개 · 지금 행사 · 주소) + BRAND #FFD6DC",
+      "const BRAND = '#FFD6DC'" in html and "c.fillStyle = BRAND; stampRoundRect(c, bx, by, bw, bh, bh / 2); c.fill();" in html
+      and "c.fillText('지금 행사', bx + 126, dotY + 1);" in html and "['#F3C24F', '#F27C78', '#9FDCD3']" in html
+      and "c.fillStyle = BRAND_DEEP; c.font = '800 50px ' + SANS; c.fillText('지금 행사', 104, 152);" in html)
 
 # ---- 공유: 미지원 → <a download> PNG 폴백 + 안내 토스트 ----
 _r = st.eval(APP + ".shareStampCard()")
@@ -1890,6 +1914,81 @@ check("오탐 제거 실데이터: kpop 에 일러스트레이션 없음 · art 
       and not any("유아 첫 아시아 팬미팅" in x for x in _r["live"]["kids"])
       and not any("무용(서양/한국무용)" in x for x in _r["live"]["trad"]),
       {k: len(v) for k, v in _r["live"].items()})
+
+# ================================================================== 2차 보완: 브랜드 키트 · 디자인 완성도
+import struct
+
+ASSETS = os.path.join(BASE, "docs", "assets")
+
+
+def _png_size(path):
+    with open(path, "rb") as fh:
+        b = fh.read(24)
+    return struct.unpack(">II", b[16:24])
+
+
+for _fn, _size in [("icon-512.png", (512, 512)), ("icon-192.png", (192, 192)), ("apple-touch-icon.png", (180, 180)), ("favicon-32.png", (32, 32)), ("og-image.png", (1200, 630)), ("brand-mark.png", (64, 64))]:
+    _p = os.path.join(ASSETS, _fn)
+    _ok = os.path.exists(_p) and open(_p, "rb").read(8) == b"\x89PNG\r\n\x1a\n" and _png_size(_p) == _size
+    check("brand asset: docs/assets/%s (%dx%d PNG, 비어 있지 않음)" % (_fn, _size[0], _size[1]), _ok and os.path.getsize(_p) > 800, (_png_size(_p) if os.path.exists(_p) else None))
+
+_mani_p = os.path.join(BASE, "docs", "manifest.webmanifest")
+_mani = json.load(open(_mani_p, encoding="utf-8")) if os.path.exists(_mani_p) else {}
+check("manifest: name/short_name '지금 행사' · start_url /events-now/ · standalone · theme/background #FFD6DC",
+      _mani.get("name") == "지금 행사" and _mani.get("short_name") == "지금 행사" and _mani.get("start_url") == "/events-now/"
+      and _mani.get("display") == "standalone" and str(_mani.get("theme_color", "")).upper() == "#FFD6DC"
+      and str(_mani.get("background_color", "")).upper() == "#FFD6DC", _mani)
+_icons = _mani.get("icons", [])
+check("manifest: icons 192·512(metadata + PNG) — 실제 파일 존재",
+      sorted(i.get("sizes") for i in _icons) == ["192x192", "512x512"] and all(i.get("type") == "image/png" for i in _icons)
+      and all(os.path.exists(os.path.join(os.path.dirname(_mani_p), i.get("src", ""))) for i in _icons), _icons)
+
+check("head: rel=icon(favicon-32) · apple-touch-icon(180) · manifest 연결",
+      '<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">' in html
+      and '<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">' in html
+      and '<link rel="manifest" href="./manifest.webmanifest">' in html)
+check("head: og:image 절대 URL(1200×630) + twitter:image + twitter:card summary_large_image",
+      '<meta property="og:image" content="https://yongun24.github.io/events-now/assets/og-image.png">' in html
+      and '<meta property="og:image:width" content="1200">' in html and '<meta property="og:image:height" content="630">' in html
+      and '<meta name="twitter:card" content="summary_large_image">' in html
+      and '<meta name="twitter:image" content="https://yongun24.github.io/events-now/assets/og-image.png">' in html)
+
+_faint = re.search(r"--faint: (#[0-9A-Fa-f]{6});", html).group(1)
+check("css: --faint 저대비 보완 — 흰 카드·--ground 대비 4.5:1 이상 (%s, 이전 #9AA0A8 제거)" % _faint,
+      _faint.upper() != "#9AA0A8" and contrast_ratio(_faint, "#FFFFFF") >= 4.5 and contrast_ratio(_faint, "#F6F7F9") >= 4.5,
+      (_faint, round(contrast_ratio(_faint, "#FFFFFF"), 2), round(contrast_ratio(_faint, "#F6F7F9"), 2)))
+check("badge: 무료는 틸 계열 — 진행중 초록(--green)과 색 분리",
+      ".badge.free { background: var(--teal-bg); color: var(--teal); }" in html and "--teal: #0B6E8A;" in html and "--teal-bg: #E1F3F8;" in html
+      and ".badge.ongoing { background: var(--green-bg); color: var(--green); }" in html)
+_b = json.loads(ctx.eval("""(function(){ var A = window.__eventsApp, T = A.TODAY;
+  var st = A.statusOf({startDate:'2026-12-20', endDate:'2027-01-02'}, T);
+  var st0 = A.statusOf({startDate:'2026-12-20', endDate:T}, T);
+  var ev = {id:'cl', title:'마감 임박', startDate:'2026-12-20', endDate:'2027-01-02', region:'서울', venue:'홀', category:'전시', isFree:true, source:'TourAPI'};
+  return JSON.stringify({b: A.badgeText(ev, st), b0: A.badgeText(ev, st0), hb: A.hotBadges(ev, st), card: A.cardHTML(ev, st)});
+})()"""))
+check("badge: 곧 마감 + D-N → 한 배지 '곧 마감 D-1' (dday 배지 중복 제거 · 오늘까지는 '곧 마감 오늘까지')",
+      _b["b"] == "곧 마감 D-1" and "곧 마감 D-1" in _b["card"] and "badge dday" not in _b["card"]
+      and "badge dday" not in _b["hb"] and _b["b0"] == "곧 마감 오늘까지", _b)
+
+check("상세 포스터: 넓은 4:5 프레임 + object-fit: contain + var(--card) 배경(다크모드 통일)",
+      ".thumb.d-poster {" in html and "aspect-ratio: 4 / 5; max-height: 420px;" in html
+      and ".thumb.d-poster img { object-fit: contain; background: var(--card); }" in html
+      and 'class="thumb big d-poster" id="dThumb"' in html and "flex-direction: column" in re.search(r"\.d-top \{(.*?)\}", html, re.S).group(1))
+check("상세 포스터: 클릭 시 기존 전체화면 라이트박스(zoomable·openLightbox) 유지",
+      "closest('#dThumb')" in app_js and "function openLightbox()" in app_js and "if (e.target.closest('#dThumb')) { openLightbox(); return; }" in app_js)
+check("랜딩 다크모드 레터박스 P1-8: .landing-poster img 배경 #fff → var(--card)",
+      ".landing-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: var(--card); }" in html)
+
+MAILTO = "mailto:yongun2437@gmail.com?subject=%5B%EC%A7%80%EA%B8%88%20%ED%96%89%EC%82%AC%5D%20%ED%96%89%EC%82%AC%20%EB%93%B1%EB%A1%9D%C2%B7%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98"
+check("푸터: '행사 등록·제휴 문의' mailto 링크 1줄 (목록 푸터 + 랜딩 푸터)",
+      html.count('href="' + MAILTO + '"') == 2 and html.count(">행사 등록·제휴 문의</a>") == 2 and 'class="foot-inquiry"' in html)
+
+check("터치 영역: .drawer-close·.sum-chip·.view-seg button·.chip·.toggle ::after 확장(보이는 높이는 그대로)",
+      all(x in html for x in ['.drawer-close::after { content: ""; position: absolute; inset: -6px -6px; }', '.sum-chip::after { content: ""; position: absolute; inset: -8px -3px; }', '.view-seg button::after { content: ""; position: absolute; inset: -3px -2px; }', '.chip::after { content: ""; position: absolute; inset: -4px -2px; }', '.toggle::after { content: ""; position: absolute; inset: -4px -2px; }'])
+      and ".view-seg button {\n    width: 38px; height: 38px;" in html)
+check("상단 제목줄: 🎪 이모지 대신 브랜드 마크(assets/brand-mark.png, 26px)",
+      '<img class="brand-mark" src="./assets/brand-mark.png" width="26" height="26" alt="">지금 행사' in html and "🎪" not in html
+      and ".brand-mark { width: 26px; height: 26px;" in html)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]

@@ -1,0 +1,25 @@
+{
+  "name": "지금 행사",
+  "short_name": "지금 행사",
+  "description": "전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.",
+  "lang": "ko",
+  "start_url": "/events-now/",
+  "scope": "/events-now/",
+  "display": "standalone",
+  "theme_color": "#FFD6DC",
+  "background_color": "#FFD6DC",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

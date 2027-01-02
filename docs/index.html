@@ -8,12 +8,20 @@
 <title>지금 행사 — 전시·박람회·축제·공연·팝업</title>
 <meta name="description" id="metaDesc" content="전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.">
 <link rel="canonical" href="https://yongun24.github.io/events-now/">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="지금 행사">
 <meta property="og:title" id="ogTitle" content="지금 행사 — 전시·박람회·축제·공연·팝업">
 <meta property="og:description" id="ogDesc" content="전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.">
 <meta property="og:url" id="ogUrl" content="https://yongun24.github.io/events-now/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://yongun24.github.io/events-now/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="지금 행사 — 전시·팝업·공연·축제·스타 일정">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yongun24.github.io/events-now/assets/og-image.png">
 <meta name="twitter:title" id="twTitle" content="지금 행사 — 전시·박람회·축제·공연·팝업">
 <meta name="twitter:description" id="twDesc" content="전국 전시·박람회·축제·공연·팝업 일정을 한눈에. 지금 볼 수 있는 행사를 기간·장소·지도와 함께 보여줍니다.">
 <!-- Leaflet 1.9.4 + markercluster 로컬 번들(외부 CDN 없이 GitHub Pages에서 바로 로드) -->
@@ -26,7 +34,7 @@
     --fill: #F3F4F6;
     --text: #111214;
     --quiet: #6B7078;
-    --faint: #9AA0A8;
+    --faint: #6A7079;
     --key: #111214;
     --on-key: #FFFFFF;
     --red: #C62828;
@@ -35,6 +43,8 @@
     --green-bg: #E6F4EC;
     --amber: #8A5A00;
     --amber-bg: #FFF3D6;
+    --teal: #0B6E8A;
+    --teal-bg: #E1F3F8;
     --c-전시: #6D5BD0;
     --c-박람회: #1F6FB2;
     --c-축제: #D9552B;
@@ -46,11 +56,12 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --ground: #101114; --card: #1B1D22; --fill: rgb(255 255 255 / .07);
-      --text: #F4F5F7; --quiet: #B6BAC4; --faint: #7E8490;
+      --text: #F4F5F7; --quiet: #B6BAC4; --faint: #8A909B;
       --key: #F4F5F7; --on-key: #111214;
       --red: #FF8A80; --red-bg: rgb(255 99 88 / .16);
       --green: #7DDBA4; --green-bg: rgb(70 200 130 / .16);
       --amber: #FFD27A; --amber-bg: rgb(255 196 80 / .16);
+      --teal: #6FD3EE; --teal-bg: rgb(70 190 230 / .16);
       --c-전시: #9C8FF0; --c-박람회: #6FB1E8; --c-축제: #F08A63; --c-공연: #E389CC; --c-팝업: #E3BC55; --c-스타: #fb7185; --c-문화행사: #63B8A5;
     }
   }
@@ -87,7 +98,8 @@
   h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
   .bar-row { display: flex; align-items: center; gap: 6px; }
   .title-line { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; }
-  .title-line h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; flex-shrink: 0; }
+  .title-line h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; }
+  .brand-mark { width: 26px; height: 26px; border-radius: 8px; display: block; flex: 0 0 26px; object-fit: cover; }
   .today { margin: 0; flex: 1; min-width: 0; font-size: 11.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .icon-btn {
     position: relative; width: 34px; height: 34px; border-radius: 999px;
@@ -141,6 +153,13 @@
   .view-seg button:active { transform: scale(.94); }
   .view-seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .14); }
   .view-seg svg { width: 17px; height: 17px; }
+  /* 작은 버튼도 손가락 44px에 닿도록 투명 터치 영역만 넓힌다(보이는 높이는 그대로 — 헤더 높이 유지). */
+  .view-seg button, .drawer-close, .sum-chip, .chip, .toggle { position: relative; }
+  .view-seg button::after { content: ""; position: absolute; inset: -3px -2px; }
+  .drawer-close::after { content: ""; position: absolute; inset: -6px -6px; }
+  .sum-chip::after { content: ""; position: absolute; inset: -8px -3px; }
+  .chip::after { content: ""; position: absolute; inset: -4px -2px; }
+  .toggle::after { content: ""; position: absolute; inset: -4px -2px; }
 
   .chips {
     display: flex; gap: 5px; overflow-x: auto; margin: 6px -14px 0; padding: 0 14px 2px;
@@ -266,6 +285,11 @@
   .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb.big { flex: 0 0 76px; height: 76px; }
   .thumb.big span { font-size: 14px; }
+  .thumb .thumb-mono {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: rgb(255 255 255 / .2); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55);
+    font-size: 13px; font-weight: 800; line-height: 1; letter-spacing: 0;
+  }
   /* 썸네일 + 그 아래 카테고리 라벨 */
   .thumb-col {
     flex: 0 0 64px; display: flex; flex-direction: column; align-items: stretch;
@@ -303,8 +327,11 @@
   .badge.ongoing { background: var(--green-bg); color: var(--green); }
   .badge.closing { background: var(--red-bg); color: var(--red); }
   .badge.upcoming { background: var(--fill); color: var(--text); }
-  .badge.free { background: var(--green-bg); color: var(--green); }
+  .badge.free { background: var(--teal-bg); color: var(--teal); }
   .badge.park { background: var(--fill); color: var(--text); font-weight: 800; }
+  .badge.park { padding: 0 5px; }
+  .ico-park { width: 13px; height: 13px; display: block; }
+  .d-row .ico-park { display: inline-block; vertical-align: -2px; margin-right: 4px; }
   .badge.src { font-weight: 600; }
   .badge.dist { background: var(--amber-bg); color: var(--amber); }
   .badge.dday { background: var(--red); color: var(--card); font-weight: 800; }
@@ -347,6 +374,8 @@
   footer.sources p { margin: 0 0 6px; }
   .foot-links { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; }
   .foot-links a { color: var(--quiet); text-decoration: underline; text-underline-offset: 2px; }
+  .foot-inquiry { margin: 2px 0 4px; }
+  .foot-inquiry a { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
   /* ---------- sheet ---------- */
   /* 시트·라이트박스가 열려 있는 동안 뒷 화면(목록) 스크롤 잠금.
@@ -380,7 +409,7 @@
   .sheet-close { width: 44px; height: 44px; margin-right: -10px; border-radius: 999px; display: grid; place-items: center; color: var(--quiet); }
   .sheet-close:active { transform: scale(.92); }
   .sheet-close svg { width: 20px; height: 20px; }
-  .d-top { display: flex; gap: 14px; align-items: flex-start; margin-top: 4px; }
+  .d-top { display: flex; flex-direction: column; gap: 10px; align-items: stretch; margin-top: 4px; }
   .d-title { margin: 6px 0 4px; font-size: 19px; font-weight: 800; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
   .d-sub { font-size: 13px; color: var(--quiet); }
   .d-rows { margin: 16px 0 0; padding: 0; }
@@ -474,6 +503,15 @@
   }
   .thumb.big.zoomable .zoom-badge { display: inline-flex; }
   .thumb.big .zoom-badge svg { width: 11px; height: 11px; }
+  /* 상세 시트 상단 포스터: 넓은 4:5 프레임 + object-fit: contain (세로 포스터가 잘리지 않게) · 배경은 var(--card) */
+  .thumb.d-poster {
+    flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 420px;
+    border-radius: 18px; background-color: var(--card);
+  }
+  .thumb.d-poster span { font-size: 22px; }
+  .thumb.d-poster img { object-fit: contain; background: var(--card); }
+  .thumb.d-poster .zoom-badge { right: 10px; bottom: 10px; height: 26px; padding: 0 10px 0 8px; font-size: 12px; }
+  .thumb.d-poster .zoom-badge svg { width: 13px; height: 13px; }
   .poster-overlay {
     position: fixed; inset: 0; z-index: 2200; background: rgb(0 0 0 / .93);
     display: flex; align-items: center; justify-content: center;
@@ -718,7 +756,7 @@
     color: #fff;
   }
   .landing-poster .lp-cat { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-  .landing-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+  .landing-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: var(--card); }
   .l-badges { margin-top: 12px; }
   .landing-card .d-title { margin: 10px 0 4px; }
   .back { margin: 16px 0 0; text-align: center; }
@@ -839,7 +877,7 @@
 
   <main>
     <div class="title-line">
-      <h1>지금 행사</h1>
+      <h1><img class="brand-mark" src="./assets/brand-mark.png" width="26" height="26" alt="">지금 행사</h1>
       <p class="today" id="todayLine"></p>
       <button class="icon-btn stamp-entry" id="openStamps" aria-label="다녀온 기록 (0)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.2" r="5.6"/><path d="M8.7 13.4 7 21l5-2.6L17 21l-1.7-7.6"/><path d="m9.7 9.2 1.6 1.6 3-3"/></svg>
@@ -948,6 +986,7 @@
       <p><b>자료 출처</b> · 한국관광공사 TourAPI(공공누리 1유형) · (재)예술경영지원센터 KOPIS 공연예술통합전산망(www.kopis.or.kr) · 서울특별시 서울문화포털·서울 열린데이터광장(공공누리 1유형) · KINTEX · COEX</p>
       <p>지도 © OpenStreetMap contributors · © Esri · 팝업·스타 일정 출처: 언론 보도(팝업·스타)</p>
       <p id="footMeta"></p>
+      <p class="foot-inquiry"><a href="mailto:yongun2437@gmail.com?subject=%5B%EC%A7%80%EA%B8%88%20%ED%96%89%EC%82%AC%5D%20%ED%96%89%EC%82%AC%20%EB%93%B1%EB%A1%9D%C2%B7%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98">행사 등록·제휴 문의</a></p>
       <div class="foot-links">
         <a href="https://www.data.go.kr/data/15101578/openapi.do" target="_blank" rel="noopener">TourAPI</a>
         <a href="https://www.kopis.or.kr" target="_blank" rel="noopener">KOPIS</a>
@@ -1009,8 +1048,8 @@
       <textarea id="dShareText" readonly rows="4" aria-label="공유할 행사 정보"></textarea>
     </div>
     <div class="d-top">
-      <div class="thumb big" id="dThumb"><span id="dThumbTxt"></span></div>
-      <div style="flex:1;min-width:0">
+      <div class="thumb big d-poster" id="dThumb"><span id="dThumbTxt"></span></div>
+      <div class="d-head">
         <div class="card-badges" id="dBadges"></div>
         <h3 class="d-title" id="dTitle"></h3>
         <div class="d-sub" id="dSub"></div>
@@ -1302,13 +1341,15 @@
     const d = diffDays(ev.startDate, t);
     return d >= 0 && d <= 2;
   }
-  function badgeText(ev, st) { return st && st.key === 'closing' ? '곧 마감' : (st ? st.label : ''); }
-  // 상태 배지 옆에 붙는 NEW · D-day 배지 (카드·상세·지도 미리보기 공용)
+  // 곧 마감은 '곧 마감 D-1' 한 배지로 합쳐 보여 준다(D-day 배지를 따로 붙이지 않는다).
+  function badgeText(ev, st) {
+    if (st && st.key === 'closing') return st.dEnd === 0 ? '곧 마감 오늘까지' : '곧 마감 D-' + st.dEnd;
+    return st ? st.label : '';
+  }
+  // 상태 배지 옆에 붙는 NEW 배지 (카드·상세·지도 미리보기 공용). 곧 마감의 D-N 은 badgeText 한 배지에 합쳐진다.
   function hotBadges(ev, st) {
     let h = '';
     if (isNewEvent(ev, TODAY)) h += '<span class="badge new">NEW</span>';
-    const dd = ddayLabel(ev, TODAY);
-    if (dd) h += '<span class="badge dday">' + esc(dd) + '</span>';
     return h;
   }
 
@@ -1593,6 +1634,7 @@
       const W = STAMP_CARD_W, H = STAMP_CARD_H;
       const SANS = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
       const INK = '#141518', QUIET = '#6B7078', PAPER = '#F7F2E7';
+      const BRAND = '#FFD6DC', BRAND_DEEP = '#B23A55', BRAND_INK = '#5A2A35';
       const snaps = stampSnapshots();
       const cats = stampByCategory(snaps);
       // 종이 바탕 + 이중 액자
@@ -1603,7 +1645,7 @@
       stampRoundRect(c, 66, 66, W - 132, H - 132, 34); c.stroke();
       // 상단: 지금 행사 · 오늘 날짜
       c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-      c.fillStyle = INK; c.font = '800 50px ' + SANS; c.fillText('지금 행사', 104, 152);
+      c.fillStyle = BRAND_DEEP; c.font = '800 50px ' + SANS; c.fillText('지금 행사', 104, 152);
       c.textAlign = 'right'; c.fillStyle = QUIET; c.font = '600 30px ' + SANS;
       const dt = parseDate(TODAY);
       c.fillText(dt.getUTCFullYear() + '.' + pad2(dt.getUTCMonth() + 1) + '.' + pad2(dt.getUTCDate()), W - 104, 150);
@@ -1629,10 +1671,16 @@
       // 가로 구분선
       c.strokeStyle = 'rgba(20,21,24,0.16)'; c.lineWidth = 3;
       c.beginPath(); c.moveTo(104, 632); c.lineTo(W - 104, 632); c.stroke();
-      // 최근 다녀온 행사 최대 5개
+      // 최근 다녀온 행사 최대 5개 — 그보다 많으면 제목 오른쪽에 '외 N곳'
       c.textAlign = 'left'; c.fillStyle = INK; c.font = '800 36px ' + SANS;
       c.fillText('최근 다녀온 행사', 104, 700);
       const recent = snaps.slice(0, 5);
+      const extra = snaps.length - recent.length;
+      if (extra > 0) {
+        c.textAlign = 'right'; c.fillStyle = BRAND_DEEP; c.font = '800 30px ' + SANS;
+        c.fillText('외 ' + extra + '곳', W - 104, 698);
+        c.textAlign = 'left';
+      }
       for (let i = 0; i < recent.length; i++) {
         const s = recent[i];
         const y = 766 + i * 92;
@@ -1643,9 +1691,19 @@
         const sub = fmtRange(s.startDate, s.endDate) + ' · ' + (s.venue || s.region || '');
         c.fillText(stampFitText(c, sub, W - 104 - 190), 182, y + 32);
       }
-      // 하단 주소
-      c.textAlign = 'center'; c.fillStyle = QUIET; c.font = '700 30px ' + SANS;
-      c.fillText(STAMP_CARD_URL, W / 2, H - 96);
+      // 하단 브랜드 바: 파스텔 핑크 알약 + 풍선 점 3개 + 앱 이름 + 주소 (앱 아이콘과 같은 톤)
+      const bx = 104, bw = W - 208, bh = 82, by = H - 66 - 16 - bh;
+      c.fillStyle = BRAND; stampRoundRect(c, bx, by, bw, bh, bh / 2); c.fill();
+      const dotY = by + bh / 2;
+      ['#F3C24F', '#F27C78', '#9FDCD3'].forEach(function (col, i) {
+        c.fillStyle = col; c.beginPath(); c.arc(bx + 46 + i * 26, dotY - (i === 1 ? 4 : 0), 13, 0, Math.PI * 2); c.fill();
+      });
+      c.textBaseline = 'middle';
+      c.textAlign = 'left'; c.fillStyle = BRAND_INK; c.font = '800 32px ' + SANS;
+      c.fillText('지금 행사', bx + 126, dotY + 1);
+      c.textAlign = 'right'; c.fillStyle = '#8A4A59'; c.font = '600 22px ' + SANS;
+      c.fillText(STAMP_CARD_URL, bx + bw - 34, dotY + 1);
+      c.textBaseline = 'alphabetic';
       return canvas;
     } catch (e) { return null; }
   }
@@ -2515,6 +2573,11 @@
       (lazy ? ' loading="lazy"' : ' loading="eager"') + ' decoding="async" referrerpolicy="no-referrer" alt="' + esc(altText || '') + '"' +
       ' onerror="__evImgErr(this)">';
   }
+  // 주차 가능 표시 — 플랫폼마다 색이 튀는 컬러 이모지 대신 단색 인라인 SVG 'P'
+  const PARK_SVG = '<svg class="ico-park" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M9.5 17V7.5h3.4a2.75 2.75 0 0 1 0 5.5H9.5"/></svg>';
+  // 빈 썸네일 안에는 카테고리 글자를 한 번 더 쓰지 않고 모노그램 1자만 (아래 thumb-cat 알약과 겹침 방지)
+  const CAT_MONO = { '전시': '전', '박람회': '박', '축제': '축', '공연': '공', '팝업': '팝', '스타': '★', '문화행사': '문' };
+  function catMono(cat) { return CAT_MONO[cat] || String(cat || '행').slice(0, 1); }
   function cardHTML(ev, st) {
     const img = imgTag(ev, '', '', true);
     const fav = isFav(ev.id);
@@ -2524,13 +2587,13 @@
       hotBadges(ev, st) +
       (dKm !== null ? '<span class="badge dist">' + esc(fmtDist(dKm)) + '</span>' : '') +
       (ev.isFree === true ? '<span class="badge free">무료</span>' : '') +
-      (ev.parking === true ? '<span class="badge park" aria-label="주차 가능">🅿️</span>' : '') +
+      (ev.parking === true ? '<span class="badge park" aria-label="주차 가능" title="주차 가능">' + PARK_SVG + '</span>' : '') +
       '<span class="badge src">' + esc(sourceLabel(ev)) + '</span>';
     const meta2 = esc(ev.venue || '');
     return '<li class="card" data-id="' + esc(ev.id) + '">' +
       '<button type="button" class="card-main" aria-label="' + esc(ev.title) + ' 자세히 보기">' +
         '<div class="thumb-col" style="--c:var(--c-' + esc(ev.category) + ')">' +
-          '<div class="thumb">' + img + '<span>' + esc(ev.category) + '</span></div>' +
+          '<div class="thumb">' + img + '<span class="thumb-mono" aria-hidden="true">' + esc(catMono(ev.category)) + '</span></div>' +
           '<span class="thumb-cat">' + esc(ev.category) + '</span>' +
         '</div>' +
         '<div class="card-body">' +
@@ -3024,11 +3087,11 @@
     const num = s.replace(/[()\s]/g, '');
     return /^\+?[0-9][0-9\-]{5,18}$/.test(num) ? 'tel:' + num : '';
   }
-  // 상세 시트 '주차' 줄 문구. 가능 → 🅿️ …, 불가 → … · 대중교통 권장, 판단 못 하면 본문 발췌만.
+  // 상세 시트 '주차' 줄 문구. 가능 → P 아이콘 + 글자, 불가 → … · 대중교통 권장, 판단 못 하면 본문 발췌만.
   function parkingLabel(ev) {
     if (!ev) return '';
     const txt = String(ev.parkingText == null ? '' : ev.parkingText).trim();
-    if (ev.parking === true) return '🅿️ ' + (txt || '주차 가능');
+    if (ev.parking === true) return txt || '주차 가능';
     if (ev.parking === false) {
       const s = txt || '주차 불가';
       return /대중교통/.test(s) ? s : s + ' · 대중교통 권장';
@@ -3066,7 +3129,7 @@
     rows.push(['지역', ev.region]);
     if (ev.subway) rows.push(['지하철', ev.subway]);
     const parkTxt = parkingLabel(ev);
-    if (parkTxt) rows.push(['주차', parkTxt]);
+    if (parkTxt) rows.push(['주차', (ev.parking === true ? PARK_SVG + ' ' : '') + esc(parkTxt), true]);
     let priceLine = ev.priceText || '요금 정보 없음';
     if (ev.isFree === true && !/무료/.test(priceLine)) priceLine += ' (무료)';
     rows.push(['요금', priceLine]);
@@ -3085,7 +3148,7 @@
         (tel ? '<a class="d-contact-link" href="' + esc(tel) + '">' + esc(ev.contact) + '</a>' : esc(ev.contact)) + '</dd></div>';
     }
     rows.push(['출처', sourceLabel(ev)]);
-    return locHtml + rows.map(r => '<div class="d-row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + contactHtml;
+    return locHtml + rows.map(r => '<div class="d-row"><dt>' + esc(r[0]) + '</dt><dd>' + (r[2] ? r[1] : esc(r[1])) + '</dd></div>').join('') + contactHtml;
   }
   // 상세(시트·공유 랜딩 공용): 프로그램·상세 소개 블록
   function detailBlocksHTML(ev) {
@@ -3333,12 +3396,10 @@
     if (!ev) { el.hidden = true; el.innerHTML = ''; return; }
     const st = statusOf(ev, TODAY);
     const d = distToMe(ev);
-    const dd = ddayLabel(ev, TODAY);
     const meta = fmtRange(ev.startDate, ev.endDate) + ' · ' + (ev.venue || ev.region);
     const badges = (isSponsoredActive(ev, TODAY) ? '<span class="badge ad" aria-label="광고">AD</span>' : '') +
       '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
       (isNewEvent(ev, TODAY) ? '<span class="badge new">NEW</span>' : '') +
-      (dd ? '<span class="badge dday">' + esc(dd) + '</span>' : '') +
       (d !== null ? '<span class="badge dist">' + esc(fmtDist(d)) + '</span>' : '');
     el.hidden = false;
     el.innerHTML = '<button type="button" class="mp-main" id="mpMain" aria-label="' + esc(ev.title) + ' 상세 보기">' +
@@ -3947,6 +4008,7 @@
       '<p><b>자료 출처</b> · ' + esc(srcText) + '</p>' +
       '<p>지도 © OpenStreetMap contributors · © Esri · 팝업·스타 일정 출처: 언론 보도(팝업·스타)</p>' +
       '<p>' + esc(footMetaText()) + '</p>' +
+      '<p class="foot-inquiry"><a href="mailto:yongun2437@gmail.com?subject=%5B%EC%A7%80%EA%B8%88%20%ED%96%89%EC%82%AC%5D%20%ED%96%89%EC%82%AC%20%EB%93%B1%EB%A1%9D%C2%B7%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98">행사 등록·제휴 문의</a></p>' +
       '<p><a href="./events.json">events.json</a></p>' +
       '</footer>';
   }
@@ -4151,7 +4213,7 @@
       haversineKm, fmtDist, distToMe, nearMatch, validCoord, evCoord, hasLoc, loadLoc, saveLoc, clearLoc, setRadius, toggleNear, radLabel,
       locState, LOC_KEY, RADII, DEFAULT_RADIUS, GEO_DICT, geoNorm, geoDictSearch, validLocResult, renderLocResults, runLocSearch,
       openLocSheet, renderLocSheet, renderNearPanel, useCurrentLocation, pickLocResult, pickRegChip, renderChips, locResults: () => locCandidates,
-      isClosingSoon, ddayLabel, isNewEvent, badgeText, hotBadges, THEMES, isIndoor, isKidsFriendly, isWeekendFree, themeMatch, renderThemeChips, setTheme,
+      isClosingSoon, ddayLabel, isNewEvent, badgeText, hotBadges, catMono, PARK_SVG, THEMES, isIndoor, isKidsFriendly, isWeekendFree, themeMatch, renderThemeChips, setTheme,
       setFilterDrawer, toggleFilterDrawer, filterChips, activeFilterCount, renderFilterSummary, clearFilter,
       syncChipStrips, stripScrollMore, stripScroller, isStarEmpty, STAR_EMPTY_TITLE, STAR_EMPTY_DESC, CATS, CATS_ALL,
       mapState, mapPointsFrom, mapFitPoints, renderMapView, renderMapPreview, selectMapEvent, closeMapPreview, mapZoomBy, mapReset, setView, mapEventById,
