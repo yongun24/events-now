@@ -6,10 +6,10 @@
 후보함(docs/popup_candidates.json)만 갱신한다. 수집 대상(kind)은 네 가지다.
 
 - kind="popup"      팝업스토어 (제목·요약에 '팝업' 필수)
-- kind="fanmeeting" 팬미팅     (제목·요약에 '팬미팅' 필수)
+- kind="fanmeeting" 팬미팅·팬콘·하이터치 (제목·요약에 '팬미팅'·'팬콘'·'하이터치' 중 하나 필수)
 - kind="expo"       aT센터 박람회 (제목·요약에 'aT센터' 필수, 맨몸 'aT'는 양재·서초·서울 맥락일 때만)
-- kind="star_event" 공식 홍보 일정 — 영화 무대인사·팬사인회·쇼케이스·포토월·제작발표회
-  (제목·요약에 무대인사/팬사인회/쇼케이스/포토월/제작발표회 중 하나 필수. 비공식 목격담·사생활·열애설 제외)
+- kind="star_event" 공식 홍보 일정 — 영화 무대인사·GV·시사회·팬사인회·쇼케이스·포토월·제작발표회·북토크·토크쇼
+  (제목·요약에 해당 낱말 중 하나 필수. 'GV'는 단어 경계(\bGV\b, 'CGV' 오탐 방지). 비공식 목격담·사생활·열애설 제외)
 
 - docs/events.json 은 절대 건드리지 않는다. (후보가 바로 서비스에 섞이지 않도록)
 - 기존 popup_curated.json · docs/events.json 에 이미 있는 행사명과 겹치는 기사는 제외.
@@ -53,11 +53,25 @@ QUERIES = [
     ("fanmeeting", "팬미팅 개최 when:14d"),
     ("fanmeeting", "K팝 팬미팅 서울 when:14d"),
     ("fanmeeting", "아이돌 팬미팅 예매 when:14d"),
+    # 2027-01-02 스타 확장 — 앞으로 열릴 팬미팅·팬콘·하이터치 예고
+    ("fanmeeting", "팬콘 개최 when:14d"),
+    ("fanmeeting", "팬미팅 티켓 오픈 when:14d"),
+    ("fanmeeting", "팬미팅 예매 when:14d"),
+    ("fanmeeting", "하이터치회 when:14d"),
     ("expo", "aT센터 박람회 when:14d"),
     ("expo", "양재 aT센터 전시 when:14d"),
     ("star_event", "영화 무대인사 일정 when:14d"),
     ("star_event", "팬사인회 개최 서울 when:14d"),
     ("star_event", "쇼케이스 포토월 행사 when:14d"),
+    # 2027-01-02 스타 확장 — 무대인사 확정·GV·시사회·북토크·토크쇼·제작발표회·쇼케이스 예고
+    ("star_event", "무대인사 확정 when:14d"),
+    ("star_event", "관객과의 대화 GV when:14d"),
+    ("star_event", "GV 시사회 when:14d"),
+    ("star_event", "쇼케이스 개최 when:14d"),
+    ("star_event", "팬사인회 개최 when:14d"),
+    ("star_event", "북토크 개최 when:14d"),
+    ("star_event", "토크쇼 개최 when:14d"),
+    ("star_event", "제작발표회 개최 when:14d"),
 ]
 
 # ---------------------------------------------------------------- 장소 힌트
@@ -272,7 +286,11 @@ def load_existing_names():
 _AT_TOKEN = re.compile(r"(?<![A-Za-z])aT(?![A-Za-z])")
 _AT_CENTER = re.compile(r"[aA][tT]\s*센터")
 _AT_PLACE = re.compile(r"양재|서초|서울")
-STAR_EVENT_TERMS = ("무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회")
+FANMEETING_TERMS = ("팬미팅", "팬콘", "하이터치")
+STAR_EVENT_TERMS = ("무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회", "관객과의 대화",
+                    "북토크", "토크쇼", "하이터치", "시사회")
+# 'GV'는 단어 경계로만 — 'CGV' 같은 영화관 브랜드에 걸리지 않게 한다.
+STAR_GV_RE = re.compile(r"(?<![A-Za-z])GV(?![A-Za-z])")
 
 
 def matches_kind(kind, text):
@@ -280,7 +298,8 @@ def matches_kind(kind, text):
     if kind == "popup":
         return "팝업" in text
     if kind == "fanmeeting":
-        return "팬미팅" in text.replace(" ", "")  # '팬 미팅' 표기도 잡는다
+        flat = text.replace(" ", "")  # '팬 미팅' 표기도 잡는다
+        return any(k in flat for k in FANMEETING_TERMS)  # 팬미팅·팬콘·하이터치
     if kind == "expo":
         if _AT_CENTER.search(text):
             return True
@@ -288,8 +307,8 @@ def matches_kind(kind, text):
         # (농수산식품유통공사 aT의 해외 박람회 참가·인사 기사 같은 노이즈 제외)
         return bool(_AT_TOKEN.search(text)) and bool(_AT_PLACE.search(text))
     if kind == "star_event":
-        # 연예인의 공식 홍보 일정만 — 무대인사·팬사인회·쇼케이스·포토월·제작발표회.
-        return any(k in text for k in STAR_EVENT_TERMS)
+        # 연예인의 공식 홍보 일정만 — 무대인사·GV·시사회·팬사인회·쇼케이스·포토월·제작발표회·북토크·토크쇼.
+        return any(k in text for k in STAR_EVENT_TERMS) or bool(STAR_GV_RE.search(text))
     return False
 
 
@@ -304,11 +323,13 @@ OVERSEAS_WORDS = (
     "영국", "프랑스", "독일", "스페인", "이탈리아", "호주", "뉴질랜드",
     "태국", "방콕", "베트남", "하노이", "호치민", "필리핀", "마닐라",
     "인도네시아", "자카르타", "말레이시아", "쿠알라룸푸르", "싱가포르", "두바이", "사우디",
-    "월드투어", "월드 투어", "아시아 투어", "글로벌 투어",
+    "월드투어", "월드 투어", "아시아 투어", "글로벌 투어", "열도",
 )
 OVERSEAS_RE = re.compile(
     r"(?:월드|글로벌|아시아)\s*(?:단독\s*)?(?:팬미팅|팬콘|콘서트|공연)?\s*(?:투어|순회)"
     r"|(?<![0-9A-Za-z])日\s*(?:단독|팬|투어|오사카|도쿄|콘서트)"
+    # 단어로 쓴 日(일본) — '日 첫 쇼케이스', '日 3개 도시' 같은 표현
+    r"|(?<![0-9A-Za-z가-힣])日(?![0-9A-Za-z가-힣])"
 )
 
 

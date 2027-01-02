@@ -1,13 +1,24 @@
 {
-  "updatedAt": "2027-01-02T09:02:09+09:00",
-  "count": 70,
+  "updatedAt": "2027-01-02T09:55:47+09:00",
+  "count": 94,
   "counts": {
-    "popup": 48,
-    "fanmeeting": 12,
+    "popup": 47,
+    "fanmeeting": 17,
     "expo": 0,
-    "star_event": 10
+    "star_event": 30
   },
   "items": [
+    {
+      "kind": "star_event",
+      "title": "god, 13일 용산서 완전체 무대인사",
+      "source": "톱스타뉴스",
+      "publishedAt": "2027-01-02T09:08:13+09:00",
+      "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1tdjJJWDIwTXlYa3RLLWt2bmJKaHZSU0g2dVc3ZEM3d0E3blFuN0x4LXlXOHNtQm1udnplWV9ydGYxZWxVbmJFS3l3UllySXJpS01fTFJrRHl4T3YtMmVVcUJGamdQWG50NGxVYURFRm1WQQ?oc=5",
+      "query": "영화 무대인사 일정 when:14d",
+      "placeHint": "용산",
+      "dateHint": null,
+      "articleCount": 2
+    },
     {
       "kind": "fanmeeting",
       "title": "러블리즈 케이, 4년 만에 단독 팬미팅 개최 ... '리틀 플래닛'으로 팬들과 만난다",
@@ -17,7 +28,7 @@
       "query": "팬미팅 개최 when:14d",
       "placeHint": null,
       "dateHint": null,
-      "articleCount": 4
+      "articleCount": 6
     },
     {
       "kind": "popup",
@@ -43,11 +54,44 @@
     },
     {
       "kind": "popup",
+      "title": "스타필드 하남·코스트코 고척점에서 141명에게 포춘쿠키 증정, 렉스턴 PHEV 팝업스토어",
+      "source": "스페셜타임스",
+      "publishedAt": "2027-01-01T09:06:49+09:00",
+      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBlc0NsQkwtay1qd0ZYOXZqa0FaQXNXUFFDMnNuS0gybllFc3c5Z29RNWR4SWlPUVBWVzFSbC1WZkFmM2JheHZRS2Y4VElyYWV5WERhN2pvTFVFeXBoX0luMUE0bFZ4MC03WndXbHJrVndiSlk?oc=5",
+      "query": "성수 팝업스토어 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "popup",
       "title": "'창억떡·포켓몬·김햄찌'에 인파…백화점 흥행 카드 된 팝업",
       "source": "연합뉴스",
       "publishedAt": "2027-01-01T08:37:53+09:00",
       "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5oV0tJVGoyYXFHV0x5dnVjc0x4aUZaR0Q2dDA3LXZVMFhGSFB1bEdpWHJkZjNrdVk1RlNPN3htUUUtdkl4dEJXNFRxaElOXzY0ZG8zbElXRnNmcVVvb1hhZtIBYEFVX3lxTE5oV0tJVGoyYXFHV0x5dnVjc0x4aUZaR0Q2dDA3LXZVMFhGSFB1bEdpWHJkZjNrdVk1RlNPN3htUUUtdkl4dEJXNFRxaElOXzY0ZG8zbElXRnNmcVVvb1hhZg?oc=5",
       "query": "더현대 서울 팝업 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "'너의 그라운드' 3회, 한효주·공명 방출 위기 정면돌파…'쇼케이스' 승부수",
+      "source": "제민일보",
+      "publishedAt": "2027-01-01T07:48:33+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5Kb1laUXE5Yzc0bnk4em5ldDNPaEY4amd3bXp4dlZ5cjZWTEhFaDdldHFaeFltVHZFSHV5OEFOLTB1LWJuR2FqYTJxaUZqVUltQWZIOXRQLWVTczRhckYyUFVtWUtHQTg?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 6
+    },
+    {
+      "kind": "star_event",
+      "title": "신작 ‘도깨비의세계’ 미디어 쇼케이스 개최… 20일 사전등록 시작",
+      "source": "카카오게임즈",
+      "publishedAt": "2027-01-01T04:58:10+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5GRHVGX2MyTHc1dTU1RFBfZ2lBUktPcnJJQXhSc2tpZkViY0M0Q1BhYUxVM1E4T28xcE9SYnJHTHhvU25waS1sZExQR0xENzVsUGlKeDg1dVg?oc=5",
+      "query": "쇼케이스 개최 when:14d",
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1
@@ -90,7 +134,7 @@
       "title": "성수동고릴라, 2027년 1월 성수 팝업스토어 리스트 공개",
       "source": "한스경제",
       "publishedAt": "2026-12-31T11:31:42+09:00",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5XdWxGdE55Y0lNLUNUVmxxV0pYLVIxemw1ZFB0c2I3Ml9JZzNJLTNReGV1Q0FsZlJTR253TlY0SDhXUk9kSnZLeWZJb2FoUFNyT1JfNDREY2d5OEpZUEcxdWdxNlpiY3FGQkcw?oc=5",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5XdWxGdE55Y0lNLUNUVmxxV0pYLVIxemw1ZFB0c2I3Ml9JZzNJLTNReGV1Q0FsZlJTR253TlY0SDhXUk9kSnZLeWZJb2FoUFNyT1JfNDREY2d5OEpZUEcxdWdxNlpiY3FGQkcw0gFvQVVfeXFMUGxoaG5GTWhacDZtR21UTmExanVRNjFCYmZmbW9TY3lETUNUVnBNRWZZZlpmd0ZiakJTT0ZSaWxrampoZ0Vra01HSjBfWjU0Z3pldEU3Tk9FakpqQXExUkh4UkQ1d2h4TF9QTjlORjVz?oc=5",
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
       "dateHint": null,
@@ -104,17 +148,6 @@
       "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1YR0NvMWQzeVdUTHFtb0ZLallwZ1dJaENiVG1vZVBpWHlHWVVHaXJfbFJPRzZRVFpORXZzbU13RkQ5RHNDTnBCWnZhWWlDV3RYejMwWTZYVUNteGVYZHRKYnRxZHJNTFJQOEE?oc=5",
       "query": "팬미팅 개최 when:14d",
       "placeHint": "부산",
-      "dateHint": null,
-      "articleCount": 1
-    },
-    {
-      "kind": "popup",
-      "title": "카푸네, 더현대 서울서 새해 팝업스토어 연다",
-      "source": "중앙일보",
-      "publishedAt": "2026-12-31T08:58:41+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9XbFNHYnp6YnY0T3N5NFU2SktLWV9XUmhrR1gyTkFzQzBkWkVQR2o1Zy15LXF0UHlwcmdFT2Nwd1JSaEVxQ0o3eDZqYW9xdGJIU183X0V3?oc=5",
-      "query": "더현대 서울 팝업 when:14d",
-      "placeHint": "더현대",
       "dateHint": null,
       "articleCount": 1
     },
@@ -273,6 +306,28 @@
       "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "영풍문고, 여의도IFC몰점서 박태웅의 AI 사회 기획전·북토크 개최",
+      "source": "이머니뉴스",
+      "publishedAt": "2026-12-29T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9hWG5ETlRNNTA4RWJwQ2hFeEVXWWZYZVhrdmNRSXlIbXlLeDFRdnFQSDQ0M2pXVUk0Ui00SVVFYnJmTXo2NnFJbWd3WkFIcjFEWUh2Qmt4dEh6OFdTVTV1alU4eHBqVjI0OTl5bTFIRFc?oc=5",
+      "query": "북토크 개최 when:14d",
+      "placeHint": "여의도",
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "JYP·SM, 데뷔일도 쇼케이스도 겹쳤다…오블루 vs 익스틴스 신인 보이그룹 대전 [왓IS]",
+      "source": "일간스포츠",
+      "publishedAt": "2026-12-29T15:01:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBEczhXN0xkcHZMRmRweENqREFYeHJlX0hwUUJiVnhpOFJGZ2k3WGtEZng1bk5JSFV2TlpyMElsVHAtX1ExZEVOeDJmaHRrVDVEQ1F5S1dpSHlHZm8?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": "대전",
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
       "kind": "popup",
       "title": "[포토] 롯데백화점, 잠실서 ‘듀오링고’ 단독 팝업스토어 운영",
       "source": "이뉴스투데이",
@@ -281,6 +336,17 @@
       "query": "잠실 롯데 팝업스토어 when:14d",
       "placeHint": "잠실",
       "dateHint": null,
+      "articleCount": 7
+    },
+    {
+      "kind": "star_event",
+      "title": "김혜윤·윤경호, 새해 1월 1일부터 쉴 틈 없다…'고딩형사' 서울·대구·부산 무대인사 확정",
+      "source": "텐아시아",
+      "publishedAt": "2026-12-29T13:59:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBtNWFmbFBZRDJIcFF6NkxUU19BcjdmT3kyVHB5R0lKa3VRY2tBS2k1bFJMcjZQNnhmcWo2bTFvbFJGRmxyOWxzMXdXbVlES2VicENMZjZGenpENEk?oc=5",
+      "query": "무대인사 확정 when:14d",
+      "placeHint": "대구",
+      "dateHint": "1월 1일부터",
       "articleCount": 7
     },
     {
@@ -296,14 +362,14 @@
     },
     {
       "kind": "star_event",
-      "title": "'고딩형사' 윤경호·김혜윤→있지 류진, 새해 첫날부터 계탔다..'무대인사 확정'",
-      "source": "OSEN",
-      "publishedAt": "2026-12-29T11:24:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBhR1lRcjNLMnF0TlRRdE5JQ3lNemZmdXNERVBNdXZJYU53WkFBOWdNU1NQOGg0bUQzSV94dVVaMnNxRkR0c0QyUEhzMGdkdGlTWGpORg?oc=5",
-      "query": "영화 무대인사 일정 when:14d",
+      "title": "『견딜겁니다』 진서연 배우 겸 작가 초청 북토크 개최… 제주시교육지원청, 학교 독서교육 사례 공유",
+      "source": "한국강사신문",
+      "publishedAt": "2026-12-29T11:12:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9LaDc3dVlienhFWk9vRFJUdG52clZrSTQzNF9pRXNWeFluWi1OdmtZRlZpd1ZBbDV4R2ZKQWduMEMzTS0wcnlLWjR0aHNRMEtidWpCenRoNDVBMTBRSjB4WHA5LThxSGlDOThYcmdsVU0?oc=5",
+      "query": "북토크 개최 when:14d",
       "placeHint": null,
       "dateHint": null,
-      "articleCount": 6
+      "articleCount": 2
     },
     {
       "kind": "fanmeeting",
@@ -328,6 +394,28 @@
       "articleCount": 1
     },
     {
+      "kind": "fanmeeting",
+      "title": "변우석 팬미팅…하이바이 이벤트",
+      "source": "bnt뉴스",
+      "publishedAt": "2026-12-28T17:52:18+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5lUFhXYTl2SS05aVJrbWw1MWVWZUpDd09ZMm1CVG9CMFdkZ1VSQVJ1R3BzdWlxX1oxM2FwbHBucDZNenNjV2ZONG1BUk1MWFNNZmgyYTRZX04taVVtT3VsZWRReGI?oc=5",
+      "query": "팬미팅 티켓 오픈 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "popup",
+      "title": "아이파크몰, 캡콤 공식 팝업스토어 오픈...MZ 게임 팬 공략",
+      "source": "잡포스트",
+      "publishedAt": "2026-12-28T17:21:04+09:00",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5rZDFobzJEMTVHMlBuc3g2bGNBOEw3SjFsY2g3YThkMWkxYlNNd1pacGtMY0FnLVlTZWxOQXp3N0o5amtDNi1oU05sWk9jWEhBQWNISkwwUUcwM1UzVDFnbVZXN3hfbktGRGdJbmdn0gFyQVVfeXFMUGlEYmc1S2tkVVplX18wVGV5QjVaZjlZZmNyZnU3S3RESEt5Z2NtMGNiak96Q3hkdVhqOUhlSFYzUkRYbkpJVjI5WmExZHg1dTdIcHY2MVJzT050UWR3NTU1djJpLVBSSDZzdFdYVUd4Nkx3?oc=5",
+      "query": "서울 팝업스토어 오픈 when:14d",
+      "placeHint": "용산",
+      "dateHint": null,
+      "articleCount": 3
+    },
+    {
       "kind": "popup",
       "title": "현대백화점, 내년 1월2일 '더 세일' 시작…점포별 할인전부터 '포켓몬 포코피아' 팝업까지",
       "source": "소비자가 만드는 신문",
@@ -340,22 +428,22 @@
     },
     {
       "kind": "fanmeeting",
+      "title": "아이들 미연 첫 단독 팬콘 투어 개최 3개 도시 확정",
+      "source": "재경일보",
+      "publishedAt": "2026-12-28T15:49:16+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5zc0IzZG5jRGttc1QwekxBQXAxRE14Y3U5N0ZId1NaeUQ2cXJKOWR1TXZZUG16cjFDYjFCN1VCQUFzWnFYc21GNkpFcw?oc=5",
+      "query": "팬콘 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "fanmeeting",
       "title": "산타로 변신한 원호, 영화관서 연말 팬미팅",
       "source": "전자신문",
       "publishedAt": "2026-12-28T15:04:36+09:00",
       "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA5YmpKN1N2Rk40ZWNkM0dGb00xLTN0UjdDUDRrMlR6Q2c5ZktvWjVUbktfbGZDdGM4MGdETTBTYjVFZWE3d2hpU19RWDRYUQ?oc=5",
       "query": "K팝 팬미팅 서울 when:14d",
-      "placeHint": null,
-      "dateHint": null,
-      "articleCount": 1
-    },
-    {
-      "kind": "popup",
-      "title": "CJ ENM, 극장판 브레드이발소 팝업·F&B 협업 전개",
-      "source": "한스경제",
-      "publishedAt": "2026-12-28T13:06:38+09:00",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5yTTdFVEhTRmFCUWllZVN5MVN1S19mT3hBR0VROFZRcjlBLVZYQ1M5cnhSQ1k1b29oYzR4a0xHcGc2S1h5M0ZCMUZQSnIwYkpiZDFfNnc3NU5jdE5IUHZFREdMclpiZy1YZ2lr0gFvQVVfeXFMTTZNMHlicVp0cUxsc1dndXc5U212azQ4X05wMlVjLWZjQXF0Z0NtcjNiWXkzZHJoUXRHZ0JhY0hBSXhIN25NQThEMktGZHBSWnBFN1FWdndzSDY4NDREMWY1RWRySVRkZmEzUnp1SmJR?oc=5",
-      "query": "성수 팝업스토어 when:14d",
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1
@@ -384,17 +472,6 @@
     },
     {
       "kind": "popup",
-      "title": "아이파크몰, 캡콤 공식 팝업스토어 오픈…게임 IP 콘텐츠 강화",
-      "source": "뉴스1",
-      "publishedAt": "2026-12-28T09:05:46+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE00bUlEenY0Y2NJYlFZUUVIdTQtdm1DWUlZRUltQ09iZ1RyZDZQZjEzaDRHd2ZhNjNQUUNmdEZSNUhfd0lpTzUzT1liczNldklKUXRLTUJZak5yUDJjUVFz?oc=5",
-      "query": "서울 팝업스토어 오픈 when:14d",
-      "placeHint": "용산",
-      "dateHint": null,
-      "articleCount": 2
-    },
-    {
-      "kind": "popup",
       "title": "로켓AI 청월당, 성수서 사주 팝업 ‘달빛서원’ 개최",
       "source": "이뉴스투데이",
       "publishedAt": "2026-12-28T09:00:00+09:00",
@@ -416,6 +493,17 @@
       "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "토크쇼 '안전하고 건강한 성생활'이 젊은 공장 노동자들에게 다가간다.",
+      "source": "Vietnam.vn",
+      "publishedAt": "2026-12-28T01:28:52+09:00",
+      "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQcXYyZU4zWW55bEdjazM4aHliZkYxdXNmM1RTd1I5Z3F1WVJXWUcyVkVqSWpLM1ByMWxmVTZPRFZCc2V2THlpNmVUdDdpcjhNLUhZTjRjTm9naUx4LVBhR3FjMzNnOC1XQ1d5QURvLW93M0VDMTNONjRsNEJpMDhKVzF2TWpLNjRfaUVMMF9IX1BHN3VmMTNYUQ?oc=5",
+      "query": "토크쇼 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
       "kind": "popup",
       "title": "[현장&] 떴다가 사라지고 옮겨가고…지형 바뀌는 '팝업공화국'",
       "source": "아주경제",
@@ -435,18 +523,7 @@
       "query": "팬미팅 개최 when:14d",
       "placeHint": null,
       "dateHint": null,
-      "articleCount": 3
-    },
-    {
-      "kind": "popup",
-      "title": "서울 성동구 러퓸 팝업, 3분 뇌파 체험으로 나만의 향 영상 12월31일까지",
-      "source": "스페셜타임스",
-      "publishedAt": "2026-12-27T09:39:49+09:00",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFB2T0U5ZEFLc1ptYjk1MlByUU1sNjhQQ0N2YVJnVDNKcDJUejRETUxTbXBEQV9mZ2FGWWw2bk0wcE8zd1cwb1BNcTk1YXVNWHVqMVpUak0zbkVFVWp5ZGNBbFdteFZUQ3ZBWjVrNkVDdEl4dk0?oc=5",
-      "query": "성수 팝업스토어 when:14d",
-      "placeHint": null,
-      "dateHint": "12월31일까지",
-      "articleCount": 1
+      "articleCount": 2
     },
     {
       "kind": "popup",
@@ -457,6 +534,17 @@
       "query": "성수 팝업스토어 when:14d",
       "placeHint": "성수",
       "dateHint": "12월 25~29일",
+      "articleCount": 2
+    },
+    {
+      "kind": "star_event",
+      "title": "패션·뷰티와 AI의 만남… 청강문화산업대 패션뷰티스타일스쿨, 디지털 쇼케이스 개최",
+      "source": "외교문화뉴스",
+      "publishedAt": "2026-12-26T12:31:47+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9NVFpLNDZISkxsMmw1MW5pOHpvZVBCYkRVQ3E5RU9rWUFPaFZ4bElsLTRIckQ2Zmw4RXg3dWs1Q2pVNml4U1FOdGJaSTBpZS1MMTVSNnhEQVdPbnRaZV9lTnYwZWE?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
       "articleCount": 2
     },
     {
@@ -482,6 +570,28 @@
       "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "카카오게임즈 '도깨비의세계', 1월엔 '일상초월'! '도깨비전' 쇼케이스 개최",
+      "source": "duckhub.co.kr",
+      "publishedAt": "2026-12-25T15:43:32+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1nRFlHc29lSWp6cGFaeG1QbnhETnpBMmtESWE3Y2JqSGJqXzg0dlVvcHRqRUlGYjcxSzYtRUNXcTJyWm9ycHlpU1c1dnJjUWhOOVY1UkZLeWJpd2w1R18yZ284TWk5REV3bFE?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
+      "kind": "star_event",
+      "title": "\"입'소'문 내러 왔습니다\"…류승룡·박해준→옹성우·이상희 '정가네', 무대인사 확정",
+      "source": "조선일보",
+      "publishedAt": "2026-12-25T09:53:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNTm9tbldmWnVZaGJIUkhSTlN0Sl9wQnNocmozQ3VwT2RXZHUzWndOa2hGQ2UzWWJuRl84TGNfRmJDS1JFS3FtdnJBeFJqbFdqNDJYM2x5YVZubkZOeUZZNEhaa1BndlBVZzRCVGJIZVU1akotaWdaYng2dHBzNk5RaDVIZWw1bXBTWmc?oc=5",
+      "query": "무대인사 확정 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 8
+    },
+    {
       "kind": "fanmeeting",
       "title": "유아, 첫 아시아 팬미팅 서울 2회 전석 매진",
       "source": "톱스타뉴스",
@@ -490,7 +600,7 @@
       "query": "아이돌 팬미팅 예매 when:14d",
       "placeHint": null,
       "dateHint": null,
-      "articleCount": 1
+      "articleCount": 2
     },
     {
       "kind": "popup",
@@ -526,15 +636,26 @@
       "articleCount": 1
     },
     {
-      "kind": "star_event",
-      "title": "류승룡·박해준·옹성우 총출동…'정가네' 부산·대구→서울 무대인사 확정",
-      "source": "iMBC 연예",
-      "publishedAt": "2026-12-24T16:45:00+09:00",
-      "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1SUFFqMjJVRXFoclpHbHFKelJSYTdRdFpfWHZ6bUtkN1M2WXpoSGs1MkpEYXF2VUU2V2Y2SUltb2FkY2l3M0NQOXp1TC1GYnBnMU0yVQ?oc=5",
-      "query": "영화 무대인사 일정 when:14d",
-      "placeHint": "부산",
+      "kind": "fanmeeting",
+      "title": "러시아인 휠체어 이용자의 스트레이 키즈 팬미팅 참가기 / Iuliia Komina",
+      "source": "비마이너",
+      "publishedAt": "2026-12-24T15:30:57+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBObnBZUFVXc3VMcy1PVGNtX1hjWGNLNWZ4MG1uMGNyV2dfcm0yMklwblBnNEdFRjdjQ2ppUmRiZWcydVEzSUMteTdGRkhIWThsYkFOUFdwM2s3b0taYzZRNnpoY212dG9h?oc=5",
+      "query": "팬미팅 예매 when:14d",
+      "placeHint": null,
       "dateHint": null,
-      "articleCount": 4
+      "articleCount": 1
+    },
+    {
+      "kind": "fanmeeting",
+      "title": "이스트샤인, 연말 팬콘 개최…2027년 글로벌 도약 예고",
+      "source": "bnt뉴스",
+      "publishedAt": "2026-12-24T14:11:30+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1pS2tnaEJFQmxZbU1Vb09kd1V4djRhWjlnWVZsT0FpU2pSOG5tZF92NzNuZXBFNzhxZmNKODJlZk5Yekp3aFMwNnc4cmdHd1NkME9NdXFsWThCNUhsQkpIWjNFNFc?oc=5",
+      "query": "팬콘 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
     },
     {
       "kind": "popup",
@@ -543,6 +664,17 @@
       "publishedAt": "2026-12-24T13:38:50+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBJV1o5WVgxeGJDYnRXX252THhhclZILVVCSllNcHRESmc2ZTFrQ0hncDJNbF9ITDJTdDdJQjFDNzZHcGEyMzI0TGVBV3g0azNCSjlzb0o3UjgyR1E2eVdQMUFkSFZTcGs1a200?oc=5",
       "query": "더현대 서울 팝업 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "갤럭시코퍼레이션, 로봇동물원 쇼케이스 개최…피지컬 AI 엔터테인먼트 사업 확대",
+      "source": "한국경제",
+      "publishedAt": "2026-12-24T11:20:40+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5GZko3cUR1QWZPc0FUdTQ0MEtBQlpUVDQyUlJMT055OXFDNzF6M2puRUpBZ3lkUXdvam91M3VpUkVTTndJX2tKYWExLVJtWk8tUGJwVGdZVlg4Zw?oc=5",
+      "query": "쇼케이스 개최 when:14d",
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1
@@ -568,6 +700,28 @@
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "인천광역시교육청중앙도서관, 시민저자가 주인공이 되는 북토크 및 출판기념회 개최",
+      "source": "일간투데이",
+      "publishedAt": "2026-12-23T22:10:47+09:00",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9tLWFsV2daZF9KNTcxUHU5RVY3NGg5cmR6XzdyQW5WbEgtY2FDN1NlYk5iXzktZmhQZGFDRE1ndklJUTBwd09GODN6SklzejNuTUhpNWdtclVxazg0WnY5TklSbnQzTmNHSjlj?oc=5",
+      "query": "북토크 개최 when:14d",
+      "placeHint": "인천",
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "6m 회전목마에 한지 구름까지…파라다이스시티, 웨딩 쇼케이스 개최",
+      "source": "스포츠서울",
+      "publishedAt": "2026-12-23T17:41:57+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE96U1BQdDhKYzkyVEV5NS1uRl83MnZkb1dLb2dKZ21PcTJuSDlnbGlzWnlTYW81ZEZmSlljdG1WMWNkS3ViQ2o0bFNOcDRyRkUyd1ctVUVsWTQ?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 3
     },
     {
       "kind": "star_event",
@@ -603,12 +757,34 @@
       "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "부산디지털대, K-MOOC 연계 ‘디자인 굿즈 창업 토크쇼’",
+      "source": "대학저널",
+      "publishedAt": "2026-12-23T14:07:07+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE10eW5sMnZHemNHQmt4dkNPREVjZjlwLU1EdE5STV9PekZuTEFuT1ZKeUFnLUdzODEwWVNXbEt4MnVRaEx4alNjX2N3SWNjODZwalRXTXZLWDhnQm_SAWpBVV95cUxOMWh2SnhkUTdYQ3E1bEs3alRVeUVvenJ2d29haFNOT1I2SWw3WHlXSzZWaDQwOXc0LXJOdC1PRlQ2ckg5UkhmOWExTXEwcUVuU01RZXctaDhxSy10QkdaX0NxWUtkdDVTeUh3?oc=5",
+      "query": "토크쇼 개최 when:14d",
+      "placeHint": "부산",
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
       "kind": "popup",
       "title": "크리스마스에 어디 갈까…몬치치부터 산리오·SKZOO까지 서울 팝업 9곳 총정리",
       "source": "newsinspace.kr",
       "publishedAt": "2026-12-23T12:45:37+09:00",
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFAxSmtNNUo0UVM5SlBpWld4UG16dDdqYVB0ckNHRm5HcTVleTZFNHFwb3hiWjAzLXFQOE5ydmlpd29xelNLbTZ6RkNmdktxbzdDXzVaRVJlNmd0dWNHZHZJeFVIalZseFJqYk1j?oc=5",
       "query": "성수 팝업스토어 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "fanmeeting",
+      "title": "문별, 생일 기념 팬미팅…’겨울이 오면’ 무대 최초 공개",
+      "source": "MHN스포츠",
+      "publishedAt": "2026-12-23T10:56:32+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5EZ3BvNFFVNTBudUpfaDV6UkxPUWk1enFBajRWN0UtNzhrVzRTeXhYWTh1aFVzamZ6Ym9INF81QTFqM3FXOFVKZDBNckJnc2lnaUstbm9PZHY4dzZmZ0h0ZHFQQQ?oc=5",
+      "query": "팬미팅 티켓 오픈 when:14d",
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1
@@ -670,6 +846,17 @@
     },
     {
       "kind": "star_event",
+      "title": "WWE 출신 칼리토·크리스 매스터스 방한…25일 팬사인회·26일 태그팀 격돌",
+      "source": "싱글리스트",
+      "publishedAt": "2026-12-22T13:15:23+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBIM0pfTzdoMGh0Y1o4Y1lMUEQxcVVSenVmb3dscUx3Q3FiRWZDQXpsTURDeXBzazBvS1VKNTlveGVselhtUjhfSDJ2dEM1Vkw1OTV6NGZBX240ejlUZnhCOFJYVXFiQQ?oc=5",
+      "query": "팬사인회 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
       "title": "위버스샵 구매자 대상 ENHYPEN [MANIFESTO : DAY 1] 마지막 오프라인 팬사인회 초청 이벤트",
       "source": "Weverse",
       "publishedAt": "2026-12-22T10:46:55+09:00",
@@ -681,6 +868,17 @@
     },
     {
       "kind": "star_event",
+      "title": "영화 ‘그래도, 사랑해.’, 개봉 전후 5회 GV 개최",
+      "source": "한스경제",
+      "publishedAt": "2026-12-22T09:24:49+09:00",
+      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5MdkZlZkNzdlVSanNzdWRsaWdRb1V0NkxMNlByekl5X1RuZmJ6QUhfQ212anR0OWlvREJCTXZzTWdCeDB5SURrZ3lVSWN6YWdQemRiSExkalF6YzJYZjY5SGUyeEhZU1F1d0ln0gFvQVVfeXFMT3R2cGNkTElPTTd1d3plZDVHblU0cDJycVczZ21pSlBCanVCQzE2LWs4RDh4UENac0NKWWFzR2RycEY1MVBmX29DclZBcWFLbjhhUjRtVG05OE5LaTVoTEx4bTM0THZoN3BIMzBCTmZV?oc=5",
+      "query": "관객과의 대화 GV when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
       "title": "예나부터 공승연까지, 모두가 외치는 \"'신병 더 무비' 화이팅!\" VIP시사회 풀 포토월 [영상]",
       "source": "스타뉴스",
       "publishedAt": "2026-12-21T20:57:52+09:00",
@@ -688,7 +886,7 @@
       "query": "쇼케이스 포토월 행사 when:14d",
       "placeHint": null,
       "dateHint": null,
-      "articleCount": 2
+      "articleCount": 3
     },
     {
       "kind": "star_event",
@@ -724,6 +922,17 @@
       "articleCount": 1
     },
     {
+      "kind": "star_event",
+      "title": "밴드형 라이브 아이돌 ‘키니스(CINIS)’, 23일 데뷔 쇼케이스 개최",
+      "source": "피앤피뉴스",
+      "publishedAt": "2026-12-21T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFA2ZmxLSG1sVkxpM2pRenZ4TnNTb2p6V3pEcVRhNklnWUlNWVRkbWNwZzBZT3UwZDlZbF9ORlo0UXZsTi1jWmlfMk5oT1dhNUpzdXBpWmVSb0RWZFZ5T1E?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 2
+    },
+    {
       "kind": "popup",
       "title": "페퍼앤솔트, 더현대 서울서 텔레토비 연말 팝업 개최",
       "source": "비즈월드",
@@ -731,6 +940,17 @@
       "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9Lc3dTbEMtS0dRUS1sWkFndWMwWG1tMlNrSHZ4eUlnQTlDbU5CcXJybEtWOWFVUDhDN0Y3TDNxOC04aks1UzUtMnVGZ1A4SmxRVEhCNTJ5NG93WWtJNXRGTHJHZHpQNnl3S2h3?oc=5",
       "query": "더현대 서울 팝업 when:14d",
       "placeHint": "더현대",
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "與 전국소상공인위, '소상공인 정책 토크쇼'",
+      "source": "국제뉴스",
+      "publishedAt": "2026-12-21T15:25:20+09:00",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE96ZjVQcEgtZEpkQTFuQ2VwMFc4NGJfaHJmcU9oMndxbXVsOUd2VnVjdWRycEFMQUVIX0hmd3d0OTJMZ0x6bDItOXNnRWhsUHIwSEd4V1FDdlVlNFEtYU83UmEwZlNPajFvT1NKa21B?oc=5",
+      "query": "토크쇼 개최 when:14d",
+      "placeHint": null,
       "dateHint": null,
       "articleCount": 1
     },
@@ -744,6 +964,28 @@
       "placeHint": null,
       "dateHint": null,
       "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "충남역사문화연구원, 청양서 번암 채제공 학술세미나·북토크 개최",
+      "source": "굿뉴스365",
+      "publishedAt": "2026-12-21T07:33:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5pMzJuQkYzWkxibURrOG9hb0NsMjcydmNlRDZOb2FUcXJ4R2dERzM4bXNQSm9EUkdSallYR2xBWlp4cEFEa0VTaDluR2V3bEtjN2ZGYjIyNExzeExqWHljVFBGN0NfVDh1TUswRzNpYzdOd3ZwYnc?oc=5",
+      "query": "북토크 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "전남광주시교육청, ‘작은학교 특성화교육 쇼케이스’ 개최…16개교 참여",
+      "source": "브레이크뉴스",
+      "publishedAt": "2026-12-20T19:37:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFBxYVdTa3I2NlEtWjdsNjVLOFEtRzJQeHRhSDV1MWZHNV9wUDlaeXozbmlOTkhiNFdBb3luUVA0Uk9vRHkyWkpVRw?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": "광주",
+      "dateHint": null,
+      "articleCount": 2
     },
     {
       "kind": "fanmeeting",
@@ -769,14 +1011,36 @@
     },
     {
       "kind": "star_event",
-      "title": "[포토] \"연말 선물 같은 축제\" 〈로스트아크〉 2026 윈터 쇼케이스",
-      "source": "글로벌E",
-      "publishedAt": "2026-12-20T16:07:13+09:00",
-      "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9qMW5hdHM4R1A0OUNRQmd4cnFQQU1WQkNjZTU5VGYxWnJhVWZhZlRDWWpacjQxUnJKRTk0THdsTG80MXdOWWFwVWtoUHFyN0lBOHdBWGo2ZHU4Zmo4WlJ0NE9WVEJyRFJyM0Vr?oc=5",
-      "query": "쇼케이스 포토월 행사 when:14d",
+      "title": "넥슨, 2026 서든어택 챔피언십 시즌2 결승전·디렉터 쇼케이스 19일 개최",
+      "source": "IT타임스",
+      "publishedAt": "2026-12-19T17:00:00+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBJdjEyYTA5Zzk5NEVPOHJsODNqamNHcnZrWkh6MnpLMTk4cHBTbzVpQzFoTzdNdGVrd2hwdTgwc1Z5ZnVLRUFTZUVfdW9HR3ZabWxOc1B0UEthWXlMZUwxalAwdjNvaFBD?oc=5",
+      "query": "쇼케이스 개최 when:14d",
       "placeHint": null,
       "dateHint": null,
-      "articleCount": 2
+      "articleCount": 1
+    },
+    {
+      "kind": "star_event",
+      "title": "금강선이 전하는 아만 조각상의 비화, 스마일게이트 '로스트아크' 2026 윈터 쇼케이스 현장",
+      "source": "디시인사이드",
+      "publishedAt": "2026-12-19T15:58:51+09:00",
+      "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1VTjdtbVdfenRKeVRsNmtRZ21lTExnUlJFTGR6RVFKZWJvelRnbTM5VEJXOWZjQnVjVE9Nb1JmN3NrZ3p5WmZnZlNPbTh1a2x4cklaS01LMA?oc=5",
+      "query": "쇼케이스 개최 when:14d",
+      "placeHint": null,
+      "dateHint": null,
+      "articleCount": 5
+    },
+    {
+      "kind": "popup",
+      "title": "‘리센느 향수’ 성수동 홀리다! 리센느의 ‘디 아더 스테이지 x 리센스’ 팝업스토어 인기만점",
+      "source": "패션엔",
+      "publishedAt": "2026-12-19T14:11:39+09:00",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5jSldCVFY0UjlSV25mQUpKM1ZsOTdmR1JjMllyTzRuYV8ySndXZFd2NTBGaXFjWVZFekF5Um0tMHBldzNCaHVtWk11LVBnalRnX0kxeTB3bEp6RVZqNWY1TGozR1dvNGZoZUZvUldOcjNPQkZDTGNz?oc=5",
+      "query": "성수 팝업스토어 when:14d",
+      "placeHint": "성수",
+      "dateHint": null,
+      "articleCount": 1
     }
   ]
 }

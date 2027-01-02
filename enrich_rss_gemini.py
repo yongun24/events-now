@@ -22,8 +22,11 @@ docs/popup_candidates.json 의 새 후보(popup · fanmeeting · star_event)에 
   · Nominatim: EventsNowGeocoder/1.0
 
 옵션
-  --limit N        이번 실행에서 새로 검증할 최대 후보 수 (기본 15)
+  --limit N        이번 실행에서 새로 검증할 최대 후보 수 (기본 20)
   --merge-events   검증 결과(docs/auto_rss_events.json)를 docs/events.json 에 바로 병합
+  --reverify       기존 통과 항목을 새 프롬프트로 다시 검증
+  --requeue-rejected [KIND ...]  탈락 캐시 항목을 후보로 되살려 다시 검증(기본 star_event·fanmeeting)
+  --prefer-star    스타(팬미팅·공식 홍보 일정) 후보를 먼저, 최신 기사 순으로 고른다
 """
 
 import argparse
@@ -63,7 +66,7 @@ TIMEOUT_ARTICLE = 20
 TIMEOUT_GEMINI = 90
 TIMEOUT_GEO = 20
 
-MAX_NEW_PER_RUN = 15          # 무료 티어 보호 — 1회 최대 처리 건수
+MAX_NEW_PER_RUN = 20          # 무료 티어 보호 — 1회 최대 처리 건수 (스타 쿼리 확장으로 15 → 20)
 MAX_BODY_CHARS = 3500         # 프롬프트에 넣는 본문 발췌 길이
 SLEEP_BETWEEN_CALLS = 1.2     # Gemini 호출 간 간격(초)
 NOMINATIM_INTERVAL = 1.1      # Nominatim 호출 간 최소 간격(초)
@@ -80,7 +83,8 @@ MODEL_FALLBACKS = [
 ]
 
 ALLOWED_CATEGORIES = ("팝업", "스타")
-STAR_GENRES = ("팬미팅", "무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회")
+STAR_GENRES = ("팬미팅", "팬콘", "하이터치", "무대인사", "GV", "시사회",
+               "팬사인회", "쇼케이스", "포토월", "제작발표회", "북토크", "토크쇼")
 ALLOWED_GENRES = ("팝업스토어",) + STAR_GENRES
 ALLOWED_CONFIDENCE = ("high", "medium", "low")
 
@@ -163,8 +167,13 @@ VENUE_DICT = [
     (("장충체육관",), "장충체육관", 37.559047, 127.005802, "서울특별시 중구 동호로 241"),
     (("롯데시네마 광복",), "롯데시네마 광복(부산 중구)", 35.097300, 129.036370, "부산광역시 중구 중앙대로 2"),
     (("롯데시네마 노원",), "롯데시네마 노원", 37.655006, 127.061060, "서울특별시 노원구 동일로"),
+    # 2027-01-02 스타 확장 — 다중 극장 무대인사의 대표 극장(스타필드 고양, Nominatim 확인)
+    (("메가박스 고양스타필드", "고양스타필드", "스타필드 고양"), "메가박스 고양스타필드(스타필드 고양)",
+     37.647158, 126.894881, "경기도 고양시 덕양구 고양대로 1955"),
     (("스타필드 하남",), "스타필드 하남", 37.545445, 127.224057, "경기도 하남시 미사대로 750"),
     (("at센터", "aT센터"), "aT센터", 37.468370, 127.039053, "서울특별시 서초구 강남대로 517"),
+    (("세종대학교 대양홀", "세종대학교", "대양홀"), "세종대학교 대양홀", 37.550848, 127.074607,
+     "서울특별시 광진구 능동로 209"),
     (("건대입구", "커먼그라운드", "건대"), "건대입구", 37.5404, 127.0694, "서울특별시 광진구 아차산로 243"),
     (("강남역", "강남"), "강남역", 37.4979, 127.0276, "서울특별시 강남구 강남대로 396"),
 ]
@@ -444,23 +453,24 @@ SYSTEM_PROMPT = """너는 '지금 행사' 앱의 행사 검증 담당 편집자�
 
 규칙:
 1. 오늘 날짜(KST)는 프롬프트에 주어진다. 기사에 적힌 사실만 근거로 삼는다. 기사에 없는 날짜·장소·행사명을 절대 지어내지 말 것.
-2. isRealEvent=true 조건: 기사가 (a) 특정 브랜드·작품·아티스트가 여는 하나의 구체적인 단기 행사(팝업스토어 / 팬미팅 / 무대인사 / 팬사인회 / 쇼케이스 / 포토월 / 제작발표회)를 알리고, (b) 그 행사가 실제로 개최(예정)된다는 내용이 기사에 있을 때.
-   다음은 반드시 false: 업계 동향·마케팅 분석·칼럼, 여러 행사를 나열한 추천·정리 기사, 날짜와 장소가 전혀 없는 막연한 소식, 이미 끝난 행사 후기(성료·폐막), 취소·연기, 추측·미확정, 광고·협찬성 기사, 행사가 아닌 인물·작품·제품 자체 소식.
+2. isRealEvent=true 조건: 기사가 (a) 특정 브랜드·작품·아티스트가 여는 하나의 구체적인 단기 행사(팝업스토어 / 팬미팅 / 팬콘 / 하이터치 / 무대인사 / GV / 시사회 / 팬사인회 / 쇼케이스 / 포토월 / 제작발표회 / 북토크 / 토크쇼)를 알리고, (b) 그 행사가 실제로 개최(예정)된다는 내용이 기사에 있을 때.
+   다음은 반드시 false: 업계 동향·마케팅 분석·칼럼, 여러 행사를 나열한 추천·정리 기사, 날짜와 장소가 전혀 없는 막연한 소식, 이미 끝난 행사 후기(성료·폐막), 취소·연기, 추측·미확정, 광고·협찬성 기사, 행사가 아닌 인물·작품·제품 자체 소식, 기관·학교·도서관·교육청·연구원·기업·단체가 여는 설명회·정책 토크쇼·교육/취업/패션/웨딩/게임 쇼케이스·학술 세미나·일반 북토크(연예인·아티스트의 공식 홍보 일정이 아닌 것).
 3. isDomesticKorea=true 는 행사 장소가 대한민국 국내일 때만. 해외(일본·중화권·동남아·북미·유럽 등) 또는 온라인 전용이면 false.
-4. category: 브랜드·캐릭터 팝업스토어/팝업 전시면 "팝업". 연예인·아티스트(가수·배우·아이돌·영화)의 공식 홍보 일정(팬미팅·무대인사·팬사인회·쇼케이스·포토월·제작발표회)이면 "스타".
-5. genre: category 가 "팝업"이면 "팝업스토어". "스타"이면 기사에 맞는 팬미팅 / 무대인사 / 팬사인회 / 쇼케이스 / 포토월 / 제작발표회 중 하나.
+4. category: 브랜드·캐릭터 팝업스토어/팝업 전시면 "팝업". 연예인·아티스트(가수·배우·아이돌·영화)의 공식 홍보 일정(팬미팅·팬콘·하이터치·무대인사·GV·시사회·팬사인회·쇼케이스·포토월·제작발표회·북토크·토크쇼)이면 "스타".
+5. genre: category 가 "팝업"이면 "팝업스토어". "스타"이면 기사에 맞는 팬미팅 / 팬콘 / 하이터치 / 무대인사 / GV / 시사회 / 팬사인회 / 쇼케이스 / 포토월 / 제작발표회 / 북토크 / 토크쇼 중 하나.
 6. title: 앱에 보여 줄 깔끔한 행사명. 브랜드·아티스트·행사 성격이 드러나게 20자 안팎으로. 기사 제목을 그대로 옮기지 말고 따옴표·말줄임(...)·언론사명·"개최 확정" 같은 기사체를 뺀다. 예: "젠틀몬스터 더현대 팝업", "케이 단독 팬미팅 리틀 플래닛".
 7. startDate/endDate: 기사에 날짜가 명시되면 YYYY-MM-DD. 하루짜리면 startDate=endDate. 월·일만 있고 연도가 없으면 발행일과 오늘 날짜를 참고해 가장 가까운 연도를 고른다(오늘 이후로 진행 중이거나 예정인 날짜). 날짜가 기사에 없으면 빈 문자열 ""로 두고 confidence 를 medium 이하로.
 8. venue: 특정 건물·몰·공연장의 정식 이름(브랜드·지점명을 함께. 예: "더현대 서울", "롯데백화점 에비뉴엘 잠실점", "현대백화점 판교점", "롯데시네마 노원", "홍대 H-STAGE"). 기사에 구체적 장소가 없으면 "서울" 같은 지역명만 쓰지 말고 빈 문자열 ""로 두고 confidence 를 medium 이하로.
-9. region: "서울","경기","인천","부산","대구","대전","광주","울산","세종","강원","충북","충남","전북","전남","경북","경남","제주" 중 하나.
+   단, 스타 일정(무대인사·GV·시사회·팬사인회 등)이 여러 극장·도시에서 함께 열린다고 기사에 적혀 있으면 이 규칙의 예외다: venue 에는 기사에 먼저 나온 대표 극장 1곳의 이름만 적는다(예: "메가박스 고양스타필드"). 극장 이름 없이 도시만 나열된 경우에는 대표 도시 1곳(예: "서울")만 적고, 날짜와 개최 사실이 기사에 확정되어 있으면 confidence 를 high 로 한다. "전국 주요 극장"·"전국"·"각 지역"처럼 묶은 표현은 쓰지 말고, 장소 정보가 정말 없으면(미정·온라인·해외 포함) 빈 문자열 ""로 두고 confidence 를 medium 이하로.
+9. region: "서울","경기","인천","부산","대구","대전","광주","울산","세종","강원","충북","충남","전북","전남","경북","경남","제주" 중 하나. 여러 곳에서 열리면 venue 로 고른 대표 극장·대표 도시의 지역.
 10. address: 기사에 도로명·지번 주소가 있으면 그대로, 없으면 "".
 11. confidence:
-    - "high": 기사에 행사 개최 사실 + 구체적 장소(건물·몰·공연장) + 날짜(기간 또는 단일 일자)가 모두 명시되어 있고, 오늘 이후(진행 중 포함)에 열리는 것이 분명함.
+    - "high": 기사에 행사 개최 사실 + 구체적 장소(건물·몰·공연장) + 날짜(기간 또는 단일 일자)가 모두 명시되어 있고, 오늘 이후(진행 중 포함)에 열리는 것이 분명함. 스타 일정이 여러 극장·도시에서 열려 venue 가 대표 극장 1곳 또는 대표 도시 1곳뿐이어도, 확정된 날짜와 그 대표 장소가 기사에 명시되어 있으면 high.
     - "medium": 셋 중 하나가 기사에 없거나 약간의 추론이 필요.
     - "low": 날짜·장소를 추정해야 하거나 행사 개최가 확정적이지 않음.
 12. reason: 판단 근거를 한국어 한 줄(60자 이내)로. 통과(high)면 기사에서 확인한 날짜·장소를 함께 적는다.
 13. cast: 기사에 적힌 출연자·배우·가수·아티스트 명단만 "이름, 이름" 형식으로(예: "류승룡, 박해준, 옹성우", "러블리즈 케이", "레드, 실버"). 기사에 없으면 "".
-14. description: 행사 핵심 소개 2~3문장. 기사에 있는 사실만 쓴다(무엇을·어디서·언제·무엇을 하는지). "~라고 밝혔다" 같은 기사체·광고 문구·구독 유도는 빼고 앱 상세에 어울리는 담백한 문장으로. 기사에 내용이 없으면 "".
+14. description: 행사 핵심 소개 2~3문장. 기사에 있는 사실만 쓴다(무엇을·어디서·언제·무엇을 하는지). "~라고 밝혔다" 같은 기사체·광고 문구·구독 유도는 빼고 앱 상세에 어울리는 담백한 문장으로. 기사에 내용이 없으면 "". 스타 일정이 여러 극장·도시에서 열리면 기사에 적힌 전체 극장·도시 이름과 날짜별 일정을 모두 요약해 넣는다(일부만 쓰지 말 것).
 15. price: 입장료·티켓 가격이 기사에 있으면 그대로 적는다(예: "전석 88,000원", "1일권 15,000원", "무료"). 없으면 "".
 16. hours: 운영·공연 시간이 기사에 있으면 그대로 적는다(예: "18:00", "11:00~20:00", "매일 10:30~20:00"). 없으면 "".
 """
@@ -676,9 +686,12 @@ def _pick_genre(cat, genre_raw, title, cand_title, kind):
         return genre
     text = (title or "") + " " + (cand_title or "")
     flat = text.replace(" ", "")
-    for g in ("무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회", "팬미팅"):
+    for g in ("무대인사", "팬사인회", "쇼케이스", "포토월", "제작발표회", "팬미팅", "팬콘", "하이터치",
+              "시사회", "관객과의대화", "북토크", "토크쇼", "GV"):
         if g in flat:
-            return g
+            return "GV" if g == "관객과의대화" else g
+    if re.search(r"(?<![A-Za-z])GV(?![A-Za-z])", text):
+        return "GV"
     if kind == "fanmeeting":
         return "팬미팅"
     if kind == "star_event":
@@ -711,8 +724,74 @@ def _is_vague_venue(venue):
     return False
 
 
-def check_gate(res, cand, today):
-    """Gemini 판정을 강제 안전 게이트에 통과시킨다. (ok, fail_reason, fields) 반환."""
+# 여러 곳을 묶은 표현 — 대표 장소로 쓸 수 없는 조각
+_VENUE_GENERIC_TOKENS = frozenset((
+    "전국", "주요", "극장", "극장가", "각", "지역", "각지역", "일대", "전역", "전체", "상영관",
+    "및", "등", "외", "그리고", "주요극장", "전국극장",
+))
+_REGION_ONLY_RE = re.compile(
+    r"(서울|경기|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)\s*(시|도|특별시|광역시)?"
+)
+
+
+def _venue_piece_ok(piece):
+    """대표 장소로 쓸 수 있는 조각인지 — '전국·주요·극장·각 지역' 같은 묶음 표현만 있으면 False."""
+    toks = [clean_ws(t).strip("()[]{}.,'\"") for t in re.split(r"\s+", piece or "")]
+    toks = [t for t in toks if t]
+    return any(t not in _VENUE_GENERIC_TOKENS for t in toks)
+
+
+def _place_parts(text):
+    """'서울·대구·부산 극장' → ['서울','대구','부산'] — 묶음 표현·조사 꼬리는 뺀다."""
+    out = []
+    for p in re.split(r"[·/,→>]+|\s+", text or ""):
+        p = clean_ws(p).strip("()[]{},")
+        if p and p not in _VENUE_GENERIC_TOKENS:
+            out.append(p)
+    return out
+
+
+def _star_representative_venue(venue, text=""):
+    """스타 일정(무대인사·GV·시사회 등)에 한해 여러 극장/도시가 나열되면 대표 1곳을 고른다.
+
+    반환: (대표 장소 또는 None, 전체 장소 목록 문자열 또는 "", 대표를 뽑아냈는지)
+    - '서울·대구·부산 극장' → ('서울', '서울·대구·부산 극장', True)
+    - '메가박스 고양스타필드·롯데시네마 김포공항' → ('메가박스 고양스타필드', 원문, True)
+    - '서울' → ('서울', '', True)  (대표 도시가 기사 본문에 있을 때만)
+    - '전국 주요 극장' · '미정' · '온라인' · '해외' → (None, '', False)
+    """
+    v = clean_ws(venue)
+    if not v:
+        return None, "", False
+    low = v.lower()
+    if any(s in low for s in VAGUE_VENUE_SUBSTRINGS):
+        return None, "", False
+    sep_parts = [clean_ws(p) for p in re.split(r"[·/,→>]+", v) if clean_ws(p)]
+    rep, multi, derived = None, "", False
+    if len(sep_parts) >= 2:
+        rep = next((p for p in sep_parts if _venue_piece_ok(p)), None)
+        multi, derived = v, True
+    else:
+        toks = [t.strip("()[],") for t in v.split() if t.strip("()[],")]
+        region_hits = [REGION_ALIASES.get(t, t) for t in toks if t in REGION_ALIASES or t in REGIONS]
+        if len(region_hits) >= 2:
+            rep, multi, derived = region_hits[0], v, True
+        elif _REGION_ONLY_RE.fullmatch(v):
+            m = _REGION_ONLY_RE.fullmatch(v)
+            rep, derived = REGION_ALIASES.get(m.group(1), m.group(1)), True
+        else:
+            return v, "", False
+    if not rep or not _venue_piece_ok(rep):
+        return None, "", False
+    # 대표 장소(도시 포함)가 기사 본문에 실제로 있는지 — 지어내기 0% (본문이 있을 때만 확인)
+    if derived and text and norm_key(rep) not in norm_key(text):
+        return None, "", False
+    return rep, multi, derived
+
+
+def check_gate(res, cand, today, text=""):
+    """Gemini 판정을 강제 안전 게이트에 통과시킨다. (ok, fail_reason, fields) 반환.
+    text 는 기사 본문(대표 장소가 본문에 실제로 있는지 확인할 때만 쓴다)."""
     if not isinstance(res, dict):
         return False, "응답 형식 오류", None
     if res.get("isRealEvent") is not True:
@@ -738,11 +817,19 @@ def check_gate(res, cand, today):
     max_day = (datetime.strptime(today, "%Y-%m-%d") + timedelta(days=366)).strftime("%Y-%m-%d")
     if sd > max_day:
         return False, "너무 먼 일정(%s)" % sd, None
+    kind = cand.get("kind", "")
     venue = clean_ws(res.get("venue", ""))
     # '롯데시네마 광복 등 전국 주요 극장', '스타필드 하남 외' 같은 꼬리는 잘라 대표 장소만 남긴다
     venue = re.split(r"\s+등(?:\s|$)", venue)[0].strip(" ,;/")
     venue = re.sub(r"\s+외(?:\s*\d+\s*개소)?$", "", venue).strip(" ,;/")
-    if _is_vague_venue(venue):
+    # 스타 일정(무대인사·GV·시사회 등)이 여러 극장/도시에서 열리면 대표 1곳만 venue 에 둔다.
+    multi_places, rep_derived = "", False
+    if kind == "star_event" and venue:
+        rep, multi_places, rep_derived = _star_representative_venue(venue, text)
+        if rep:
+            venue = rep
+    vague = _is_vague_venue(venue)
+    if vague and not (kind == "star_event" and rep_derived and venue in REGION_ALIASES):
         return False, "장소 모호(%s)" % (venue or "빈 값"), None
     title = clean_event_title(res.get("title", ""))
     tn = norm_key(title)
@@ -755,6 +842,8 @@ def check_gate(res, cand, today):
         title = title[:80].rstrip()
     genre = _pick_genre(cat, res.get("genre", ""), title, cand.get("title", ""), cand.get("kind", ""))
     region = _norm_region(res.get("region", ""), venue, res.get("address", ""))
+    if kind == "star_event" and venue in REGION_ALIASES:
+        region = REGION_ALIASES[venue]   # 대표 도시로 좁힌 경우 지역도 그 도시로 맞춘다
     address = clean_ws(res.get("address", ""))
     if len(address) > 120:
         address = address[:120].rstrip()
@@ -762,6 +851,14 @@ def check_gate(res, cand, today):
     # 출연자·소개·가격·시간 — 기사에 실제로 적힌 것만(없으면 "")
     cast = clean_ws(res.get("cast", ""))[:120]
     description = clean_ws(res.get("description", ""))[:600]
+    # 여러 극장/도시 목록이 description 에 빠졌으면 기사에 명시된 전체 목록을 덧붙인다.
+    if multi_places:
+        missing = [p for p in _place_parts(multi_places) if norm_key(p) not in norm_key(description)]
+        if missing:
+            suffix = " 전체 일정 장소: %s." % multi_places
+            if len(description) + len(suffix) > 600:
+                description = description[:600 - len(suffix)].rstrip()
+            description = (description + suffix).strip()
     price = clean_ws(res.get("price", ""))[:60]
     hours = clean_ws(res.get("hours", ""))[:60]
     if price:
@@ -1027,7 +1124,8 @@ def _norm_title_for_merge(t):
 # 중복 판정에서 변별력이 없는 일반 낱말(행사 종류·지역·기사체)
 _GENERIC_TITLE_TOKENS = frozenset("""
 팝업 팝업스토어 팝스토어 스토어 오픈 개최 운영 진행 행사 기간 기념 콜라보 팝업전
-무대인사 팬미팅 팬사인회 쇼케이스 포토월 제작발표회
+무대인사 팬미팅 팬콘 하이터치 팬사인회 쇼케이스 포토월 제작발표회 시사회 gv 북토크 토크쇼
+극장판 영화 개봉 상영
 서울 경기 인천 부산 대구 대전 광주 울산 세종 강원 충북 충남 전북 전남 경북 경남 제주
 서울시 서울특별시 특별시 광역시
 """.split())
@@ -1220,7 +1318,7 @@ def merge_into_events(today, verbose=True):
 
 
 # ------------------------------------------------------------------ 후보 선택
-def pick_candidates(cands, cache, limit, priority_keys=None):
+def pick_candidates(cands, cache, limit, priority_keys=None, prefer_star=False):
     items = cands.get("items") or []
     known = cache.get("items", {})
     fresh = []
@@ -1238,10 +1336,18 @@ def pick_candidates(cands, cache, limit, priority_keys=None):
             continue
         seen_links.add(lk)
         fresh.append(it)
-    # articleCount 높은 순 → 최신순
-    fresh.sort(key=lambda it: (int(it.get("articleCount") or 1), str(it.get("publishedAt") or "")), reverse=True)
+    if prefer_star:
+        # 스타 확장 실행용 — 스타(팬미팅·공식 홍보 일정) 후보를 먼저, 최신 기사 순으로.
+        star = [it for it in fresh if it.get("kind") in ("fanmeeting", "star_event")]
+        rest = [it for it in fresh if it.get("kind") not in ("fanmeeting", "star_event")]
+        star.sort(key=lambda it: (str(it.get("publishedAt") or ""), int(it.get("articleCount") or 1)), reverse=True)
+        rest.sort(key=lambda it: (int(it.get("articleCount") or 1), str(it.get("publishedAt") or "")), reverse=True)
+        fresh = star + rest
+    else:
+        # articleCount 높은 순 → 최신순
+        fresh.sort(key=lambda it: (int(it.get("articleCount") or 1), str(it.get("publishedAt") or "")), reverse=True)
     if priority_keys:
-        # --reverify: 기존 통과 항목을 먼저 처리하고, 남는 자리는 새 후보로 채운다
+        # --reverify · --requeue-rejected: 먼저 처리할 항목을 앞에 두고, 남는 자리는 새 후보로 채운다
         first = [it for it in fresh if link_key(it.get("link")) in priority_keys]
         rest = [it for it in fresh if link_key(it.get("link")) not in priority_keys]
         fresh = first + rest
@@ -1279,10 +1385,14 @@ def prune_cache(cache, today):
 # ------------------------------------------------------------------ main
 def main(argv=None):
     ap = argparse.ArgumentParser(description="지금 행사 — RSS 후보 기사 Gemini 무인 자동 검증")
-    ap.add_argument("--limit", type=int, default=MAX_NEW_PER_RUN, help="이번 실행에서 새로 검증할 최대 후보 수 (기본 15)")
+    ap.add_argument("--limit", type=int, default=MAX_NEW_PER_RUN, help="이번 실행에서 새로 검증할 최대 후보 수 (기본 20)")
     ap.add_argument("--merge-events", action="store_true", help="검증 결과를 docs/events.json 에 바로 병합")
     ap.add_argument("--reverify", action="store_true",
                     help="기존 통과(accepted) 항목을 새 프롬프트·새 스키마로 다시 검증한다(--limit 안에서 우선 처리)")
+    ap.add_argument("--requeue-rejected", nargs="*", metavar="KIND", default=None,
+                    help="탈락(rejected) 캐시 항목을 후보로 되살려 다시 검증한다(종류 생략 시 star_event·fanmeeting)")
+    ap.add_argument("--prefer-star", action="store_true",
+                    help="스타(팬미팅·공식 홍보 일정) 후보를 먼저, 최신 기사 순으로 고른다")
     ap.add_argument("--verbose", action="store_true", help="후보별 상세 로그")
     args = ap.parse_args(argv)
 
@@ -1320,7 +1430,27 @@ def main(argv=None):
         cands = {"items": reverify_cands + list(cands.get("items") or [])}
         print("재검증: 기존 통과 %d건을 새 프롬프트·새 스키마로 다시 검증합니다." % len(priority_keys))
 
-    picks = pick_candidates(cands, cache, min(args.limit, MAX_NEW_PER_RUN), priority_keys=priority_keys)
+    if args.requeue_rejected is not None:
+        # 탈락 캐시 항목(예: 다중 극장 무대인사가 '장소 모호'로 탈락)을 후보로 되살려 다시 검증한다.
+        rk = set(args.requeue_rejected) or {"star_event", "fanmeeting"}
+        requeued = []
+        for k, v in list(cache.get("items", {}).items()):
+            if isinstance(v, dict) and v.get("status") == "rejected" and v.get("kind") in rk:
+                priority_keys.add(k)
+                cache["items"].pop(k, None)
+                requeued.append({
+                    "kind": v.get("kind"),
+                    "title": v.get("candidateTitle") or v.get("title"),
+                    "source": v.get("sourceName"),
+                    "publishedAt": v.get("publishedAt"),
+                    "link": v.get("link"),
+                    "articleCount": v.get("articleCount") or 1,
+                })
+        cands = {"items": requeued + list(cands.get("items") or [])}
+        print("재검증 대상 재개: 탈락 %d건(%s)을 다시 검증합니다." % (len(requeued), ", ".join(sorted(rk))))
+
+    picks = pick_candidates(cands, cache, min(args.limit, MAX_NEW_PER_RUN), priority_keys=priority_keys,
+                            prefer_star=args.prefer_star)
     total_new = sum(1 for it in (cands.get("items") or []) if it.get("kind") in CANDIDATE_KINDS
                     and it.get("link") and link_key(it.get("link")) not in cache.get("items", {}))
     print("RSS 자동 검증: 후보 %d건(신규 %d건) · 이번 처리 %d건 · 오늘(KST) %s · 캐시 %d건" % (
@@ -1370,7 +1500,8 @@ def main(argv=None):
             continue
 
         verdict = res["result"]
-        ok, fail_reason, fields = check_gate(verdict, cand, today)
+        article_text = ((art or {}).get("text") or "") + " " + ((art or {}).get("description") or "") + " " + cand_title
+        ok, fail_reason, fields = check_gate(verdict, cand, today, article_text)
         base_item = {
             "id": "rss-" + sha1_10(lk),
             "kind": kind,

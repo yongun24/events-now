@@ -1149,7 +1149,24 @@ check("star rss: candidate counts match items and both domestic kinds remain",
       and cand["counts"].get("fanmeeting", 0) > 0 and cand["counts"].get("star_event", 0) > 0
       and all(cand["counts"][k] == sum(1 for it in cand["items"] if it["kind"] == k) for k in cand["counts"]),
       (cand["count"], len(cand["items"]), cand["counts"]))
-
+# ---- 2027-01-02 스타 쿼리 확장·용어 확장 ----
+_q = _rmod.QUERIES
+check("star rss expand: 기존 popup/fanmeeting/star_event/expo 쿼리 유지 + 스타 확장 쿼리(팬콘·티켓 오픈·예매·무대인사 확정·GV·쇼케이스 개최·북토크·토크쇼·하이터치)",
+      sum(1 for k, q in _q if k == "popup") == 5 and sum(1 for k, q in _q if k == "expo") == 2
+      and all(any(k == kk and t in q for k, q in _q) for kk, t in [
+          ("fanmeeting", "팬미팅 개최"), ("fanmeeting", "K팝 팬미팅 서울"), ("fanmeeting", "아이돌 팬미팅 예매"),
+          ("fanmeeting", "팬콘"), ("fanmeeting", "팬미팅 티켓 오픈"), ("fanmeeting", "팬미팅 예매"), ("fanmeeting", "하이터치"),
+          ("star_event", "영화 무대인사 일정"), ("star_event", "팬사인회 개최 서울"), ("star_event", "쇼케이스 포토월 행사"),
+          ("star_event", "무대인사 확정"), ("star_event", "관객과의 대화 GV"), ("star_event", "쇼케이스 개최"),
+          ("star_event", "팬사인회 개최"), ("star_event", "북토크"), ("star_event", "토크쇼"), ("star_event", "제작발표회")])
+      and len(_q) >= 25, [q for _, q in _q])
+check("star rss expand: matches_kind — fanmeeting은 팬미팅·팬콘·하이터치, star_event는 GV(단어 경계)·시사회·북토크·토크쇼까지 받고 CGV는 거른다",
+      all(_rmod.matches_kind("fanmeeting", t) for t in ["아이돌 팬미팅", "팬콘 개최", "하이터치회"]) and
+      all(_rmod.matches_kind("star_event", t) for t in ["영화 GV 개최", "시사회", "북토크 개최", "토크쇼", "무대인사 확정"]) and
+      _rmod.matches_kind("star_event", "CGV 영등포타임스퀘어 개봉") is False)
+check("star rss expand: 해외 日 표현('日 첫 쇼케이스'·'日 3개 도시'·열도)도 해외 일정으로 제외",
+      all(_rmod.overseas_reason(t) for t in ["열도 사로잡은 라잇썸, 日 첫 쇼케이스 2회차 전석 매진", "키스오브라이프, 日 3개 도시서 팬콘 투어 개최"])
+      and _rmod.overseas_reason("서울 팬미팅 개최") is None and _rmod.overseas_reason("부산·대구→서울 무대인사 확정") is None)
 # ================================================================== K-POP·콘서트 관심사(대중음악) + KOPIS 대중음악 상한
 check("kpop web: label K-POP·콘서트 + keyword 대중음악, id kpop kept",
       "{ id: 'kpop', label: 'K-POP·콘서트', kws: ['K-POP', '케이팝', '아이돌', '대중음악'," in html
@@ -1218,8 +1235,8 @@ check("gemini pipeline: User-Agent 상수에 Pickle 없음 · 기사용은 브�
       and _gmod.GEO_UA == "EventsNowGeocoder/1.0" and _gmod.NOMINATIM_INTERVAL >= 1.0, (_gmod.READER_UA[:40], _gmod.GEO_UA))
 check("gemini pipeline: GEMINI_API_KEY 없으면 조용히 경고 후 exit 0 (events.json 갱신을 깨지 않음)",
       "if not key:" in _g_src and "return 0" in _g_src and 'os.environ.get("GEMINI_API_KEY")' in _g_src)
-check("gemini pipeline: link 기준 캐시(docs/auto_rss_cache.json) + 1회 최대 15건(--limit) + 원문 URL 해석",
-      _gmod.MAX_NEW_PER_RUN == 15 and "auto_rss_cache.json" in _g_src and "resolve_article_url" in _g_src and "batchexecute" in _g_src)
+check("gemini pipeline: link 기준 캐시(docs/auto_rss_cache.json) + 1회 최대 20건(--limit) + 원문 URL 해석",
+      _gmod.MAX_NEW_PER_RUN == 20 and "auto_rss_cache.json" in _g_src and "resolve_article_url" in _g_src and "batchexecute" in _g_src)
 _today = _gmod.today_kst()
 _ok_res = {"isRealEvent": True, "isDomesticKorea": True, "category": "스타", "title": "아이돌 팬미팅", "startDate": _today, "endDate": _today,
            "venue": "고척스카이돔", "region": "서울", "address": "", "genre": "팬미팅", "confidence": "high", "reason": "테스트"}
@@ -1252,6 +1269,30 @@ check("gemini gate: '… 등 전국 주요 극장' 꼬리를 잘라 대표 장�
 _oe = _gmod.check_gate({**_ok_res, "venue": "롯데시네마 노원 외"}, _cand, _today)
 check("gemini gate: '롯데시네마 노원 외' 꼬리 제거(단 '해외' 같은 낱말은 건드리지 않는다)",
       _oe[0] is True and _oe[2]["venue"] == "롯데시네마 노원", _oe)
+# ---- 2027-01-02 스타(star_event) 다중 극장/도시 무대인사 허용 ----
+_star_cand = {"kind": "star_event", "title": "'고딩형사' 서울·대구·부산 무대인사 확정"}
+_star_art = "‘고딩형사’가 1월 1일 수상한 전학생 특별 무대인사를 시작으로 서울·대구·부산까지 이어지는 무대인사 일정을 확정했다."
+_sm = _gmod.check_gate({**_ok_res, "title": "영화 고딩형사 무대인사", "venue": "서울·대구·부산 극장", "region": "서울",
+                         "description": "고딩형사 배우들이 새해 무대인사를 진행한다."}, _star_cand, _today, _star_art)
+check("gemini gate star multi: star_event 다중 도시('서울·대구·부산 극장')는 대표 도시 1곳 + 전체 목록을 description에 넣어 통과",
+      _sm[0] is True and _sm[2]["venue"] == "서울" and _sm[2]["region"] == "서울"
+      and "서울·대구·부산" in _sm[2]["description"], _sm)
+_sm2 = _gmod.check_gate({**_ok_res, "title": "뽀로로 극장판 무대인사", "venue": "메가박스 고양스타필드·롯데시네마 김포공항", "region": "경기",
+                          "description": "개봉주 무대인사를 진행한다."}, _star_cand, _today,
+                         "개봉 당일인 1일에는 메가박스 고양스타필드, 롯데시네마 김포공항에서 관객들과 만난다.")
+check("gemini gate star multi: 여러 극장 나열은 가장 앞선 대표 극장 1곳만 venue에 남기고 나머지는 description에 보존",
+      _sm2[0] is True and _sm2[2]["venue"] == "메가박스 고양스타필드" and _sm2[2]["region"] == "경기"
+      and "롯데시네마 김포공항" in _sm2[2]["description"], _sm2)
+_sm3 = _gmod.check_gate({**_ok_res, "title": "영화 고딩형사 무대인사", "venue": "서울·대구·부산 극장"}, _star_cand, _today, "관련 없는 본문")
+check("gemini gate star multi: 대표 도시가 기사 본문에 없으면 탈락(지어내기 0%)", _sm3[0] is False and "장소" in _sm3[1], _sm3)
+_bad_star = [_gmod.check_gate({**_ok_res, "venue": v}, _star_cand, _today, _star_art) for v in ("전국 주요 극장", "각 지역", "미정", "온라인", "해외", "")]
+check("gemini gate star multi: '전국 주요 극장'·'각 지역'·미정·온라인·해외·빈 값은 star_event도 계속 탈락",
+      all(not r[0] and "장소" in r[1] for r in _bad_star), _bad_star)
+check("gemini gate star multi: 다중 도시 허용은 star_event에만 — fanmeeting은 '서울·대구·부산 극장' 그대로 탈락",
+      _gmod.check_gate({**_ok_res, "venue": "서울·대구·부산 극장"}, _cand, _today, _star_art)[0] is False)
+check("gemini pipeline: --requeue-rejected·--prefer-star 옵션과 스타 장르 확장(GV·시사회·팬콘·북토크 등)",
+      '"--requeue-rejected"' in _g_src and '"--prefer-star"' in _g_src and "def pick_candidates(cands, cache, limit, priority_keys=None, prefer_star=False)" in _g_src
+      and all(g in _gmod.STAR_GENRES for g in ("팬미팅", "팬콘", "하이터치", "무대인사", "GV", "시사회", "팬사인회", "쇼케이스", "포토월", "제작발표회", "북토크", "토크쇼")))
 check("gemini gate: 출연·소개·가격·시간을 필드로 옮긴다(가격 '무료' → isFree=true, '전석 8만원' → false)",
       _gmod.check_gate({**_ok_res, "cast": "레드, 실버", "description": "소개", "price": "무료", "hours": "14:00"}, _cand, _today)[2]["isFree"] is True
       and _gmod.check_gate({**_ok_res, "price": "전석 88,000원"}, _cand, _today)[2]["isFree"] is False
