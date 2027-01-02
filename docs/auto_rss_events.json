@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-02T08:33:21+09:00",
+  "updatedAt": "2027-01-02T09:03:23+09:00",
   "model": "gemini-3.5-flash-lite",
   "source": "뉴스 검증(자동)",
-  "count": 7,
+  "count": 8,
   "items": [
     {
       "id": "rss-bb7576a6e6",
@@ -117,6 +117,25 @@
       "lng": 129.0756,
       "address": "",
       "genre": "무대인사"
+    },
+    {
+      "id": "rss-78ddab35e1",
+      "title": "카푸네 더현대 서울 팝업스토어",
+      "category": "팝업",
+      "region": "서울",
+      "venue": "더현대 서울",
+      "startDate": "2027-01-14",
+      "endDate": "2027-01-20",
+      "priceText": "요금 정보 없음",
+      "isFree": null,
+      "imageUrl": "",
+      "officialUrl": "https://www.joongang.co.kr/article/25492341",
+      "link": "https://www.joongang.co.kr/article/25492341",
+      "source": "뉴스 검증(자동)",
+      "lat": 37.525964,
+      "lng": 126.928418,
+      "address": "서울특별시 영등포구 여의대로 108",
+      "genre": "팝업스토어"
     },
     {
       "id": "rss-6d243f251b",

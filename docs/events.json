@@ -1,12 +1,12 @@
 {
- "updatedAt": "2027-01-02T08:33:21+09:00",
- "totalCount": 418,
+ "updatedAt": "2027-01-02T09:03:23+09:00",
+ "totalCount": 419,
  "sources": {
   "서울시": 186,
   "TourAPI": 37,
   "팝업큐레이션": 30,
   "KOPIS": 127,
-  "뉴스 검증(자동)": 7,
+  "뉴스 검증(자동)": 8,
   "COEX": 27,
   "KINTEX": 4
  },
@@ -17,12 +17,12 @@
   "KINTEX": 5,
   "COEX": 27,
   "팝업큐레이션": 30,
-  "뉴스 검증(자동)": 7
+  "뉴스 검증(자동)": 8
  },
  "categories": {
   "전시": 100,
   "문화행사": 44,
-  "팝업": 34,
+  "팝업": 35,
   "축제": 39,
   "공연": 173,
   "스타": 3,
@@ -6385,6 +6385,26 @@
    "address": "서울특별시 강남구 영동대로 513 코엑스",
    "parking": true,
    "parkingText": "주차 가능 (유료)"
+  },
+  {
+   "id": "rss-78ddab35e1",
+   "title": "카푸네 더현대 서울 팝업스토어",
+   "category": "팝업",
+   "region": "서울",
+   "venue": "더현대 서울",
+   "startDate": "2027-01-14",
+   "endDate": "2027-01-20",
+   "priceText": "요금 정보 없음",
+   "isFree": null,
+   "imageUrl": "",
+   "officialUrl": "https://www.joongang.co.kr/article/25492341",
+   "link": "https://www.joongang.co.kr/article/25492341",
+   "source": "뉴스 검증(자동)",
+   "lat": 37.525964,
+   "lng": 126.928418,
+   "address": "서울특별시 영등포구 여의대로 108",
+   "genre": "팝업스토어",
+   "firstSeen": "2027-01-02"
   },
   {
    "id": "popup-hoka-bondi10-basecamp",
