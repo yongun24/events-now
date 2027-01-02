@@ -1686,6 +1686,47 @@ check("sponsored: 목록 렌더에서도 첫 카드가 활성 스폰서 + AD 배
 _sp_detail = sp_ctx.eval(APP + ".detailBadgesHTML(__DATA.events.find(function(e){return e.id==='sp-s1';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-s1';}), " + APP + ".TODAY))")
 check("sponsored: 상세 시트 배지에도 AD(활성만)", 'class="badge ad" aria-label="광고">AD</span>' in _sp_detail and "badge ad" not in sp_ctx.eval(APP + ".detailBadgesHTML(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".TODAY))"))
 
+# ---- 광고 미리보기 (?previewAd=1, 웹 전용) ----
+check("previewAd: 정적 — previewAdOn/applyPreviewAd + boot 가 applyPreviewAd(d || {}) 로 DATA 를 감싼다",
+      "function previewAdOn()" in html and "function applyPreviewAd(d)" in html
+      and "DATA = applyPreviewAd(d || {});" in html and "previewAdOn, applyPreviewAd" in html)
+_pv_target = next(e for e in events if not e.get("sponsored") and e["endDate"] >= "2027-01-01")
+pv0 = new_ctx()
+pv0.eval(APP + ".boot();")
+flush(pv0)
+_pv0_html = pv0.eval("document.getElementById('list').innerHTML")
+check("previewAd: 파라미터 없으면(일반 접속) 변화 0건 — previewAdOn false · AD 배지 0건 · sponsored 0건",
+      pv0.eval(APP + ".previewAdOn()") is False
+      and pv0.eval("__DATA.events.filter(function(e){return e.sponsored;}).length") == 0
+      and pv0.eval(APP + ".visibleEvents().filter(function(e){return window.__eventsApp.isSponsoredActive(e, window.__eventsApp.TODAY);}).length") == 0
+      and "badge ad" not in _pv0_html and _pv0_html.count('class="badge ad"') == 0)
+pv = new_ctx(search="?previewAd=1")
+pv.eval(APP + ".boot();")
+flush(pv)
+_pv_first = pv.eval(APP + ".visibleEvents()[0].id")
+_pv_html = pv.eval("document.getElementById('list').innerHTML")
+check("previewAd: ?previewAd=1 이면 첫 활성 행사 1건에만 sponsored 임시 부여 — 맨 위 고정 + AD 배지 1건",
+      pv.eval(APP + ".previewAdOn()") is True and _pv_first == _pv_target["id"]
+      and pv.eval("window.__eventsApp.visibleEvents().filter(function(e){return window.__eventsApp.isSponsoredActive(e, window.__eventsApp.TODAY);}).length") == 1
+      and _pv_html.count('class="badge ad"') == 1
+      and _pv_html.index('data-id="') == _pv_html.index('data-id="' + _pv_target["id"] + '"'), (_pv_first, _pv_target["id"], _pv_html.count('class="badge ad"')))
+check("previewAd: 원본 데이터(__DATA)는 오염되지 않는다 — 복사본에서만 sponsored 부여",
+      pv.eval("__DATA.events.some(function(e){return e.sponsored === true;})") is False
+      and pv.eval(APP + ".data().events !== __DATA.events") is True
+      and pv.eval(APP + ".data().events.filter(function(e){return e.sponsored === true;}).length") == 1)
+_pv_detail = pv.eval(APP + ".detailBadgesHTML(" + APP + ".data().events.find(function(e){return e.id===" + json.dumps(_pv_target["id"]) + ";}), " + APP + ".statusOf(" + APP + ".data().events.find(function(e){return e.id===" + json.dumps(_pv_target["id"]) + ";}), " + APP + ".TODAY))")
+pv.eval(APP + ".mapState.selectedId = " + json.dumps(_pv_target["id"]) + "; " + APP + ".renderMapPreview();")
+_pv_map = pv.eval("document.getElementById('mapPreview').innerHTML")
+check("previewAd: 상세 시트 배지·지도 미리보기 카드에도 AD 배지가 붙는다",
+      'class="badge ad" aria-label="광고">AD</span>' in _pv_detail and 'class="badge ad" aria-label="광고">AD</span>' in _pv_map)
+_pv_other = next(e for e in events if e["id"] != _pv_target["id"] and not e.get("sponsored") and e["endDate"] >= "2027-01-01")
+check("previewAd: 다른 행사 카드에는 AD 배지가 없다(1건에만)",
+      "badge ad" not in pv.eval(APP + ".detailBadgesHTML(" + APP + ".data().events.find(function(e){return e.id===" + json.dumps(_pv_other["id"]) + ";}), " + APP + ".statusOf(" + APP + ".data().events.find(function(e){return e.id===" + json.dumps(_pv_other["id"]) + ";}), " + APP + ".TODAY))"))
+check("previewAd: previewAd=0·previewAd=10 같은 다른 값에는 켜지지 않는다",
+      new_ctx(search="?previewAd=0").eval(APP + ".previewAdOn()") is False
+      and new_ctx(search="?previewAd=10").eval(APP + ".previewAdOn()") is False
+      and new_ctx(search="?event=x&previewAd=1").eval(APP + ".previewAdOn()") is True)
+
 # ---- collect.py: sponsored · sponsoredUntil 보존 ----
 _sp_rows = [{"id": "e1", "title": "A"}, {"id": "e2", "title": "B"}, {"id": "e3", "title": "C"}, {"id": "e4", "title": "D", "sponsored": True}]
 _sp_prev = [{"id": "e1", "sponsored": True, "sponsoredUntil": "2027-03-31"}, {"id": "e2", "sponsored": True, "sponsoredUntil": "not-a-date"}, {"id": "e9", "sponsored": True}]

@@ -1692,6 +1692,20 @@
     if (!until) return true;
     return t <= until;
   }
+  // ---------- 광고 미리보기 (?previewAd=1, 웹 전용) ----------
+  // 주소에 previewAd=1 이 있을 때만, 메모리 복사본에서 첫 활성 행사(아직 sponsored 가 없는 항목) 1건에
+  // sponsored: true 를 임시로 붙여 맨 위 고정 + AD 배지를 확인한다. 원본 데이터·일반 접속에는 변화가 없다.
+  function previewAdOn() {
+    const q = (typeof window !== 'undefined' && window.location && window.location.search) || '';
+    return /(?:^|[?&])previewAd=1(?:&|$)/.test(q);
+  }
+  function applyPreviewAd(d) {
+    if (!previewAdOn() || !d || !Array.isArray(d.events)) return d || {};
+    const events = d.events.map(function (e) { return Object.assign({}, e); });
+    const target = events.find(function (e) { return !e.sponsored && statusOf(e, TODAY).key !== 'ended'; });
+    if (target) target.sponsored = true;
+    return Object.assign({}, d, { events: events });
+  }
 
   // ---------- 관심사 알림 (관심 주제 + 직접 키워드 + 지역) ----------
   // 카테고리(전시·공연…) 전체를 거는 대신 '관심사 주제'로 해당 행사만 골라 알림을 받는다.
@@ -4064,7 +4078,7 @@
       if (r && r.ok === false) throw new Error('http');
       return r.json();
     }).then(function (d) {
-      DATA = d || {};
+      DATA = applyPreviewAd(d || {});
       EVENTS = (DATA && DATA.events) || [];
       if (id) {
         const ev = mapEventById(id);
@@ -4082,7 +4096,7 @@
 
   // 테스트용 훅 (Node 검증에서 사용)
   if (typeof window !== 'undefined') {
-    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, alertTopicHay, alertHayOf, hayHasTerm, hayTermIndex, alertKeywordHit, alertNegatedAfter, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, ALERT_TOPIC_FIELDS, ALERT_NEG_CUES, ALERT_NEG_WINDOW, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav, isSponsoredActive, compare,
+    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, alertTopicHay, alertHayOf, hayHasTerm, hayTermIndex, alertKeywordHit, alertNegatedAfter, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, ALERT_TOPIC_FIELDS, ALERT_NEG_CUES, ALERT_NEG_WINDOW, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav, isSponsoredActive, previewAdOn, applyPreviewAd, compare,
       STAMP_LIST_KEY, stampKey, loadStamp, isStamped, stampCount, stampEvent, unstampEvent, toggleStamp, stampUpcoming, stampStartMD, stampLockLabel, pressDetailStamp, stampSnapshots, stampByCategory, stampLiveEvent, stampItemHTML, renderStampSheet, updateStampCount, updateDetailStamp, openStampSheet,
       buildStampCardCanvas, shareStampCard, downloadStampCard, stampCardFile, stampShareText, STAMP_CARD_W, STAMP_CARD_H, STAMP_CARD_FILE, STAMP_CARD_URL,
       dateFilterInfo, setDate, setDateMode, resetAllFilters, openCalendar, shiftCalMonth, buildCalHTML, renderCalendar, calMonth: () => calMonth, DATE_FILTER_KEY,
@@ -4099,7 +4113,7 @@
       ensureLeafletMap, mapClusterGroup, mapAttachTiles, mapTileLayer, mapTileKind, mapFallbackKind, TILE_OSM, TILE_ESRI_DARK, TILE_ESRI_STREET, ATTR_MAP, KR_CENTER, prefersDark,
       STORE_URLS, NOMINATIM_URL, nominatimToLocResult, storeUrl, storeLabel, openStore, showToast, promoHTML, footerHTML, footMetaText, setMeta, landingArticleHTML,
       renderLanding, renderLandingMissing, renderListError, updateLandingFav, shareLanding, landingShell, queryParam, boot, initList, imgTag, safeUrl, fmtToday,
-      detailBadgesHTML, detailRowsHTML, detailBlocksHTML, bootState: () => ({ data: !!DATA, events: EVENTS.length, landing: !!(landingEvent && landingEvent.id) }) };
+      detailBadgesHTML, detailRowsHTML, detailBlocksHTML, data: () => DATA, bootState: () => ({ data: !!DATA, events: EVENTS.length, landing: !!(landingEvent && landingEvent.id) }) };
   }
 })();
 </script>
