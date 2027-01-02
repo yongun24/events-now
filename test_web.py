@@ -651,7 +651,7 @@ PY_TOPICS = [
     ("art", "사진·미술", ["사진", "미술", "회화", "조각", "드로잉", "전시회", "아트페어", "갤러리", "현대미술"]),
     ("biz", "재테크·창업", ["재테크", "창업", "프랜차이즈", "부동산", "투자", "스타트업", "비즈니스"]),
     ("kpop", "K-POP·콘서트", ["K-POP", "케이팝", "아이돌", "대중음악", "팬미팅", "팬콘", "쇼케이스", "BT21", "BTS", "방탄", "스트레이", "블랙핑크", "트와이스", "엔시티", "세븐틴"]),
-    ("fanmeet", "팬미팅·사인회", ["팬미팅", "팬콘", "팬사인회", "하이터치", "쇼케이스"]),
+    ("fanmeet", "팬미팅·사인회", ["팬미팅", "팬콘", "팬사인회", "하이터치"]),
     ("greeting", "무대인사·시사회", ["무대인사", "시사회", "GV", "관객과의 대화", "제작발표회"]),
     ("theater", "연극·뮤지컬", ["뮤지컬", "연극", "아동극", "마당극", "넌버벌"]),
     ("classic", "클래식·재즈", ["클래식", "교향악", "오케스트라", "필하모닉", "재즈", "실내악", "소나타", "협주곡", "심포니", "리사이틀", "피아노", "바이올린", "첼로", "성악", "현악", "관현악"]),
@@ -828,8 +828,9 @@ _w_gr_titles = [e["title"] for e in _w_gr_live]
 _w_present = {e["title"] for e in events}
 _w_fm_known = [t for t in ("유아 첫 아시아 팬미팅: 서울", "안효섭 팬미팅 In Orbit", "케이 단독 팬미팅 리틀 플래닛") if t in _w_present]
 _w_gr_known = [t for t in ("극장판 짱구는 못말려 무대인사", "앵그리버드3 2주차 무대인사", "뽀로로 극장판 하늘도시 대모험 무대인사", "영화 고딩형사 무대인사", "영화 정가네 무대인사", "영화 그래도 사랑해 개봉 GV", "현혹 시사회 및 무대인사", "god 다큐 영화 무대인사") if t in _w_present]
-check("web fanmeet live: catches the 팬미팅 events (유아·안효섭·케이) and 쇼케이스 via title+genre (>= 3 hits)",
-      len(_w_fm_live) >= 3 and len(_w_fm_known) >= 1 and all(t in _w_fm_titles for t in _w_fm_known),
+check("web fanmeet live: exactly 3 팬미팅 events (유아·안효섭·케이) and zero false positives — 쇼케이스 keyword removed so 온 에어/온 플로어 쇼케이스 is excluded",
+      len(_w_fm_live) == 3 and len(_w_fm_known) == 3 and all(t in _w_fm_titles for t in _w_fm_known)
+      and not any("쇼케이스" in t for t in _w_fm_titles),
       (len(_w_fm_live), _w_fm_titles))
 check("web greeting live: catches 무대인사·시사회·GV events (>= 6 hits, incl. god 다큐 영화 무대인사 whose venue is CGV)",
       len(_w_gr_live) >= 6 and len(_w_gr_known) >= 1 and all(t in _w_gr_titles for t in _w_gr_known),
@@ -838,7 +839,7 @@ check("web greeting live: no hit comes from 'CGV' — no matched title/genre con
       all("cgv" not in (e.get("title") or "").lower() and "cgv" not in (e.get("genre") or "").lower() for e in _w_gr_live)
       and all("무대인사" in e.get("title", "") for e in _w_gr_live if (e.get("title") or "").startswith("god 다큐")),
       (_w_gr_titles, [e["title"] for e in _w_gr_live if "cgv" in json.dumps(e, ensure_ascii=False).lower()]))
-check("web fanmeet is a subset of kpop on live data — every fanmeet hit (팬미팅·팬콘·쇼케이스) also matches K-POP·콘서트",
+check("web fanmeet is a subset of kpop on live data — every fanmeet hit (팬미팅·팬콘·팬사인회·하이터치) also matches K-POP·콘서트",
       len(_w_fm_live) > 0 and all(_w_topic_hit(e, "kpop") for e in _w_fm_live),
       [(e["title"], _w_topic_hit(e, "kpop")) for e in _w_fm_live])
 check("web alert v2: no selection -> all %d active events match" % N_EVENTS, r["total"] == N_EVENTS, r["total"])
@@ -917,6 +918,7 @@ r = json.loads(wu.eval(r"""
   out.fmSign = hits({title:'배우 팬사인회'});
   out.fmHiTouch = hits({title:'하이터치회'});
   out.fmShowcase = hits({title:'컴백 기념 쇼케이스'});
+  out.fmOnAir = hits({title:'온 에어/온 플로어 쇼케이스', genre:'복합'});
   out.fmDescOnly = hits({title:'무제', description:'팬미팅 안내'});
   out.grStage = hits({title:'영화 정가네 무대인사'});
   out.grPreview = hits({title:'현혹 시사회 및 무대인사'});
@@ -943,9 +945,11 @@ check("web kw unit: negative mentions (탑승 제한·출입 금지·동반 불�
       r["kwNeg1"] is False and r["kwNeg2"] is False and r["kwNeg3"] is False and r["kwPos1"] is True and r["kwPos2"] is True and r["kwPos3"] is True, (r["kwNeg1"], r["kwNeg2"], r["kwNeg3"], r["kwPos1"], r["kwPos2"], r["kwPos3"]))
 check("web kw unit: ASCII keyword on word boundary still respects negative rule (AI 활용 금지 no, AI 기술 체험 yes)",
       r["kwAsciiNeg"] is False and r["kwAsciiPos"] is True, (r["kwAsciiNeg"], r["kwAsciiPos"]))
-check("web alert unit: fanmeet finds 팬미팅·팬콘·팬사인회·하이터치·쇼케이스 in title+genre (not description-only)",
-      all("fanmeet" in r[k] for k in ("fmTitle", "fmFancon", "fmSign", "fmHiTouch", "fmShowcase")) and "fanmeet" not in r["fmDescOnly"],
-      (r["fmTitle"], r["fmFancon"], r["fmSign"], r["fmHiTouch"], r["fmShowcase"], r["fmDescOnly"]))
+check("web alert unit: fanmeet finds 팬미팅·팬콘·팬사인회·하이터치 in title+genre (not description-only), and 쇼케이스 no longer hits fanmeet (온 에어/온 플로어 쇼케이스 false positive removed) while kpop keeps it",
+      all("fanmeet" in r[k] for k in ("fmTitle", "fmFancon", "fmSign", "fmHiTouch")) and "fanmeet" not in r["fmDescOnly"]
+      and "fanmeet" not in r["fmShowcase"] and "kpop" in r["fmShowcase"]
+      and "fanmeet" not in r["fmOnAir"] and "kpop" in r["fmOnAir"],
+      (r["fmTitle"], r["fmFancon"], r["fmSign"], r["fmHiTouch"], r["fmShowcase"], r["fmOnAir"], r["fmDescOnly"]))
 check("web alert unit: greeting finds 무대인사·시사회·GV·관객과의 대화·제작발표회 in title or genre (not description-only)",
       all("greeting" in r[k] for k in ("grStage", "grPreview", "grGv", "grGenreGv", "grTalk", "grPress")) and "greeting" not in r["grDescOnly"],
       (r["grStage"], r["grPreview"], r["grGv"], r["grGenreGv"], r["grTalk"], r["grPress"], r["grDescOnly"]))
