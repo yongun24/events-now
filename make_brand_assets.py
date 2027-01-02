@@ -11,6 +11,7 @@ import base64
 import io
 import json
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -104,7 +105,13 @@ d.text((LEFT, 232), TITLE, font=f_title, fill=INK)
 d.rounded_rectangle([LEFT + 4, 398, LEFT + 100, 408], radius=5, fill=ACCENT)
 d.text((LEFT, 436), SUB, font=f_sub, fill=SUB_COL)
 d.text((LEFT, 544), URL, font=f_url, fill="#A06C78")
-og.save(os.path.join(OUT, "og-image.png"), optimize=True)
+# og-image.png(1200×630)는 손으로 고른 확정본이 docs/assets/ 에 있다 — 기존 파일이 있으면 덮어쓰지 않는다.
+# (처음부터 다시 만들 때만: python3 make_brand_assets.py --force-og)
+_OG = os.path.join(OUT, "og-image.png")
+if os.path.exists(_OG) and "--force-og" not in sys.argv:
+    print("og-image.png: 확정본 유지(덮어쓰지 않음)")
+else:
+    og.save(_OG, optimize=True)
 
 # 4) manifest.webmanifest
 manifest = {

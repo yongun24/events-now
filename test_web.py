@@ -491,8 +491,9 @@ check("compact: filter toggle is a button with count badge, aria-controls + coll
 check("compact: other filter rows live in the collapsed #filterDrawer outside the sticky header",
       html.index('</header>') < html.index('id="filterDrawer"') and 'id="filterDrawer" hidden' in html
       and all(('id="%s"' % i) in html[html.index('id="filterDrawer"'):html.index('</section>', html.index('id="filterDrawer"'))] for i in ("nearPanel", "regChips", "dateBar", "toggleRow", "closingOnly", "newOnly", "freeOnly", "favOnly", "themeChips")))
-check("compact: title row is a thin non-sticky line (h1 + today + alert bell) inside main",
-      'class="title-line"' in html and html.index('<main>') < html.index('class="title-line"') and 'id="todayLine"' in html and 'id="openAlert"' in html)
+check("compact: brand title row sits ABOVE the search header (wrap > .title-line > header.top#topBar > main) and stays non-sticky",
+      'class="title-line"' in html and html.index('<div class="wrap" id="appWrap">') < html.index('class="title-line"') < html.index('<header class="top" id="topBar"') < html.index('<main>')
+      and 'id="todayLine"' in html and 'id="openAlert"' in html and 'id="openStamps"' in html)
 check("compact: active filter summary row exists right below the sticky header (hidden when empty)",
       'id="activeFilters"' in html and html.index('</header>') < html.index('id="activeFilters"') < html.index('id="filterDrawer"') and 'aria-label="적용된 필터" hidden' in html)
 check("compact css: sticky header is 2 slim rows (search 38px, filter 38px, view icons 38px, cat chips 32px)",
@@ -1989,6 +1990,95 @@ check("터치 영역: .drawer-close·.sum-chip·.view-seg button·.chip·.toggle
 check("상단 제목줄: 🎪 이모지 대신 브랜드 마크(assets/brand-mark.png, 26px)",
       '<img class="brand-mark" src="./assets/brand-mark.png" width="26" height="26" alt="">지금 행사' in html and "🎪" not in html
       and ".brand-mark { width: 26px; height: 26px;" in html)
+
+
+# ================================================================== 2027-01-02 UI 개편: 빈 포스터 컴팩트 배너 · 타이틀 줄 · 알림 시트
+pctx = new_ctx()
+pctx.eval(APP + ".boot();")
+flush(pctx)
+_tl = pctx.eval("document.getElementById('todayLine').textContent")
+check("타이틀 줄 날짜: 짧게 축약(1.1(금) · 진행중 N) — 연도·'곧 시작' 없이 한 줄에 들어감, title 에는 전체 날짜",
+      re.match(r"^1\.1\(금\) · 진행중 \d+$", _tl) is not None and "곧 시작" not in _tl and "년" not in _tl
+      and "2027년 1월 1일 금요일" in pctx.eval("document.getElementById('todayLine').getAttribute('title')"), _tl)
+check("타이틀 줄 css: safe-area inset 은 맨 위 .title-line 이 맡고 header.top 은 padding 4px 14px 6px(스크롤 시 두 줄만 고정), 지도 모드는 header 가 inset 회복",
+      ".title-line { display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 2px 2px; }" in html
+      and "margin: 0 -14px; padding: 4px 14px 6px;" in html
+      and "body.map-mode header.top { padding-top: calc(6px + env(safe-area-inset-top)); }" in html)
+
+_noimg_ev2 = next(e for e in events if not e.get("imageUrl"))
+_withimg_ev = next(e for e in events if e.get("imageUrl"))
+pctx.eval(APP + ".openDetail(" + json.dumps(_noimg_ev2["id"]) + ");")
+_dth = pctx.eval("document.getElementById('dThumb').innerHTML")
+check("상세(사진 없음): 4:5 빈 포스터 대신 납작한 컴팩트 배너 — d-compact + 모노그램/분류명/'대표 사진 준비 중', zoom-badge·role 없음",
+      pctx.eval("document.getElementById('dThumb').classList.contains('d-compact')") is True
+      and 'class="pc-mono"' in _dth and 'class="pc-cat"' in _dth and "대표 사진 준비 중" in _dth
+      and 'zoom-badge' not in _dth and pctx.eval("document.getElementById('dThumb').getAttribute('role')") is None
+      and pctx.eval("document.getElementById('dThumb').getAttribute('tabindex')") is None, _dth[:300])
+check("상세(사진 없음) css: 컴팩트 배너 높이 76px · 모서리 14px · 은은한 카테고리 그라데이션(라이트/다크 공용 color-mix)",
+      ".thumb.d-poster.d-compact {" in html and "height: 76px; max-height: 76px; aspect-ratio: auto;" in html
+      and "border-radius: 14px; padding: 0 14px; display: flex; align-items: center; justify-content: flex-start; gap: 10px;" in html
+      and "color-mix(in srgb, var(--c, #555) 15%, var(--card))" in html
+      and ".thumb.d-poster.d-compact .pc-note, .landing-poster.is-compact .pc-note {" in html)
+pctx.eval(APP + ".openDetail(" + json.dumps(_withimg_ev["id"]) + ");")
+check("상세(사진 있음): 기존 4:5 포스터 프레임 유지 — zoom-badge + role=button, d-compact 아님",
+      'zoom-badge' in pctx.eval("document.getElementById('dThumb').innerHTML")
+      and pctx.eval("document.getElementById('dThumb').classList.contains('d-compact')") is False
+      and pctx.eval("document.getElementById('dThumb').getAttribute('role')") == "button")
+pctx.eval("var __fi = { style: {}, getAttribute: function(){ return '2'; }, setAttribute: function(){}, parentNode: document.getElementById('dThumb') }; window.__evImgErr(__fi);")
+check("상세: 사진 로드 실패(onerror 재시도 소진 → __evImgErr) → 납작한 컴팩트 배너로 전환, 크게 보기 불가",
+      pctx.eval("__fi.style.display") == "none"
+      and pctx.eval("document.getElementById('dThumb').classList.contains('d-compact')") is True
+      and "대표 사진 준비 중" in pctx.eval("document.getElementById('dThumb').innerHTML")
+      and pctx.eval("document.getElementById('dThumb').getAttribute('role')") is None
+      and pctx.eval(APP + ".openLightbox()") is False)
+
+# 공유 랜딩(?event=) 도 사진 없는 행사는 같은 컴팩트 배너
+l2 = new_ctx(search="?event=" + _noimg_ev2["id"])
+l2.eval(APP + ".boot();")
+flush(l2)
+lh2 = l2.eval("document.getElementById('landingWrap').innerHTML")
+_lp_seg = lh2[lh2.index('landing-poster'):lh2.index('l-badges')] if 'landing-poster' in lh2 and 'l-badges' in lh2 else ''
+check("랜딩: 사진 없는 행사 → landing-poster is-compact(76px) + lp-compact 모노그램/'대표 사진 준비 중', 안에 <img> 없음",
+      'class="landing-poster is-compact"' in lh2 and 'class="lp-compact"' in lh2 and "대표 사진 준비 중" in lh2 and 'class="pc-mono"' in lh2
+      and '<img' not in _lp_seg, _lp_seg[:300])
+check("랜딩 css: .landing-poster.is-compact 76px·모서리 14px, .lp-compact 는 사진 있을 때 숨김",
+      ".landing-poster.is-compact {" in html and "aspect-ratio: auto; height: 76px; border-radius: 14px;" in html
+      and ".landing-poster .lp-compact { display: none; }" in html and ".landing-poster.is-compact .lp-compact { display: flex;" in html)
+l3 = new_ctx(search="?event=" + ev_id)
+l3.eval(APP + ".boot();")
+flush(l3)
+l3.eval("var __lb = { classList: { __cls: {}, contains: function(c){ return c === 'landing-poster'; }, add: function(c){ this.__cls[c] = true; } } }; window.__evPosterFail({ parentNode: __lb });")
+check("랜딩: 사진 로드 실패(__evPosterFail) → is-compact 로 전환", l3.eval("!!__lb.classList.__cls['is-compact']") is True)
+
+# 팝업큐레이션 30건 og:image 보강
+_pop_ev = [e for e in events if e.get("source") == "팝업큐레이션"]
+_pop_img = [e for e in _pop_ev if e.get("imageUrl")]
+check("팝업큐레이션: 30건 중 28건 대표 이미지(https) — 인스타그램 2건은 빈 값 유지(우회 안 함)",
+      len(_pop_ev) == 30 and len(_pop_img) >= 28 and all(str(e["imageUrl"]).startswith("https://") for e in _pop_img)
+      and all(not e.get("imageUrl") for e in _pop_ev if "instagram.com" in (e.get("officialUrl") or "")),
+      (len(_pop_ev), len(_pop_img), [e["id"] for e in _pop_ev if not e.get("imageUrl")]))
+_cur = json.load(open(os.path.join(BASE, "popup_curated.json"), encoding="utf-8"))
+check("popup_curated.json: 30건 중 28건 imageUrl(https) 채움",
+      len(_cur["items"]) == 30 and sum(1 for it in _cur["items"] if it.get("imageUrl")) >= 28
+      and all(it.get("imageUrl", "").startswith("https://") for it in _cur["items"] if it.get("imageUrl")))
+check("enrich_popup_images.py: og:image/twitter:image 추출 · https만 · 실제 이미지 시그니처·크기 확인 · 인스타그램 우회 없음",
+      os.path.exists(os.path.join(BASE, "enrich_popup_images.py")) and "def extract_for(" in open(os.path.join(BASE, "enrich_popup_images.py"), encoding="utf-8").read()
+      and "instagram.com" in open(os.path.join(BASE, "enrich_popup_images.py"), encoding="utf-8").read())
+
+# 알림 시트 컴팩트화
+check("알림 시트: 안내 팁을 1~2줄로 축약(패딩 8px 11px · 12px · 원형 표시 18px)",
+      '<p><b>안드로이드 앱 출시 때</b> 고른 주제·키워드·지역의 새 행사만 알려드려요</p>' in html
+      and ".notice {\n    display: flex; gap: 8px; align-items: flex-start; background: var(--fill); border-radius: 12px;\n    padding: 8px 11px; margin: 4px 0 0; font-size: 12px;" in html
+      and ".notice .mark { flex-shrink: 0; width: 18px; height: 18px;" in html)
+check("알림 시트 css: 관심 주제 칩 34px · padding 0 10px 0 12px · gap 6px · 터치 ::after 44px",
+      ".checks { display: flex; flex-wrap: wrap; gap: 6px; }" in html
+      and ".check > span {\n    position: relative; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px 0 12px; border-radius: 999px;" in html
+      and ".check > span::after { content: \"\"; position: absolute; inset: -5px -3px; }" in html)
+check("알림 시트 css: 건수 배지 11px 소형 알약 — 칩 스타일을 물려받지 않게 .check > span 로 한정, 선택 칩 위에서는 은은한 반투명(on-key 18%)",
+      ".check span {" not in html and ".check > span {" in html
+      and ".check .cnt {\n    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;" in html
+      and "font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0;" in html
+      and ".check input:checked + span .cnt { background: color-mix(in srgb, var(--on-key) 18%, transparent); color: inherit; }" in html)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]

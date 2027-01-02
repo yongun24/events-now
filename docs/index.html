@@ -85,19 +85,21 @@
   .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 14px calc(28px + env(safe-area-inset-bottom)); }
 
   /* ---------- header (compact: sticky 2줄 바 + 접히는 필터 드로어) ---------- */
+  /* 검색창 + 카테고리 칩 두 줄만 sticky. 브랜드 타이틀 줄은 이 위에서 함께 흘러가며 사라진다.
+     (상단 안전영역 inset 은 페이지 맨 위의 .title-line 이 맡고, 지도 모드처럼 타이틀 줄이 숨을 때는 header 가 도로 챙긴다) */
   header.top {
     position: sticky; top: 0; z-index: 1200;
     background: var(--ground);
     background: color-mix(in srgb, var(--ground) 94%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    margin: 0 -14px; padding: calc(6px + env(safe-area-inset-top)) 14px 6px;
+    margin: 0 -14px; padding: 4px 14px 6px;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .top-row .today { font-size: 12.5px; }
   h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
   .bar-row { display: flex; align-items: center; gap: 6px; }
-  .title-line { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; }
+  .title-line { display: flex; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 2px 2px; }
   .title-line h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; }
   .brand-mark { width: 26px; height: 26px; border-radius: 8px; display: block; flex: 0 0 26px; object-fit: cover; }
   .today { margin: 0; flex: 1; min-width: 0; font-size: 11.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -234,6 +236,7 @@
   /* 지도 보기일 때: 상단 sticky 바만 남기고 지도가 화면을 꽉 채운다 */
   body.map-mode .title-line, body.map-mode .active-filters, body.map-mode #activeStrip, body.map-mode .list-head,
   body.map-mode .alert-card, body.map-mode #promoTop, body.map-mode #promoBottom, body.map-mode footer.sources { display: none; }
+  body.map-mode header.top { padding-top: calc(6px + env(safe-area-inset-top)); }
   body.map-mode main { padding-top: 6px; }
   body.map-mode .map-view { margin-top: 0; }
   body.map-mode .map-surface { height: calc(100vh - 190px); height: calc(100dvh - 190px); min-height: 460px; }
@@ -512,6 +515,30 @@
   .thumb.d-poster img { object-fit: contain; background: var(--card); }
   .thumb.d-poster .zoom-badge { right: 10px; bottom: 10px; height: 26px; padding: 0 10px 0 8px; font-size: 12px; }
   .thumb.d-poster .zoom-badge svg { width: 13px; height: 13px; }
+  /* 사진 없는 행사: 4:5 빈 포스터 대신 납작한 컴팩트 배너(76px) — 모노그램 1자 + 분류명 + '대표 사진 준비 중'.
+     배지·제목·기간·장소가 첫 화면에 바로 올라오고, 사진 로드 실패 시에도 같은 배너로 바뀐다. */
+  .thumb.d-poster.d-compact {
+    flex: 0 0 auto; width: 100%; height: 76px; max-height: 76px; aspect-ratio: auto;
+    border-radius: 14px; padding: 0 14px; display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+    background:
+      radial-gradient(circle at 96% 0%, color-mix(in srgb, var(--c, #555) 18%, transparent) 0 36%, transparent 37%),
+      linear-gradient(120deg, color-mix(in srgb, var(--c, #555) 15%, var(--card)), color-mix(in srgb, var(--c, #555) 4%, var(--card)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #555) 20%, transparent);
+    color: var(--text);
+  }
+  .thumb.d-poster.d-compact .pc-mono, .landing-poster.is-compact .pc-mono {
+    flex: 0 0 36px; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--c, #555) 76%, #000); color: #fff;
+    font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: 0;
+  }
+  .thumb.d-poster.d-compact .pc-text, .landing-poster.is-compact .pc-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+  .thumb.d-poster.d-compact .pc-cat, .landing-poster.is-compact .pc-cat {
+    font-size: 14px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em;
+    color: color-mix(in srgb, var(--c, #555) 72%, var(--text));
+  }
+  .thumb.d-poster.d-compact .pc-note, .landing-poster.is-compact .pc-note {
+    font-style: normal; font-size: 11.5px; font-weight: 600; line-height: 1.3; letter-spacing: 0; color: var(--quiet);
+  }
   .poster-overlay {
     position: fixed; inset: 0; z-index: 2200; background: rgb(0 0 0 / .93);
     display: flex; align-items: center; justify-content: center;
@@ -534,31 +561,40 @@
   .poster-close svg { width: 22px; height: 22px; }
 
   /* ---------- alert settings sheet ---------- */
+  /* 안내 팁: 한두 줄로 짧게 — 여백·글자를 줄여 시트 첫 화면에 관심 주제 칩이 바로 보이게 */
   .notice {
-    display: flex; gap: 10px; align-items: flex-start; background: var(--fill); border-radius: 14px;
-    padding: 12px 14px; margin: 8px 0 4px; font-size: 13px; color: var(--text);
+    display: flex; gap: 8px; align-items: flex-start; background: var(--fill); border-radius: 12px;
+    padding: 8px 11px; margin: 4px 0 0; font-size: 12px; color: var(--text);
   }
-  .notice .mark { flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px; background: var(--key); color: var(--on-key); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
-  .notice b { font-weight: 700; }
-  .notice span { display: block; color: var(--quiet); font-size: 12.5px; margin-top: 2px; }
-  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-top: 8px; font-size: 15px; font-weight: 700; }
+  .notice .mark { flex-shrink: 0; width: 18px; height: 18px; border-radius: 999px; background: var(--key); color: var(--on-key); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .notice b { font-weight: 700; color: var(--text); }
+  .notice p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--quiet); text-wrap: pretty; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; margin-top: 2px; font-size: 14.5px; font-weight: 700; }
   .switch { position: relative; width: 50px; height: 30px; flex-shrink: 0; }
   .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .switch i { position: absolute; inset: 0; border-radius: 999px; background: var(--fill); transition: background-color 160ms ease-out; pointer-events: none; }
   .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform 160ms ease-out; }
   .switch input:checked + i { background: var(--key); }
   .switch input:checked + i::after { transform: translateX(20px); background: var(--on-key); }
-  .sect-title { margin: 18px 0 6px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .sect-title { margin: 12px 0 6px; font-size: 13px; font-weight: 700; color: var(--quiet); }
   .checks { display: flex; flex-wrap: wrap; gap: 6px; }
   .check { position: relative; display: inline-flex; }
   .check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .check span {
-    display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 999px;
-    background: var(--fill); color: var(--text); font-size: 14px; font-weight: 600;
+  /* 관심 주제·지역 칩: 높이 34px 로 납작하게 — 한 화면에 18개 주제가 다 보이도록. 터치 영역은 ::after 로 44px 까지 */
+  .check > span {
+    position: relative; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px 0 12px; border-radius: 999px;
+    background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap;
     transition: background-color 140ms ease-out, color 140ms ease-out;
   }
+  .check > span::after { content: ""; position: absolute; inset: -5px -3px; }
   .check input:checked + span { background: var(--key); color: var(--on-key); }
-  .check .cnt { font-size: 11.5px; opacity: .6; font-weight: 600; }
+  /* 건수 배지: 원형 대신 슬림한 소형 알약(11px) — 선택된 칩 위에서도 은은한 반투명 */
+  .check .cnt {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 6%, transparent); color: color-mix(in srgb, var(--text) 66%, var(--quiet));
+    font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0;
+  }
+  .check input:checked + span .cnt { background: color-mix(in srgb, var(--on-key) 18%, transparent); color: inherit; }
   .preview { margin-top: 18px; background: var(--fill); border-radius: 14px; padding: 13px 14px; font-size: 13.5px; color: var(--quiet); display: flex; justify-content: space-between; gap: 10px; align-items: center; }
   .preview b { color: var(--text); font-size: 16px; }
   .alert-save { margin-top: 14px; width: 100%; height: 50px; border-radius: 16px; background: var(--key); color: var(--on-key); font-weight: 700; font-size: 15px; }
@@ -757,6 +793,18 @@
   }
   .landing-poster .lp-cat { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
   .landing-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: var(--card); }
+  /* 랜딩(공유 링크)에서 사진이 없거나 로드 실패한 행사: 상세 시트와 같은 납작한 컴팩트 배너(76px) */
+  .landing-poster .lp-compact { display: none; }
+  .landing-poster.is-compact {
+    aspect-ratio: auto; height: 76px; border-radius: 14px; padding: 0 14px; display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+    background:
+      radial-gradient(circle at 96% 0%, color-mix(in srgb, var(--c, #555) 18%, transparent) 0 36%, transparent 37%),
+      linear-gradient(120deg, color-mix(in srgb, var(--c, #555) 15%, var(--card)), color-mix(in srgb, var(--c, #555) 4%, var(--card)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #555) 20%, transparent);
+    color: var(--text);
+  }
+  .landing-poster.is-compact .lp-compact { display: flex; align-items: center; gap: 10px; width: 100%; }
+  .landing-poster.is-compact img { display: none; }
   .l-badges { margin-top: 12px; }
   .landing-card .d-title { margin: 10px 0 4px; }
   .back { margin: 16px 0 0; text-align: center; }
@@ -846,6 +894,19 @@
 </head>
 <body>
 <div class="wrap" id="appWrap">
+  <div class="title-line">
+    <h1><img class="brand-mark" src="./assets/brand-mark.png" width="26" height="26" alt="">지금 행사</h1>
+    <p class="today" id="todayLine"></p>
+    <button class="icon-btn stamp-entry" id="openStamps" aria-label="다녀온 기록 (0)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.2" r="5.6"/><path d="M8.7 13.4 7 21l5-2.6L17 21l-1.7-7.6"/><path d="m9.7 9.2 1.6 1.6 3-3"/></svg>
+      <span class="cnt" id="stampEntryCount" hidden>0</span>
+    </button>
+    <button class="icon-btn" id="openAlert" aria-label="내 관심 분야 알림 설정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+      <span class="dot"></span>
+    </button>
+  </div>
+
   <header class="top" id="topBar">
     <div class="bar-row">
       <label class="search" id="searchBox">
@@ -876,18 +937,6 @@
   </header>
 
   <main>
-    <div class="title-line">
-      <h1><img class="brand-mark" src="./assets/brand-mark.png" width="26" height="26" alt="">지금 행사</h1>
-      <p class="today" id="todayLine"></p>
-      <button class="icon-btn stamp-entry" id="openStamps" aria-label="다녀온 기록 (0)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.2" r="5.6"/><path d="M8.7 13.4 7 21l5-2.6L17 21l-1.7-7.6"/><path d="m9.7 9.2 1.6 1.6 3-3"/></svg>
-        <span class="cnt" id="stampEntryCount" hidden>0</span>
-      </button>
-      <button class="icon-btn" id="openAlert" aria-label="내 관심 분야 알림 설정">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
-        <span class="dot"></span>
-      </button>
-    </div>
     <div class="strip" id="activeStrip" hidden>
       <div class="active-filters" id="activeFilters" role="group" aria-label="적용된 필터" hidden></div>
       <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
@@ -1170,10 +1219,7 @@
     </div>
     <div class="notice">
       <span class="mark" aria-hidden="true">!</span>
-      <div>
-        <b>안드로이드 앱 출시 시 이 조건으로 새 행사 알림</b>
-        <span>관심 주제·키워드와 지역을 골라 두면 안드로이드 정식 앱 출시 때 해당 새 행사만 골라 알림을 보내드려요.</span>
-      </div>
+      <p><b>안드로이드 앱 출시 때</b> 고른 주제·키워드·지역의 새 행사만 알려드려요</p>
     </div>
     <label class="switch-row" for="alertOn">
       <span>새 행사 알림 받기 (미리보기)</span>
@@ -1898,7 +1944,17 @@
       setTimeout(function () { img.src = img.getAttribute('src') || img.src; }, 1200 * (n + 1));
     } else {
       img.style.display = 'none';
+      // 상세 포스터·공유 랜딩: 사진이 끝내 로드되지 않으면 납작한 컴팩트 배너로 바꾼다
+      if (typeof window.__evPosterFail === 'function') window.__evPosterFail(img);
     }
+  };
+  // 상세 포스터(#dThumb)·공유 랜딩(.landing-poster)에서 대표 사진이 로드되지 않았을 때 컴팩트 배너로 전환
+  window.__evPosterFail = function (img) {
+    var box = img && (img.parentNode || img.parentElement);
+    if (!box || !box.classList) return false;
+    if (box.id === 'dThumb' || box.classList.contains('d-poster')) { showCompactPoster(sheetEvent); return true; }
+    if (box.classList.contains('landing-poster')) { box.classList.add('is-compact'); return true; }
+    return false;
   };
 
   // ---------- near: 내 주변 (등록 위치 + 거리) ----------
@@ -2400,15 +2456,15 @@
   // ---------- render: header ----------
   function renderToday() {
     const d = parseDate(TODAY);
-    const line = d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 ' + WD[d.getUTCDay()] + '요일';
-    let ongoing = 0, upcoming = 0, closing = 0;
+    // 타이틀 줄 한 줄에 다 들어가도록 짧게: 1.2(토) · 진행중 172 (예전 '2027년 1월 2일 토요일 · 진행중 N개 · 곧 시작 N개' 는 잘렸다)
+    const line = (d.getUTCMonth() + 1) + '.' + d.getUTCDate() + '(' + WD[d.getUTCDay()] + ')';
+    let ongoing = 0;
     EVENTS.forEach(e => {
       const st = statusOf(e, TODAY);
-      if (st.key === 'ongoing') ongoing++;
-      else if (st.key === 'closing') { ongoing++; closing++; }
-      else if (st.key === 'upcoming') upcoming++;
+      if (st.key === 'ongoing' || st.key === 'closing') ongoing++;
     });
-    $('todayLine').textContent = line + ' · 진행중 ' + ongoing + '개 · 곧 시작 ' + upcoming + '개';
+    $('todayLine').textContent = line + ' · 진행중 ' + ongoing;
+    $('todayLine').setAttribute('title', d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 ' + WD[d.getUTCDay()] + '요일 · 진행중 ' + ongoing + '개');
   }
   function chipHTML(label, pressed, extra) {
     const swatch = (extra === ' small' || label === '전체') ? '' : '<span class="swatch" style="--c:var(--c-' + esc(label) + ')"></span>';
@@ -3158,6 +3214,23 @@
     return blocks.map(b => '<section class="d-block"><h4>' + esc(b[0]) + '</h4><p>' + esc(b[1]) + '</p></section>').join('');
   }
   let sheetEvent = null;
+  // 상세 포스터 컴팩트 배너: 사진이 없거나 로드 실패하면 4:5 빈 포스터 대신 납작한 배너(모노그램 1자 + 분류명 + '대표 사진 준비 중')
+  function compactPosterHTML(ev) {
+    return '<span class="pc-mono" aria-hidden="true">' + esc(catMono(ev && ev.category)) + '</span>' +
+      '<span class="pc-text"><b class="pc-cat">' + esc((ev && ev.category) || '행사') + '</b><em class="pc-note">대표 사진 준비 중</em></span>';
+  }
+  function showCompactPoster(ev) {
+    const thumb = $('dThumb');
+    if (!thumb) return;
+    if (thumb.classList) { thumb.classList.add('d-compact'); thumb.classList.remove('zoomable'); }
+    thumb.innerHTML = compactPosterHTML(ev || sheetEvent);
+    if (typeof thumb.removeAttribute === 'function') {
+      thumb.removeAttribute('role');
+      thumb.removeAttribute('tabindex');
+      thumb.removeAttribute('aria-label');
+    }
+    posterState.ok = false;
+  }
   function openDetail(id) {
     const ev = EVENTS.find(e => e.id === id);
     if (!ev) return;
@@ -3167,11 +3240,12 @@
     const st = statusOf(ev, TODAY);
     const thumb = $('dThumb');
     thumb.classList.remove('zoomable');
+    thumb.classList.remove('d-compact');
     thumb.style.setProperty('--c', 'var(--c-' + ev.category + ')');
-    thumb.innerHTML = imgTag(ev, '', ev.title, false) +
-      (ev.imageUrl ? '<span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5"/></svg>크게 보기</span>' : '') +
-      '<span>' + esc(ev.category) + '</span>';
     if (ev.imageUrl) {
+      // 사진이 있으면 기존 4:5 포스터 프레임(라이트박스로 크게 보기)
+      thumb.innerHTML = imgTag(ev, '', ev.title, false) +
+        '<span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8.5v5M8.5 11h5"/></svg>크게 보기</span>';
       thumb.setAttribute('role', 'button');
       thumb.setAttribute('tabindex', '0');
       thumb.setAttribute('aria-label', (ev.title || '행사') + ' 포스터 크게 보기');
@@ -3183,10 +3257,9 @@
           poster.addEventListener('error', function () { setPosterState(ev.id, false); });
         }
       }
-    } else if (typeof thumb.removeAttribute === 'function') {
-      thumb.removeAttribute('role');
-      thumb.removeAttribute('tabindex');
-      thumb.removeAttribute('aria-label');
+    } else {
+      // 사진이 없으면 거대한 빈 4:5 박스 대신 납작한 컴팩트 배너
+      showCompactPoster(ev);
     }
     $('dBadges').innerHTML = detailBadgesHTML(ev, st);
     $('dTitle').textContent = ev.title;
@@ -4040,8 +4113,8 @@
     const statusColor = st.key === 'closing' ? 'var(--red)' : st.key === 'ongoing' ? 'var(--green)' : 'var(--text)';
     const favOn = isFav(ev.id);
     return '<article class="landing-card">' +
-      '<div class="landing-poster" style="--c:var(--c-' + esc(ev.category) + ')">' +
-        '<span class="lp-cat">' + esc(ev.category || '행사') + '</span>' +
+      '<div class="landing-poster' + (img ? '' : ' is-compact') + '" style="--c:var(--c-' + esc(ev.category) + ')">' +
+        '<span class="lp-compact" aria-hidden="true"><span class="pc-mono">' + esc(catMono(ev.category)) + '</span><span class="pc-text"><b class="pc-cat">' + esc(ev.category || '행사') + '</b><em class="pc-note">대표 사진 준비 중</em></span></span>' +
         (img ? '<img src="' + esc(img) + '" alt="' + esc((ev.title || '행사') + ' 포스터') + '" referrerpolicy="no-referrer" onerror="__evImgErr(this)">' : '') +
       '</div>' +
       '<div class="card-badges l-badges">' + detailBadgesHTML(ev, st) + '</div>' +
