@@ -60,9 +60,12 @@
 3. Gemini REST (`generativelanguage.googleapis.com/v1beta/models/<model>:generateContent`, `responseMimeType: application/json` + `responseSchema`)로 JSON 판정을 받습니다. 사용 모델은 자동 확인(무료 티어에서 실제로 200을 주는 flash 모델)하고 `docs/auto_rss_cache.json`의 `model`에 기록합니다(2027-01-02 실측: `gemini-3.5-flash-lite`).
 4. **강제 안전 게이트** — `isRealEvent=true` + `isDomesticKorea=true` + `confidence="high"` + 유효한 `YYYY-MM-DD`(오늘 ≤ endDate, startDate ≤ endDate) + 구체적 `venue`(서울·미정·온라인·해외·지역 목록·전국 등 모호값 제외) + 행사명 존재. 하나라도 어기면 탈락을 캐시에 남깁니다.
 5. 통과분만 `docs/auto_rss_events.json`에 씩니다. `id`는 `rss-<sha1(링크)[:10]>` 고정, 만료(`endDate < 오늘`)된 건 자동 정리, 같은 행사 중복 기사·이미 다른 출처에 있는 행사는 합칩니다.
-6. 좌표는 `venue`+`region`으로 보강합니다 — 내장 주요 장소 사전(더현대 서울·성수·잠실·코엑스·용산 아이파크몰·마곡 원그로브 등) → Nominatim(`User-Agent: EventsNowGeocoder/1.0`, 1초 간격, 캐시) → 시·도 중심 좌표.
-7. 같은 실행에서 `--merge-events`가 `docs/events.json`에 바로 병합해 그날 아침부터 `팝업`/`스타` 탭에 보입니다. `collect.py`도 다음 날 `docs/auto_rss_events.json`의 `endDate >= 오늘` 항목을 계속 합칩니다.
-8. `docs/auto_rss_cache.json`에 `link`(추적 파라미터 `?oc=` 제거) 기준 성공/탈락 판정을 기록해 이미 본 기사는 다시 부르지 않습니다(멱등·무료 호출 절약). `GEMINI_API_KEY`가 없으면 조용히 경고 후 `exit 0` — 본 `events.json` 갱신을 절대 깨지 않습니다.
+6. 좌표는 `venue`+`region`으로 보강합니다 — 내장 주요 장소 사전(더현대 서울·더현대 대구·성수·잠실·코엑스·용산 아이파크몰·현대백화점 판교점·롯데시네마 노원·롯데시네마 광복·스타필드 하남·마곡 원그로브 등) → Nominatim(`User-Agent: EventsNowGeocoder/1.0`, 1초 간격, 캐시) → 시·도 중심 좌표. (사전 매칭은 region 이 다르면 다른 매장으로 오인하지 않습니다.)
+7. 상세 필드 — 같은 응답에서 **출연진(`cast`)·소개(`description`)·가격(`price`)·운영시간(`hours`)** 도 받아, `price`→`priceText`/`isFree`, `hours`→`timeText`, `cast`/`description` 그대로 넣습니다. 다만 **기사 본문과 대조해 본문에 없는 값은 버립니다**(`sanitize_extras` — 가격·시간·출연자 이름이 본문에 실제로 있어야 통과, 지어내기 0%).
+8. 대표 사진 — 기사 원문의 `og:image`(https, 로고·기본 썸네일 제외)를 `imageUrl`로 저장합니다.
+9. 같은 실행에서 `--merge-events`가 `docs/events.json`에 바로 병합해 그날 아침부터 `팝업`/`스타` 탭에 보입니다. `collect.py`도 다음 날 `docs/auto_rss_events.json`의 `endDate >= 오늘` 항목을 계속 합칩니다.
+10. `--reverify` 는 이미 통과한 항목을 캐시에 적힌 후보 정보로 다시 검증합니다(프롬프트·스키마를 바꿈 뒤 1회). 재검증에서 더 좁은 날짜가 나오면 기사가 밝힌 넓은 기간(이전 판정)을 유지합니다.
+11. `docs/auto_rss_cache.json`에 `link`(추적 파라미터 `?oc=` 제거) 기준 성공/탈락 판정을 기록해 이미 본 기사는 다시 부르지 않습니다(멱등·무료 호출 절약). `GEMINI_API_KEY`가 없으면 조용히 경고 후 `exit 0` — 본 `events.json` 갱신을 절대 깨지 않습니다.
 
 ## `events.json` 구조
 
@@ -149,6 +152,8 @@ DATA_GO_KR_API_KEY=... KOPIS_API_KEY=... \
 GEMINI_API_KEY=... python3 enrich_rss_gemini.py --limit 10
 # 검증 결과를 docs/events.json 에 바로 병합
 GEMINI_API_KEY=... python3 enrich_rss_gemini.py --merge-events
+# 이미 통과한 항목을 새 프롬프트·새 스키마로 다시 뽑기(출연진·소개·가격·시간·og:image 보강 등)
+GEMINI_API_KEY=... python3 enrich_rss_gemini.py --reverify --limit 15 --merge-events
 ```
 
 ## 상세 필드 채움 현황 (2027-01-01 기준)

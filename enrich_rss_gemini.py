@@ -817,19 +817,36 @@ def sanitize_extras(fields, text):
 
     hours = fields.get("hours") or ""
     if hours:
-        tokens = [t for t in re.split(r"[,~/·]|부터|까지", hours) if _digits(t) or "시" in t]
-        ok = False
-        for t in tokens:
+        tokens = [t for t in re.split(r"[,~/·]|부터|까지|와|과", hours) if _digits(t) or "시" in t]
+
+        def _time_ok(t):
+            """'14:00'·'오후 2시' 같은 표기가 기사 본문에 있는지 (24시간 ↔ 오후 N시 변환 포함)."""
             t = t.strip()
             if not t:
-                continue
+                return True
             if _flat(t) in flat_body:
-                ok = True
-                break
+                return True
+            cands = set()
+            mm = re.match(r"^\s*(\d{1,2})\s*:\s*(\d{2})", t)
+            if mm:
+                h = int(mm.group(1))
+                mins = mm.group(2)
+                cands |= {h, h % 12 or 12}
+                if mins != "00" and (h % 12 or 12) == h:
+                    cands.add(h)
+            else:
+                nd = _digits(t)
+                if nd:
+                    cands.add(int(nd))
+            for c in cands:
+                if c <= 0:
+                    continue
+                if re.search(r"(?:%d)\s*시" % c, body):
+                    return True
             nd = _digits(t)
-            if nd and nd in _digits(body):
-                ok = True
-                break
+            return bool(nd) and nd in _digits(body)
+
+        ok = all(_time_ok(t) for t in tokens) if tokens else False
         if not ok and tokens:
             notes.append("시간 '%s' 본문에 없음" % hours)
             fields["hours"] = ""
