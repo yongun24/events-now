@@ -1674,6 +1674,77 @@ _ns = lk.eval(APP + ".toggleStamp({id:'lk-nostart', title:'날짜 없는 행사'
 check("stamp lock: startDate 가 없는 행사는 기존대로 스탬프를 찍을 수 있다",
       _ns is True and lk.eval(APP + ".isStamped('lk-nostart')") is True)
 
+# ================================================================== 4-c) 상세 하단 3버튼 — 다녀왔어요 · 공유 · 닫기
+_bar_start = html.index('<div class="d-stamp">')
+_bar_html = html[_bar_start:html.index('<!-- poster lightbox -->', _bar_start)]
+check("상세 하단 3버튼: .d-stamp 안에 #dStamp · #dShareBottom · #dCloseBottom 한 줄 3버튼(공유·닫기 보조)",
+      _bar_html.count('class="stamp-btn"') == 1 and _bar_html.count('class="d-stamp-side"') == 2
+      and _bar_html.index('id="dStamp"') < _bar_html.index('id="dShareBottom"') < _bar_html.index('id="dCloseBottom"')
+      and 'id="dShareBottom" aria-label="행사 정보 공유하기"><span id="dShareBottomTxt">공유</span>' in _bar_html
+      and 'id="dCloseBottom" aria-label="행사 상세 닫기">닫기</button>' in _bar_html)
+check("상세 하단 3버튼: CSS — flex 한 줄(nowrap) · min-width:0 · 50px 터치(≥44px) · 350px 이하 컴팩트 · 다크 대비 CSS 변수",
+      ".d-stamp { margin-top: 8px; display: flex; gap: 8px; align-items: stretch; flex-wrap: nowrap; }" in html
+      and ".d-stamp .stamp-btn { flex: 1 1 auto; width: auto; min-width: 0;" in html
+      and ".d-stamp-side {" in html and "flex: 0 0 auto; min-width: 62px; height: 50px;" in html
+      and "background: var(--fill); color: var(--text);" in html and "white-space: nowrap;" in html
+      and "@media (max-width: 350px)" in html and ".d-stamp-side { min-width: 52px;" in html
+      and ".d-stamp-side.done { color: var(--green); }" in html)
+check("상세 하단 3버튼: 클릭 배선 — #dShareBottom 은 기존 공유 로직, #dCloseBottom 은 closeOverlays(), 상단 #dShare·#detailClose 유지",
+      "e.target.closest('#dShare') || e.target.closest('#dShareBottom')" in html
+      and "e.target.closest('#detailClose') || e.target.closest('#dCloseBottom')" in html
+      and "document.addEventListener('click', onDocClick);" in html
+      and 'class="share-btn" id="dShare" aria-label="행사 정보 공유하기"' in html and 'id="detailClose"' in html)
+_db = new_ctx()
+_db.eval(APP + ".boot();")
+flush(_db)
+_db.eval("window.scrollY = 120;")
+_db.eval("globalThis.__shareCalls = []; globalThis.navigator = { share: function(p){ __shareCalls.push(p); return { then: function(ok){ ok(); } }; }, clipboard: null };")
+_db.eval(APP + ".openDetail(" + json.dumps(park_ev["id"]) + ");")
+check("상세 하단 3버튼: 상세를 열면 #dStamp 는 '다녀왔어요' 활성, 하단 버튼이 함께 있는 시트가 열린다",
+      _db.eval("document.getElementById('detailOverlay').classList.contains('open')") is True
+      and _db.eval("document.getElementById('dStamp').getAttribute('aria-pressed')") == "false"
+      and _db.eval("document.getElementById('dStampTxt').textContent") == "다녀왔어요"
+      and _db.eval("document.getElementById('dStamp').disabled") is False)
+_db_share = json.loads(_db.eval(r"""(function(){
+  var A = window.__eventsApp;
+  var ev = A.data().events.find(function(e){ return e.id === __EV_ID__; });
+  A.onDocClick({ target: { closest: function(sel){ return sel === '#dShareBottom' ? {} : null; } } });
+  var out = { n: __shareCalls.length, call: __shareCalls[0], expect: A.sharePayload(ev),
+    top: document.getElementById('dShareTxt').textContent, topDone: document.getElementById('dShare').classList.contains('done'),
+    botDone: document.getElementById('dShareBottom').classList.contains('done') };
+  __timers[__timers.length - 1]();
+  out.topAfter = document.getElementById('dShareTxt').textContent;
+  out.botAfter = document.getElementById('dShareBottom').classList.contains('done');
+  return JSON.stringify(out);
+})()""".replace("__EV_ID__", json.dumps(park_ev["id"]))))
+check("상세 하단 공유: #dShareBottom 클릭 → 상단 #dShare 와 같은 공유 호출(navigator.share payload 동일) + done 피드백 + 1.8초 뒤 복귀",
+      _db_share["n"] == 1 and _db_share["call"] == _db_share["expect"]
+      and _db_share["top"] == "공유됨 ✓" and _db_share["topDone"] is True and _db_share["botDone"] is True
+      and _db_share["topAfter"] == "공유" and _db_share["botAfter"] is False, _db_share)
+_db_close = json.loads(_db.eval(r"""(function(){
+  var A = window.__eventsApp;
+  A.openDetail(__EV_ID__);
+  var before = { open: document.getElementById('detailOverlay').classList.contains('open'), locked: A.scrollLockState().locked };
+  A.onDocClick({ target: { closest: function(sel){ return sel === '#dCloseBottom' ? {} : null; } } });
+  return JSON.stringify({ before: before, open: document.getElementById('detailOverlay').classList.contains('open'),
+    aria: document.getElementById('detailOverlay').getAttribute('aria-hidden'),
+    lock: document.body.classList.contains('sheet-lock'), locked: A.scrollLockState().locked });
+})()""".replace("__EV_ID__", json.dumps(park_ev["id"]))))
+check("상세 하단 닫기: #dCloseBottom 클릭 → 상세 시트 닫힘(open 해제 · aria-hidden=true · 스크롤 잠금 해제)",
+      _db_close["before"] == {"open": True, "locked": True} and _db_close["open"] is False
+      and _db_close["aria"] == "true" and _db_close["lock"] is False and _db_close["locked"] is False, _db_close)
+_bl = new_ctx(data=D_LOCK)
+_bl.eval(APP + ".boot();")
+flush(_bl)
+_bl.eval(APP + ".openDetail('lk-future');")
+_bl_lock = json.loads(_bl.eval("JSON.stringify({ dis: document.getElementById('dStamp').disabled, aria: document.getElementById('dStamp').getAttribute('aria-disabled'), pressed: document.getElementById('dStamp').getAttribute('aria-pressed'), label: document.getElementById('dStampTxt').textContent })"))
+_bl.eval("window.__eventsApp.onDocClick({ target: { closest: function(sel){ return sel === '#dStamp' ? {} : null; } } });")
+_bl_after = json.loads(_bl.eval("JSON.stringify({ dis: document.getElementById('dStamp').disabled, aria: document.getElementById('dStamp').getAttribute('aria-disabled'), label: document.getElementById('dStampTxt').textContent, count: window.__eventsApp.stampCount(), toast: document.getElementById('toast').textContent })"))
+check("상세 하단 3버튼 + M/D 잠금: 시작일 전 행사에서도 #dStamp 는 '1/30부터 찍기' disabled 유지(클릭해도 저장·토스트만) — 3버튼 행 그대로",
+      _bl_lock == {"dis": True, "aria": "true", "pressed": "false", "label": "1/30부터 찍기"}
+      and _bl_after["dis"] is True and _bl_after["aria"] == "true" and _bl_after["label"] == "1/30부터 찍기"
+      and _bl_after["count"] == 0 and _bl_after["toast"] == "행사 시작일(1/30)부터 찍을 수 있어요.", (_bl_lock, _bl_after))
+
 # ---- sponsored 상단 고정 스위치 ----
 check("sponsored: 현재 라이브 events.json 에 sponsored 항목 0건(지금 화면 변화 없음)", sum(1 for e in events if "sponsored" in e or "sponsoredUntil" in e) == 0)
 
