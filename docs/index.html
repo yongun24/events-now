@@ -27,7 +27,7 @@
 <!-- Leaflet 1.9.4 + markercluster 로컬 번들(외부 CDN 없이 GitHub Pages에서 바로 로드) -->
 <link rel="stylesheet" href="./vendor/leaflet.css">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css">
-<!-- 스킨 미리보기(?skin=pink|editorial|dark|orig) — 주소에 ?skin= 이 없으면 아무 것도 하지 않는다(기본 화면 그대로) -->
+<!-- 스킨(다크·핑크·페이퍼·원본) — <head>에서 첫 페인트 전에 적용. 기본 다크, 선택은 localStorage ev.skin에 저장 -->
 <script src="./assets/skin.js"></script>
 <style>
   :root {
@@ -913,162 +913,81 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
   /* ==================================================================
-     스킨 미리보기 (?skin=pink | editorial | dark | orig) — CSS 전용 오버레이
-     · html[data-skin] 속성이 있을 때만 매칭된다. 속성이 없으면(기본 주소) 아래 규칙은 하나도 적용되지 않는다.
-     · 레이아웃·마크업·기능은 그대로 두고 색·라운드·그림자만 바꾼다.
+     스킨(테마) 4종 — dark(기본) · pink · paper · orig
+     · html[data-skin="..."] 속성으로만 스킨별 규칙이 매칭된다. skin 코어가 <head>에서 즉시 적용.
+     · dark  : 깊은 밤 흑요석 #0D0E12 + 카드 #171920 + 산호빛 로즈 #FB7185 (OS 라이트에서도 강제 다크)
+     · pink  : 과감한 블러시 로즈 #FBD8E5 지면 + 흰 카드(#F472B6 테두리·20px) + 핫로즈 #E11D48
+     · paper : 진한 크림/크라프트 #EFE2C8 + 잉크 테두리(#1C1917) 4px 각진 카드 + 테라코타 #C2410C
+     · orig  : 처음 기본 모습 그대로(뉴트럴 라이트 #F6F7F9 · 흰 카드 · #111214)
      ================================================================== */
-  /* 하단 플로팅 스킨 전환 바 — ?skin= 이 있을 때만 보인다 */
-  .skin-preview-bar { display: none; }
-  html[data-skin] .skin-preview-bar {
-    display: flex; position: fixed; left: 50%; transform: translateX(-50%);
-    bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 1500;
-    align-items: center; gap: 2px; padding: 4px; max-width: calc(100vw - 16px);
-    border-radius: 999px; background: rgb(17 18 20 / .78);
-    -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
-    box-shadow: 0 6px 22px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(255 255 255 / .14);
-  }
-  html[data-skin] .skin-preview-bar button {
-    position: relative; flex: 0 0 auto; height: 36px; padding: 0 11px; border-radius: 999px;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 12.5px; font-weight: 700; color: rgb(255 255 255 / .74); white-space: nowrap;
-    transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
-  }
-  html[data-skin] .skin-preview-bar button::after { content: ""; position: absolute; inset: -4px -2px; }
-  html[data-skin] .skin-preview-bar button[aria-pressed="true"] { background: #FFFFFF; color: #111214; }
-  html[data-skin] .skin-preview-bar button:active { transform: scale(.96); }
-  html[data-skin] .wrap { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
 
-  /* ---------- A안 · 로즈 핑크 카드형 (pink) ---------- */
-  html[data-skin="pink"] {
-    --ground: #FAF7F8;
-    --card: #FFFFFF;
-    --fill: #F4EFF1;
-    --text: #19171B;
-    --quiet: #6B626C;
-    --faint: #746B76;
-    --key: #E11D48;
-    --on-key: #FFFFFF;
-    --skin-line: rgb(225 29 72 / .06);
-    --skin-shadow: 0 2px 10px rgb(17 18 20 / .05);
+  /* ---------- 스킨 선택 시트 (팔레트 아이콘 #skinBtn → #skinOverlay) ---------- */
+  .skin-sheet { max-height: 86vh; max-height: 86dvh; }
+  .skin-lead { margin: 0 2px 12px; font-size: 12.5px; line-height: 1.45; color: var(--quiet); word-break: keep-all; }
+  .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .skin-card {
+    position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    padding: 8px 8px 10px; border-radius: 18px; text-align: left;
+    background: var(--fill); color: var(--text);
+    box-shadow: inset 0 0 0 1.5px transparent;
+    transition: transform 120ms ease-out, box-shadow 140ms ease-out;
   }
-  html[data-skin="pink"] .card,
-  html[data-skin="pink"] .alert-card,
-  html[data-skin="pink"] .promo,
-  html[data-skin="pink"] .filter-drawer,
-  html[data-skin="pink"] .state,
-  html[data-skin="pink"] .landing-card { border: 1px solid var(--skin-line); box-shadow: var(--skin-shadow); }
-  html[data-skin="pink"] .card { border-radius: 16px; }
-  html[data-skin="pink"] .alert-card,
-  html[data-skin="pink"] .promo,
-  html[data-skin="pink"] .filter-drawer,
-  html[data-skin="pink"] .state,
-  html[data-skin="pink"] .landing-card { border-radius: 18px; }
-  html[data-skin="pink"] .search,
-  html[data-skin="pink"] .filter-btn { border-radius: 14px; border: 1px solid var(--skin-line); box-shadow: 0 1px 5px rgb(17 18 20 / .04); }
-  html[data-skin="pink"] .search:focus-within { box-shadow: inset 0 0 0 2px var(--key); }
-  html[data-skin="pink"] .chip { border: 1px solid var(--skin-line); }
-  html[data-skin="pink"] .chip[aria-pressed="true"],
-  html[data-skin="pink"] .toggle[aria-pressed="true"],
-  html[data-skin="pink"] .filter-btn.on,
-  html[data-skin="pink"] .filter-btn[aria-expanded="true"] {
-    border-color: transparent; box-shadow: 0 2px 8px rgb(225 29 72 / .26);
+  .skin-card:active { transform: scale(.965); }
+  .skin-card[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--key); }
+  .skin-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0 3px; }
+  .skin-name { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+  .skin-desc { display: block; font-size: 11.5px; font-weight: 600; color: var(--quiet); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skin-check {
+    position: absolute; top: 13px; right: 13px; width: 24px; height: 24px; border-radius: 50%;
+    display: none; place-items: center; background: var(--key); color: var(--on-key);
+    box-shadow: 0 0 0 2px var(--card), 0 2px 8px rgb(0 0 0 / .28);
   }
-  html[data-skin="pink"] .d-stamp .stamp-btn { background: var(--key); color: var(--on-key); box-shadow: 0 2px 10px rgb(225 29 72 / .24); }
-  html[data-skin="pink"] .d-stamp .stamp-btn[aria-pressed="true"] { background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
-  html[data-skin="pink"] .d-stamp .stamp-btn[disabled],
-  html[data-skin="pink"] .d-stamp .stamp-btn[aria-disabled="true"] { background: var(--fill); color: var(--quiet); box-shadow: none; }
-  html[data-skin="pink"] .d-actions .open-link,
-  html[data-skin="pink"] .promo-btn,
-  html[data-skin="pink"] .alert-save,
-  html[data-skin="pink"] .loc-geo,
-  html[data-skin="pink"] .loc-go,
-  html[data-skin="pink"] .mp-detail,
-  html[data-skin="pink"] .stamp-share-btn { box-shadow: 0 2px 10px rgb(225 29 72 / .24); }
-  html[data-skin="pink"] .sheet { border-radius: 22px 22px 0 0; }
-  @media (prefers-color-scheme: dark) {
-    html[data-skin="pink"] {
-      --ground: #0D0E12;
-      --card: #171920;
-      --fill: rgb(255 255 255 / .07);
-      --text: #F5F6F8;
-      --quiet: #B8BCC8;
-      --faint: #9AA0AD;
-      --key: #FB7185;
-      --on-key: #0D0E12;
-      --skin-line: rgb(255 255 255 / .07);
-      --skin-shadow: 0 2px 12px rgb(0 0 0 / .30);
-    }
-    html[data-skin="pink"] .search,
-    html[data-skin="pink"] .filter-btn { box-shadow: none; }
-    html[data-skin="pink"] .chip[aria-pressed="true"],
-    html[data-skin="pink"] .toggle[aria-pressed="true"],
-    html[data-skin="pink"] .filter-btn.on,
-    html[data-skin="pink"] .filter-btn[aria-expanded="true"] { box-shadow: 0 2px 10px rgb(251 113 133 / .30); }
-    html[data-skin="pink"] .d-stamp .stamp-btn { box-shadow: 0 2px 10px rgb(251 113 133 / .26); }
-    html[data-skin="pink"] .sheet { border-radius: 24px 24px 0 0; }
+  .skin-check svg { width: 13px; height: 13px; display: block; }
+  .skin-card[aria-pressed="true"] .skin-check { display: grid; }
+  /* 미리보기 목업 — 스킨 색을 그대로 보여 주는 작은 화면(스킨과 무관하게 고정 색) */
+  .skin-prev {
+    position: relative; display: flex; flex-direction: column; gap: 5px; width: 100%; height: 92px;
+    padding: 9px; border-radius: 14px; overflow: hidden; box-sizing: border-box;
   }
+  .skin-prev .sp-card { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; padding: 6px 7px; min-height: 0; }
+  .skin-prev .sp-thumb { flex: 0 0 26px; width: 26px; height: 26px; display: block; }
+  .skin-prev .sp-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .skin-prev .sp-lines i { display: block; height: 5px; }
+  .skin-prev .sp-lines i:first-child { width: 94%; }
+  .skin-prev .sp-lines i:last-child { width: 64%; }
+  .skin-prev .sp-chips { display: flex; gap: 4px; flex: 0 0 auto; }
+  .skin-prev .sp-chips i { display: block; width: 22px; height: 10px; }
+  .skin-prev .sp-chips i:first-child { width: 30px; }
+  .skin-prev.sp-dark { background: #0D0E12; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+  .skin-prev.sp-dark .sp-card { background: #171920; border: 1px solid rgb(255 255 255 / .09); border-radius: 9px; box-shadow: 0 2px 8px rgb(0 0 0 / .45); }
+  .skin-prev.sp-dark .sp-thumb { border-radius: 6px; background: linear-gradient(145deg, #FB7185, #B83A5A); }
+  .skin-prev.sp-dark .sp-lines i { background: rgb(245 246 248 / .74); border-radius: 3px; }
+  .skin-prev.sp-dark .sp-lines i:last-child { background: rgb(184 188 200 / .42); }
+  .skin-prev.sp-dark .sp-chips i { background: rgb(255 255 255 / .12); border-radius: 999px; }
+  .skin-prev.sp-dark .sp-chips i:first-child { background: #FB7185; box-shadow: 0 0 8px rgb(251 113 133 / .65); }
+  .skin-prev.sp-pink { background: #FBD8E5; box-shadow: inset 0 0 0 1px #F472B6; }
+  .skin-prev.sp-pink .sp-card { background: #FFFFFF; border: 1.5px solid #F472B6; border-radius: 12px; box-shadow: 0 2px 8px rgb(225 29 72 / .16); }
+  .skin-prev.sp-pink .sp-thumb { border-radius: 8px; background: linear-gradient(145deg, #FB7185, #E11D48); }
+  .skin-prev.sp-pink .sp-lines i { background: #F3A9C2; border-radius: 3px; }
+  .skin-prev.sp-pink .sp-lines i:first-child { background: #D9648A; }
+  .skin-prev.sp-pink .sp-chips i { background: #FFFFFF; border: 1px solid #F472B6; border-radius: 999px; }
+  .skin-prev.sp-pink .sp-chips i:first-child { background: #E11D48; border-color: #E11D48; box-shadow: 0 2px 6px rgb(225 29 72 / .35); }
+  .skin-prev.sp-paper { background: #EFE2C8; box-shadow: inset 0 0 0 1px #1C1917; }
+  .skin-prev.sp-paper .sp-card { background: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; box-shadow: 2px 2px 0 #1C1917; }
+  .skin-prev.sp-paper .sp-thumb { border-radius: 2px; background: #C2410C; }
+  .skin-prev.sp-paper .sp-lines i { background: #1C1917; height: 4px; border-radius: 0; }
+  .skin-prev.sp-paper .sp-lines i:last-child { background: #8A6A4A; }
+  .skin-prev.sp-paper .sp-chips i { background: #FFFDF7; border: 1.5px solid #1C1917; border-radius: 3px; }
+  .skin-prev.sp-paper .sp-chips i:first-child { background: #C2410C; border-color: #1C1917; }
+  .skin-prev.sp-orig { background: #F6F7F9; box-shadow: inset 0 0 0 1px #E1E4E8; }
+  .skin-prev.sp-orig .sp-card { background: #FFFFFF; border-radius: 10px; box-shadow: 0 2px 6px rgb(17 18 20 / .09); }
+  .skin-prev.sp-orig .sp-thumb { border-radius: 6px; background: linear-gradient(145deg, #6D5BD0, #3E3590); }
+  .skin-prev.sp-orig .sp-lines i { background: #C9CDD4; border-radius: 3px; }
+  .skin-prev.sp-orig .sp-lines i:first-child { background: #8B9099; }
+  .skin-prev.sp-orig .sp-chips i { background: #FFFFFF; border-radius: 999px; box-shadow: 0 1px 2px rgb(0 0 0 / .10); }
+  .skin-prev.sp-orig .sp-chips i:first-child { background: #111214; }
 
-  /* ---------- B안 · 미니멀 매거진형 (editorial) ---------- */
-  html[data-skin="editorial"] {
-    --ground: #FFFFFF;
-    --card: #FFFFFF;
-    --fill: #F4F5F7;
-    --text: #111214;
-    --quiet: #5F646C;
-    --faint: #6E737C;
-    --key: #111214;
-    --on-key: #FFFFFF;
-    --skin-line: #EAECEF;
-    --skin-rose: #E11D48;
-  }
-  html[data-skin="editorial"] header.top { border-bottom: 1px solid var(--skin-line); }
-  html[data-skin="editorial"] .search { background: #F4F5F7; border-radius: 10px; }
-  html[data-skin="editorial"] .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--skin-rose); }
-  html[data-skin="editorial"] .filter-btn { border-radius: 10px; background: var(--card); border: 1px solid var(--skin-line); }
-  html[data-skin="editorial"] .filter-btn.on,
-  html[data-skin="editorial"] .filter-btn[aria-expanded="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
-  html[data-skin="editorial"] .icon-btn { border: 1px solid var(--skin-line); }
-  html[data-skin="editorial"] .icon-btn .dot { background: var(--skin-rose); }
-  html[data-skin="editorial"] .view-seg { border-radius: 10px; }
-  html[data-skin="editorial"] .view-seg button { border-radius: 8px; }
-  html[data-skin="editorial"] .view-seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--skin-line); }
-  html[data-skin="editorial"] .chip { border-radius: 10px; border: 1px solid var(--skin-line); }
-  html[data-skin="editorial"] .chip[aria-pressed="true"] { border-color: var(--key); }
-  html[data-skin="editorial"] .chip.small { border-radius: 10px; }
-  html[data-skin="editorial"] .toggle { border-radius: 10px; }
-  html[data-skin="editorial"] .card,
-  html[data-skin="editorial"] .alert-card,
-  html[data-skin="editorial"] .promo,
-  html[data-skin="editorial"] .filter-drawer,
-  html[data-skin="editorial"] .state,
-  html[data-skin="editorial"] .landing-card,
-  html[data-skin="editorial"] .near-panel { border: 1px solid var(--skin-line); border-radius: 12px; box-shadow: none; }
-  html[data-skin="editorial"] .card .thumb { border-radius: 8px; }
-  html[data-skin="editorial"] .badge { border-radius: 6px; }
-  html[data-skin="editorial"] .badge.new { background: var(--skin-rose); color: #FFFFFF; }
-  html[data-skin="editorial"] .heart[aria-pressed="true"] { color: var(--skin-rose); }
-  html[data-skin="editorial"] .cal-day.is-today .d { box-shadow: inset 0 0 0 1.5px var(--skin-rose); }
-  html[data-skin="editorial"] .more { border-radius: 10px; background: var(--card); border: 1px solid var(--skin-line); }
-  html[data-skin="editorial"] .sheet { border-radius: 16px 16px 0 0; }
-  @media (prefers-color-scheme: dark) {
-    html[data-skin="editorial"] {
-      --ground: #101114;
-      --card: #14161A;
-      --fill: rgb(255 255 255 / .06);
-      --text: #F4F5F7;
-      --quiet: #B6BAC4;
-      --faint: #8A909B;
-      --key: #F4F5F7;
-      --on-key: #111214;
-      --skin-line: rgb(255 255 255 / .10);
-      --skin-rose: #FB7185;
-    }
-    html[data-skin="editorial"] .search { background: var(--fill); }
-    html[data-skin="editorial"] .badge.new { color: #0D0E12; }
-    html[data-skin="editorial"] .sheet { border-radius: 24px 24px 0 0; }
-  }
-
-  /* ---------- C안 · 다크 페스티벌형 (dark) — OS 라이트 모드에서도 강제 다크 ---------- */
+  /* ---------- 다크 (dark) — 기본값 · OS 라이트에서도 강제 다크 ---------- */
   html[data-skin="dark"] {
     color-scheme: dark;
     --ground: #0D0E12;
@@ -1097,7 +1016,8 @@
   html[data-skin="dark"] .filter-drawer,
   html[data-skin="dark"] .state,
   html[data-skin="dark"] .landing-card,
-  html[data-skin="dark"] .near-panel {
+  html[data-skin="dark"] .near-panel,
+  html[data-skin="dark"] .map-preview {
     background: var(--card); border: 1px solid rgb(255 255 255 / .08); box-shadow: 0 4px 16px rgb(0 0 0 / .32);
   }
   html[data-skin="dark"] .search,
@@ -1108,17 +1028,326 @@
   html[data-skin="dark"] .chip.small[aria-pressed="true"],
   html[data-skin="dark"] .filter-btn.on,
   html[data-skin="dark"] .filter-btn[aria-expanded="true"],
-  html[data-skin="dark"] .toggle[aria-pressed="true"] {
+  html[data-skin="dark"] .toggle[aria-pressed="true"],
+  html[data-skin="dark"] .chip.theme[aria-pressed="true"] {
     background: var(--key); color: var(--on-key); border-color: transparent;
     box-shadow: 0 0 0 1px rgb(251 113 133 / .50), 0 0 14px rgb(251 113 133 / .42);
   }
-  html[data-skin="dark"] .view-seg button[aria-pressed="true"] { box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
-  html[data-skin="dark"] .sheet { background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / .5); }
+  html[data-skin="dark"] .view-seg { background: rgb(255 255 255 / .07); }
+  html[data-skin="dark"] .view-seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+  html[data-skin="dark"] .sheet { background: var(--card); box-shadow: 0 -8px 28px rgb(0 0 0 / .55); }
   html[data-skin="dark"] .overlay { background: rgb(0 0 0 / .62); }
+  html[data-skin="dark"] .map-surface { box-shadow: 0 4px 16px rgb(0 0 0 / .32); }
   html[data-skin="dark"] .map-canvas .leaflet-control-attribution { background: rgb(13 14 18 / .78); color: #B8BCC8; }
   html[data-skin="dark"] .map-canvas .leaflet-control-attribution a { color: #8AB4F8; }
+  html[data-skin="dark"] .map-zoom button,
+  html[data-skin="dark"] .map-reset-btn,
+  html[data-skin="dark"] .mp-close { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
+  html[data-skin="dark"] .map-attr { background: rgb(13 14 18 / .78); color: #B8BCC8; }
   html[data-skin="dark"] .thumb.d-poster,
   html[data-skin="dark"] .thumb.d-poster img { background: var(--card); }
+  html[data-skin="dark"] .skin-card { background: rgb(255 255 255 / .06); }
+  html[data-skin="dark"] .skin-card[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--key), 0 0 16px rgb(251 113 133 / .28); }
+
+  /* ---------- 핑크 (pink) — 과감한 블러시 로즈 팝 ---------- */
+  html[data-skin="pink"] {
+    color-scheme: light;
+    --ground: #FBD8E5;
+    --card: #FFFFFF;
+    --fill: #FBCFDF;
+    --text: #2A0F1C;
+    --quiet: #7A3F55;
+    --faint: #8C4C63;
+    --key: #E11D48;
+    --on-key: #FFFFFF;
+    --red: #BE123C; --red-bg: #FFE0E8;
+    --green: #0E7A54; --green-bg: #D6F3E4;
+    --amber: #8A5A00; --amber-bg: #FFEDC9;
+    --teal: #0B6E8A; --teal-bg: #D8F0F7;
+    --c-전시: #7C3AED; --c-박람회: #1D6FD8; --c-축제: #D9480F; --c-공연: #C026D3; --c-팝업: #B45309; --c-스타: #BE123C; --c-문화행사: #0F766E;
+    background: #FBD8E5;
+  }
+  html[data-skin="pink"] body { background: #FBD8E5; color: var(--text); }
+  html[data-skin="pink"] .thumb-cat {
+    color: color-mix(in srgb, var(--c, #555) 72%, #000);
+    background: color-mix(in srgb, var(--c, #555) 15%, var(--card));
+  }
+  html[data-skin="pink"] header.top {
+    background: #FBD8E5;
+    background: color-mix(in srgb, #FBD8E5 95%, transparent);
+    border-bottom: 2px solid #F472B6;
+  }
+  html[data-skin="pink"] .icon-btn { background: #FFFFFF; border: 1.5px solid #F472B6; box-shadow: 0 2px 8px rgb(225 29 72 / .14); }
+  html[data-skin="pink"] .search {
+    background: #FFF5F8; border: 1.5px solid #F472B6; border-radius: 999px; padding: 0 12px;
+    box-shadow: 0 2px 8px rgb(225 29 72 / .10);
+  }
+  html[data-skin="pink"] .search:focus-within { box-shadow: 0 0 0 2px rgb(225 29 72 / .30); }
+  html[data-skin="pink"] .filter-btn {
+    background: #FFFFFF; color: #2A0F1C; border: 1.5px solid #F472B6; border-radius: 999px;
+    box-shadow: 0 2px 8px rgb(225 29 72 / .12);
+  }
+  html[data-skin="pink"] .filter-btn.on,
+  html[data-skin="pink"] .filter-btn[aria-expanded="true"] {
+    background: #E11D48; border-color: #E11D48; color: #FFFFFF; box-shadow: 0 3px 10px rgb(225 29 72 / .38);
+  }
+  html[data-skin="pink"] .filter-btn.on .fbadge,
+  html[data-skin="pink"] .filter-btn[aria-expanded="true"] .fbadge { background: #FFFFFF; color: #E11D48; }
+  html[data-skin="pink"] .view-seg { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px #F472B6; }
+  html[data-skin="pink"] .view-seg button { color: #7A3F55; }
+  html[data-skin="pink"] .view-seg button[aria-pressed="true"] { background: #E11D48; color: #FFFFFF; box-shadow: 0 2px 6px rgb(225 29 72 / .32); }
+  html[data-skin="pink"] .chip { background: #FFFFFF; color: #2A0F1C; border: 1.5px solid #F472B6; }
+  html[data-skin="pink"] .chip.small { background: #FFFFFF; color: #7A3F55; border: 1.5px solid #F472B6; }
+  html[data-skin="pink"] .chip.theme { box-shadow: none; border: 1.5px solid #F472B6; }
+  html[data-skin="pink"] .toggle { background: #FFFFFF; color: #7A3F55; border: 1.5px solid #F472B6; }
+  html[data-skin="pink"] .chip[aria-pressed="true"],
+  html[data-skin="pink"] .chip.small[aria-pressed="true"],
+  html[data-skin="pink"] .chip.theme[aria-pressed="true"],
+  html[data-skin="pink"] .toggle[aria-pressed="true"] {
+    background: #E11D48; color: #FFFFFF; border-color: #E11D48; box-shadow: 0 3px 10px rgb(225 29 72 / .35);
+  }
+  html[data-skin="pink"] .chip[aria-pressed="true"] .swatch { background: #FFFFFF; opacity: .95; }
+  html[data-skin="pink"] .filter-drawer,
+  html[data-skin="pink"] .card,
+  html[data-skin="pink"] .alert-card,
+  html[data-skin="pink"] .state,
+  html[data-skin="pink"] .landing-card,
+  html[data-skin="pink"] .near-panel,
+  html[data-skin="pink"] .map-preview {
+    background: #FFFFFF; border: 1.5px solid #F472B6; border-radius: 20px; box-shadow: 0 4px 16px rgb(225 29 72 / .14);
+  }
+  html[data-skin="pink"] .near-panel { background: #FFF5F8; }
+  html[data-skin="pink"] .card .thumb,
+  html[data-skin="pink"] .mp-thumb,
+  html[data-skin="pink"] .thumb { border-radius: 14px; }
+  html[data-skin="pink"] .thumb.d-poster { border-radius: 20px; }
+  html[data-skin="pink"] .map-surface { border-radius: 24px; box-shadow: 0 4px 16px rgb(225 29 72 / .14); }
+  html[data-skin="pink"] .promo {
+    background: linear-gradient(135deg, #BE123C 0%, #E11D48 100%);
+    border: 1.5px solid #9F1239; color: #FFFFFF; box-shadow: 0 6px 18px rgb(225 29 72 / .34);
+  }
+  html[data-skin="pink"] .promo b { color: #FFFFFF; }
+  html[data-skin="pink"] .promo span { color: #FFE4EC; }
+  html[data-skin="pink"] .promo-btn { background: #FFFFFF; color: #BE123C; box-shadow: 0 2px 8px rgb(0 0 0 / .20); }
+  html[data-skin="pink"] .more { background: #FFFFFF; color: #E11D48; border: 1.5px solid #F472B6; box-shadow: 0 3px 10px rgb(225 29 72 / .14); }
+  html[data-skin="pink"] .badge.new { background: #E11D48; color: #FFFFFF; box-shadow: 0 2px 6px rgb(225 29 72 / .32); }
+  html[data-skin="pink"] .heart[aria-pressed="true"] { color: #E11D48; }
+  html[data-skin="pink"] .sheet { background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -10px 32px rgb(225 29 72 / .24); }
+  html[data-skin="pink"] .overlay { background: rgb(74 14 38 / .44); }
+  html[data-skin="pink"] .d-block { background: #FFF0F5; border-radius: 16px; }
+  html[data-skin="pink"] .share-box,
+  html[data-skin="pink"] .loc-now,
+  html[data-skin="pink"] .notice,
+  html[data-skin="pink"] .preview { background: #FFF0F5; }
+  html[data-skin="pink"] .check > span { background: #FFFFFF; color: #2A0F1C; border: 1.5px solid #F472B6; }
+  html[data-skin="pink"] .check input:checked + span { background: #E11D48; color: #FFFFFF; border-color: #E11D48; }
+  html[data-skin="pink"] .d-actions button,
+  html[data-skin="pink"] .d-actions a,
+  html[data-skin="pink"] .cal-link,
+  html[data-skin="pink"] .d-stamp .stamp-btn,
+  html[data-skin="pink"] .d-stamp-side,
+  html[data-skin="pink"] .stamp-btn,
+  html[data-skin="pink"] .stamp-share-btn,
+  html[data-skin="pink"] .alert-save,
+  html[data-skin="pink"] .loc-geo,
+  html[data-skin="pink"] .loc-go,
+  html[data-skin="pink"] .loc-chip,
+  html[data-skin="pink"] .map-btn,
+  html[data-skin="pink"] .share-btn,
+  html[data-skin="pink"] .near-change,
+  html[data-skin="pink"] .pv-go,
+  html[data-skin="pink"] .kw-add input,
+  html[data-skin="pink"] .kw-add-btn,
+  html[data-skin="pink"] .loc-search input,
+  html[data-skin="pink"] .loc-item,
+  html[data-skin="pink"] .drawer-close,
+  html[data-skin="pink"] .cal-arrow,
+  html[data-skin="pink"] .state-btn,
+  html[data-skin="pink"] .mp-detail { border-radius: 999px; }
+  html[data-skin="pink"] .d-stamp .stamp-btn,
+  html[data-skin="pink"] .stamp-share-btn,
+  html[data-skin="pink"] .alert-save,
+  html[data-skin="pink"] .loc-geo,
+  html[data-skin="pink"] .loc-go,
+  html[data-skin="pink"] .open-link,
+  html[data-skin="pink"] .state-btn,
+  html[data-skin="pink"] .mp-detail,
+  html[data-skin="pink"] .filter-btn.on,
+  html[data-skin="pink"] .filter-btn[aria-expanded="true"] { box-shadow: 0 4px 12px rgb(225 29 72 / .30); }
+  html[data-skin="pink"] .skin-card[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #E11D48, 0 3px 10px rgb(225 29 72 / .20); }
+  html[data-skin="pink"] .map-canvas .leaflet-control-zoom,
+  html[data-skin="pink"] .map-zoom button,
+  html[data-skin="pink"] .map-reset-btn { border: 1.5px solid #F472B6; box-shadow: 0 3px 10px rgb(225 29 72 / .18); }
+
+  /* ---------- 페이퍼 (paper) — 과감한 레트로 인쇄·매거진 ---------- */
+  html[data-skin="paper"] {
+    color-scheme: light;
+    --ground: #EFE2C8;
+    --card: #FFFDF7;
+    --fill: #F3E9D4;
+    --text: #1C1917;
+    --quiet: #574A3D;
+    --faint: #6A5A4B;
+    --key: #1C1917;
+    --on-key: #FFFDF7;
+    --red: #B42318; --red-bg: #FBE4DC;
+    --green: #176B43; --green-bg: #DFEEE2;
+    --amber: #8A4B00; --amber-bg: #F7E7C4;
+    --teal: #0B5E77; --teal-bg: #D7ECE9;
+    --c-전시: #5B3FC4; --c-박람회: #17599A; --c-축제: #C2410C; --c-공연: #A12678; --c-팝업: #9A6A00; --c-스타: #D92648; --c-문화행사: #1F6B5A;
+    background: #EFE2C8;
+  }
+  html[data-skin="paper"] body { background: #EFE2C8; color: var(--text); }
+  html[data-skin="paper"] .thumb-cat {
+    color: color-mix(in srgb, var(--c, #555) 76%, #000);
+    background: color-mix(in srgb, var(--c, #555) 15%, var(--card));
+    border-radius: 3px;
+  }
+  html[data-skin="paper"] header.top {
+    background: #EFE2C8;
+    background: color-mix(in srgb, #EFE2C8 96%, transparent);
+    border-bottom: 2px solid #1C1917;
+  }
+  html[data-skin="paper"] .search { background: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; }
+  html[data-skin="paper"] .search:focus-within { box-shadow: 0 0 0 2px #C2410C; }
+  html[data-skin="paper"] .filter-btn { background: #FFFDF7; color: #1C1917; border: 2px solid #1C1917; border-radius: 4px; font-weight: 800; }
+  html[data-skin="paper"] .filter-btn.on,
+  html[data-skin="paper"] .filter-btn[aria-expanded="true"] { background: #C2410C; color: #FFFDF7; border-color: #1C1917; box-shadow: 2px 2px 0 #1C1917; }
+  html[data-skin="paper"] .filter-btn.on .fbadge,
+  html[data-skin="paper"] .filter-btn[aria-expanded="true"] .fbadge { background: #FFFDF7; color: #C2410C; }
+  html[data-skin="paper"] .icon-btn { background: #FFFDF7; border: 2px solid #1C1917; border-radius: 6px; }
+  html[data-skin="paper"] .icon-btn .dot { background: #C2410C; }
+  html[data-skin="paper"] .view-seg { background: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; }
+  html[data-skin="paper"] .view-seg button { border-radius: 2px; color: #1C1917; }
+  html[data-skin="paper"] .view-seg button[aria-pressed="true"] { background: #1C1917; color: #FFFDF7; box-shadow: none; }
+  html[data-skin="paper"] .chip { background: #FFFDF7; color: #1C1917; border: 2px solid #1C1917; border-radius: 4px; font-weight: 700; }
+  html[data-skin="paper"] .chip.small { background: #FFFDF7; color: #1C1917; border: 2px solid #1C1917; border-radius: 4px; }
+  html[data-skin="paper"] .chip.theme { box-shadow: none; border: 2px solid #1C1917; }
+  html[data-skin="paper"] .toggle { background: #FFFDF7; color: #1C1917; border: 2px solid #1C1917; border-radius: 4px; font-weight: 700; }
+  html[data-skin="paper"] .chip[aria-pressed="true"],
+  html[data-skin="paper"] .chip.small[aria-pressed="true"],
+  html[data-skin="paper"] .chip.theme[aria-pressed="true"],
+  html[data-skin="paper"] .toggle[aria-pressed="true"] {
+    background: #C2410C; color: #FFFDF7; border-color: #1C1917; box-shadow: 2px 2px 0 #1C1917;
+  }
+  html[data-skin="paper"] .chip[aria-pressed="true"] .swatch { background: #FFFDF7; opacity: .95; }
+  html[data-skin="paper"] .filter-drawer { background: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; box-shadow: 3px 3px 0 #1C1917; }
+  html[data-skin="paper"] .near-panel { background: #F7EEDB; border: 2px solid #1C1917; border-radius: 4px; }
+  html[data-skin="paper"] .card,
+  html[data-skin="paper"] .alert-card,
+  html[data-skin="paper"] .state,
+  html[data-skin="paper"] .landing-card,
+  html[data-skin="paper"] .map-preview {
+    background: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; box-shadow: 3px 3px 0 #1C1917;
+  }
+  html[data-skin="paper"] .card .thumb,
+  html[data-skin="paper"] .mp-thumb,
+  html[data-skin="paper"] .thumb { border-radius: 4px; }
+  html[data-skin="paper"] .thumb.d-poster { border-radius: 4px; }
+  html[data-skin="paper"] .map-surface { border-radius: 4px; border: 2px solid #1C1917; box-shadow: 3px 3px 0 #1C1917; }
+  html[data-skin="paper"] .promo {
+    background: #C2410C; color: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; box-shadow: 3px 3px 0 #1C1917;
+  }
+  html[data-skin="paper"] .promo b { color: #FFFDF7; }
+  html[data-skin="paper"] .promo span { color: #FFEBDD; }
+  html[data-skin="paper"] .promo-btn {
+    background: #1C1917; color: #FFFDF7; border: 2px solid #1C1917; border-radius: 4px; font-weight: 800;
+    box-shadow: 0 0 0 1.5px #FFFDF7;
+  }
+  html[data-skin="paper"] .more { background: #FFFDF7; color: #1C1917; border: 2px solid #1C1917; border-radius: 4px; box-shadow: 3px 3px 0 #1C1917; font-weight: 800; }
+  html[data-skin="paper"] .badge { border-radius: 3px; }
+  html[data-skin="paper"] .badge.new { background: #C2410C; color: #FFFDF7; border-radius: 3px; font-weight: 800; }
+  html[data-skin="paper"] .heart[aria-pressed="true"] { color: #C2410C; }
+  html[data-skin="paper"] .cal-day { border-radius: 4px; }
+  html[data-skin="paper"] .cal-day.is-today .d { box-shadow: inset 0 0 0 2px #C2410C; }
+  html[data-skin="paper"] .cal-day.is-sel { background: #C2410C; }
+  html[data-skin="paper"] .sheet { background: #FFFDF7; border-radius: 6px 6px 0 0; border-top: 2px solid #1C1917; box-shadow: 0 -10px 0 rgb(28 25 23 / .16); }
+  html[data-skin="paper"] .overlay { background: rgb(28 25 23 / .56); }
+  html[data-skin="paper"] .d-block { background: #F7EEDB; border: 1.5px solid #1C1917; border-radius: 4px; }
+  html[data-skin="paper"] .share-box,
+  html[data-skin="paper"] .loc-now,
+  html[data-skin="paper"] .notice,
+  html[data-skin="paper"] .preview { background: #F7EEDB; border-radius: 4px; }
+  html[data-skin="paper"] .check > span { background: #FFFDF7; color: #1C1917; border: 1.5px solid #1C1917; border-radius: 4px; }
+  html[data-skin="paper"] .check input:checked + span { background: #C2410C; color: #FFFDF7; }
+  html[data-skin="paper"] .d-actions button,
+  html[data-skin="paper"] .d-actions a,
+  html[data-skin="paper"] .cal-link,
+  html[data-skin="paper"] .d-stamp .stamp-btn,
+  html[data-skin="paper"] .d-stamp-side,
+  html[data-skin="paper"] .stamp-btn,
+  html[data-skin="paper"] .stamp-share-btn,
+  html[data-skin="paper"] .alert-save,
+  html[data-skin="paper"] .loc-geo,
+  html[data-skin="paper"] .loc-go,
+  html[data-skin="paper"] .loc-chip,
+  html[data-skin="paper"] .map-btn,
+  html[data-skin="paper"] .share-btn,
+  html[data-skin="paper"] .near-change,
+  html[data-skin="paper"] .pv-go,
+  html[data-skin="paper"] .kw-add input,
+  html[data-skin="paper"] .kw-add-btn,
+  html[data-skin="paper"] .loc-search input,
+  html[data-skin="paper"] .loc-item,
+  html[data-skin="paper"] .drawer-close,
+  html[data-skin="paper"] .cal-arrow,
+  html[data-skin="paper"] .state-btn,
+  html[data-skin="paper"] .mp-detail { border-radius: 4px; }
+  html[data-skin="paper"] .cal-link,
+  html[data-skin="paper"] .d-stamp .stamp-btn,
+  html[data-skin="paper"] .d-stamp-side,
+  html[data-skin="paper"] .stamp-btn,
+  html[data-skin="paper"] .loc-chip,
+  html[data-skin="paper"] .map-btn,
+  html[data-skin="paper"] .share-btn,
+  html[data-skin="paper"] .near-change,
+  html[data-skin="paper"] .pv-go,
+  html[data-skin="paper"] .kw-add input,
+  html[data-skin="paper"] .kw-add-btn,
+  html[data-skin="paper"] .loc-search input,
+  html[data-skin="paper"] .loc-item,
+  html[data-skin="paper"] .drawer-close,
+  html[data-skin="paper"] .cal-arrow { border: 1.5px solid #1C1917; }
+  html[data-skin="paper"] .d-stamp .stamp-btn,
+  html[data-skin="paper"] .stamp-share-btn,
+  html[data-skin="paper"] .alert-save,
+  html[data-skin="paper"] .loc-geo,
+  html[data-skin="paper"] .loc-go,
+  html[data-skin="paper"] .open-link,
+  html[data-skin="paper"] .state-btn,
+  html[data-skin="paper"] .mp-detail,
+  html[data-skin="paper"] .more,
+  html[data-skin="paper"] .filter-btn.on,
+  html[data-skin="paper"] .filter-btn[aria-expanded="true"] { border: 2px solid #1C1917; box-shadow: 2px 2px 0 #1C1917; }
+  html[data-skin="paper"] .skin-card { background: #F3E9D4; border: 1.5px solid #1C1917; }
+  html[data-skin="paper"] .map-canvas .leaflet-control-zoom,
+  html[data-skin="paper"] .map-zoom button,
+  html[data-skin="paper"] .map-reset-btn { border-radius: 4px; border: 2px solid #1C1917; box-shadow: 2px 2px 0 #1C1917; }
+  html[data-skin="paper"] .skin-card[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #C2410C, 2px 2px 0 #1C1917; }
+
+  /* ---------- 원본 (orig) — 처음 기본 모습 그대로, OS 다크에서도 라이트 유지 ---------- */
+  html[data-skin="orig"] {
+    color-scheme: light;
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #6A7079;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --red: #C62828; --red-bg: #FDECEC;
+    --green: #176B43; --green-bg: #E6F4EC;
+    --amber: #8A5A00; --amber-bg: #FFF3D6;
+    --teal: #0B6E8A; --teal-bg: #E1F3F8;
+    --c-전시: #6D5BD0; --c-박람회: #1F6FB2; --c-축제: #D9552B; --c-공연: #B3398F; --c-팝업: #B8860B; --c-스타: #e11d48; --c-문화행사: #2E7D6B;
+    background: #F6F7F9;
+  }
+  html[data-skin="orig"] body { background: #F6F7F9; color: var(--text); }
+  html[data-skin="orig"] .thumb-cat {
+    color: color-mix(in srgb, var(--c, #555) 72%, #000);
+    background: color-mix(in srgb, var(--c, #555) 14%, var(--card));
+  }
 </style>
 </head>
 <body>
@@ -1133,6 +1362,9 @@
     <button class="icon-btn" id="openAlert" aria-label="내 관심 분야 알림 설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
       <span class="dot"></span>
+    </button>
+    <button class="icon-btn" id="skinBtn" aria-label="스킨 바꾸기" aria-haspopup="dialog" aria-controls="skinOverlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.9-.8 1.9-1.8 0-.6-.2-1-.5-1.5-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7h1.9A4.4 4.4 0 0 0 21 10.3C21 6.2 17 3 12 3z"/><circle cx="7.7" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.4" r="1.1" fill="currentColor" stroke="none"/></svg>
     </button>
   </div>
 
@@ -1476,13 +1708,53 @@
   </div>
 </div>
 
-<!-- 스킨 미리보기 전환 바 — 주소에 ?skin= 이 있을 때만 CSS(html[data-skin])로 보인다 -->
-<nav class="skin-preview-bar" id="skinPreviewBar" aria-label="스킨 미리보기 전환">
-  <button type="button" data-skin-pick="orig" aria-pressed="false">원본</button>
-  <button type="button" data-skin-pick="pink" aria-pressed="false">A 핑크</button>
-  <button type="button" data-skin-pick="editorial" aria-pressed="false">B 미니멀</button>
-  <button type="button" data-skin-pick="dark" aria-pressed="false">C 다크</button>
-</nav>
+<!-- 스킨 선택 시트 — 팔레트 아이콘(#skinBtn)으로 열고, 고르면 localStorage(ev.skin)에 저장 -->
+<div class="overlay" id="skinOverlay" aria-hidden="true">
+  <div class="sheet skin-sheet" role="dialog" aria-modal="true" aria-labelledby="skinTitle">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="skinTitle">스킨</h2>
+      <button type="button" class="sheet-close" id="skinClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="skin-lead">마음에 드는 색을 고르면 다음에 열 때도 그대로 유지돼요.</p>
+    <div class="skin-grid" id="skinGrid" role="group" aria-label="스킨 4종">
+      <button type="button" class="skin-card" data-skin-pick="dark" aria-pressed="false">
+        <span class="skin-prev sp-dark" aria-hidden="true">
+          <span class="sp-card"><span class="sp-thumb"></span><span class="sp-lines"><i></i><i></i></span></span>
+          <span class="sp-chips"><i></i><i></i><i></i></span>
+        </span>
+        <span class="skin-info"><b class="skin-name">다크</b><small class="skin-desc">밤 축제 · 기본</small></span>
+        <span class="skin-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7.4"/></svg></span>
+      </button>
+      <button type="button" class="skin-card" data-skin-pick="pink" aria-pressed="false">
+        <span class="skin-prev sp-pink" aria-hidden="true">
+          <span class="sp-card"><span class="sp-thumb"></span><span class="sp-lines"><i></i><i></i></span></span>
+          <span class="sp-chips"><i></i><i></i><i></i></span>
+        </span>
+        <span class="skin-info"><b class="skin-name">핑크</b><small class="skin-desc">로즈 팝</small></span>
+        <span class="skin-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7.4"/></svg></span>
+      </button>
+      <button type="button" class="skin-card" data-skin-pick="paper" aria-pressed="false">
+        <span class="skin-prev sp-paper" aria-hidden="true">
+          <span class="sp-card"><span class="sp-thumb"></span><span class="sp-lines"><i></i><i></i></span></span>
+          <span class="sp-chips"><i></i><i></i><i></i></span>
+        </span>
+        <span class="skin-info"><b class="skin-name">페이퍼</b><small class="skin-desc">레트로 인쇄</small></span>
+        <span class="skin-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7.4"/></svg></span>
+      </button>
+      <button type="button" class="skin-card" data-skin-pick="orig" aria-pressed="false">
+        <span class="skin-prev sp-orig" aria-hidden="true">
+          <span class="sp-card"><span class="sp-thumb"></span><span class="sp-lines"><i></i><i></i></span></span>
+          <span class="sp-chips"><i></i><i></i><i></i></span>
+        </span>
+        <span class="skin-info"><b class="skin-name">원본</b><small class="skin-desc">처음 그대로</small></span>
+        <span class="skin-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7.4"/></svg></span>
+      </button>
+    </div>
+  </div>
+</div>
 
 <script src="./vendor/leaflet.js"></script>
 <script src="./vendor/leaflet.markercluster.js"></script>
@@ -3593,9 +3865,19 @@
   function prefersDark() {
     try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; }
   }
+  // 스킨이 정한 밝기 — dark 는 OS 와 무관하게 다크 타일, pink·paper·orig 는 라이트 타일. 스킨 속성이 없으면 OS 모드.
+  function skinDark() {
+    try {
+      const s = document.documentElement ? document.documentElement.getAttribute('data-skin') : '';
+      if (s === 'dark') return true;
+      if (s === 'pink' || s === 'paper' || s === 'orig') return false;
+    } catch (e) {}
+    return null;
+  }
+  function themeIsDark() { const sd = skinDark(); return sd === null ? prefersDark() : sd; }
   // 이 테마의 기본 타일 종류와, 실패했을 때 대신 쓸 제공자 타일.
-  function mapTileKind() { return prefersDark() ? 'esri-dark' : 'osm'; }
-  function mapFallbackKind() { return prefersDark() ? 'osm' : 'esri-street'; }
+  function mapTileKind() { return themeIsDark() ? 'esri-dark' : 'osm'; }
+  function mapFallbackKind() { return themeIsDark() ? 'osm' : 'esri-street'; }
   function mapTileLayer(kind) {
     if (kind === 'esri-dark') return L.tileLayer(TILE_ESRI_DARK, { maxZoom: 18, attribution: ATTR_MAP });
     if (kind === 'esri-street') return L.tileLayer(TILE_ESRI_STREET, { maxZoom: 18, attribution: ATTR_MAP });
@@ -3617,6 +3899,11 @@
     });
     layer.addTo(map);
     mapState.tile = layer;
+  }
+
+  // 스킨을 바꾸면 지도 타일도 그 밝기에 맞춰 즉시 교체한다(dark→다크 타일, pink·paper·orig→라이트 타일).
+  if (typeof window !== 'undefined') {
+    window.__onSkinChange = function () { if (mapState.map) mapAttachTiles(mapTileKind()); };
   }
   function ensureLeafletMap() {
     if (mapState.map) return true;
@@ -4271,7 +4558,7 @@
     }
     if (e.target.closest('#detailClose') || e.target.closest('#dCloseBottom')) { closeOverlays(); return; }
     if (e.target.closest('#alertClose') || e.target.closest('#alertDone')) { closeOverlays(); return; }
-    if (e.target.id === 'detailOverlay' || e.target.id === 'alertOverlay' || e.target.id === 'calendarOverlay' || e.target.id === 'locOverlay' || e.target.id === 'stampOverlay') { closeOverlays(); return; }
+    if (e.target.id === 'detailOverlay' || e.target.id === 'alertOverlay' || e.target.id === 'calendarOverlay' || e.target.id === 'locOverlay' || e.target.id === 'stampOverlay' || e.target.id === 'skinOverlay') { closeOverlays(); return; }
     if (e.target.closest('#calClose')) { closeOverlays(); return; }
     if (e.target.closest('#calPrev')) { shiftCalMonth(-1); return; }
     if (e.target.closest('#calNext')) { shiftCalMonth(1); return; }
@@ -4284,6 +4571,14 @@
     if (dchip) { setDateMode(dchip.dataset.mode); return; }
     if (e.target.closest('#dateBadge')) { setDateMode('all'); return; }
     if (e.target.closest('#datePick')) { openCalendar(); return; }
+    if (e.target.closest('#skinBtn')) { if (window.EvSkin && window.EvSkin.sync) window.EvSkin.sync(); openOverlay('skinOverlay'); return; }
+    if (e.target.closest('#skinClose')) { closeOverlays(); return; }
+    const skinPickEl = e.target.closest('[data-skin-pick]');
+    if (skinPickEl) {
+      const pickedSkin = skinPickEl.getAttribute('data-skin-pick');
+      if (window.EvSkin) window.EvSkin.set(pickedSkin, { save: true, cleanUrl: true });
+      return;
+    }
     if (e.target.closest('#openAlert') || e.target.closest('#openAlert2')) { renderAlertSheet(); openOverlay('alertOverlay'); return; }
     if (e.target.closest('#moreBtn')) { state.shown += PAGE; renderList(); return; }
     if (e.target.closest('#resetFilters')) { resetAllFilters(); return; }
