@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2027-01-02T09:03:23+09:00",
+  "updatedAt": "2027-01-02T09:19:38+09:00",
   "model": "gemini-3.5-flash-lite",
   "source": "뉴스 검증(자동)",
-  "count": 8,
+  "count": 9,
   "items": [
     {
       "id": "rss-bb7576a6e6",
@@ -14,18 +14,39 @@
       "endDate": "2027-01-10",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://www.fashionbiz.co.kr/images/articleImg/mainImg/1798593400504-[APR]%20Y-3,%20%EB%A1%AF%EB%8D%B0%EB%B0%B1%ED%99%94%EC%A0%90%20%EC%97%90%EB%B9%84%EB%89%B4%EC%97%98%20%EC%9E%A0%EC%8B%A4%EC%A0%90%EC%97%90%20%EC%9E%A5%EA%B8%B0%20%ED%8C%9D%EC%97%85%20%EB%A7%A4%EC%9E%A5%20%EC%98%A4%ED%94%88%20(1).jpg",
       "officialUrl": "https://fashionbiz.co.kr/article/232203",
       "link": "https://fashionbiz.co.kr/article/232203",
       "source": "뉴스 검증(자동)",
       "lat": 37.512938,
       "lng": 127.101529,
       "address": "서울특별시 송파구 올림픽로 300",
-      "genre": "팝업스토어"
+      "genre": "팝업스토어",
+      "description": "글로벌 하이엔드 스포츠웨어 브랜드 와이쓰리(Y-3)가 롯데백화점 에비뉴엘 잠실점 2층에 장기 팝업 매장을 오픈했다. 이번 팝업에서는 2027년 봄·여름 컬렉션을 비롯해 아디오스 프로 5, 스탠 스미스 SQ 등 다채로운 아이템을 만나볼 수 있다."
+    },
+    {
+      "id": "rss-c4d3727135",
+      "title": "청월당 성수 사주 팝업 달빛서원",
+      "category": "팝업",
+      "region": "서울",
+      "venue": "노바포탈",
+      "startDate": "2026-12-31",
+      "endDate": "2027-01-03",
+      "priceText": "요금 정보 없음",
+      "isFree": null,
+      "imageUrl": "https://cdn.enewstoday.co.kr/news/thumbnail/202612/2507387_1356021_5127_v150.jpg",
+      "officialUrl": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2507387",
+      "link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2507387",
+      "source": "뉴스 검증(자동)",
+      "lat": 37.5665,
+      "lng": 126.978,
+      "address": "서울특별시 성동구 성수역 인근",
+      "genre": "팝업스토어",
+      "description": "로켓AI가 성수동 노바포탈에서 조선 시대 서원을 모티프로 한 운세박람회 형식의 오프라인 체험형 팝업스토어 '달빛서원'을 연다. 새해 운세 체험과 사주 풀이, 복주머니 제작, 굿즈존 및 포토존 등 다양한 프로그램을 운영한다."
     },
     {
       "id": "rss-983ce4ec2f",
-      "title": "T1 x OHTNYC 콜라보 팝업스토어",
+      "title": "T1 x OHTNYC 콜라보 팝업",
       "category": "팝업",
       "region": "서울",
       "venue": "더현대 서울",
@@ -33,14 +54,15 @@
       "endDate": "2027-01-06",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://image.xportsnews.com/contents/images/upload/article/2026/1230/1798596545346065.webp",
       "officialUrl": "https://www.xportsnews.com/article/2233554",
       "link": "https://www.xportsnews.com/article/2233554",
       "source": "뉴스 검증(자동)",
       "lat": 37.525964,
       "lng": 126.928418,
       "address": "서울특별시 영등포구 여의대로 108",
-      "genre": "팝업스토어"
+      "genre": "팝업스토어",
+      "description": "글로벌 e스포츠 구단 T1과 패션 브랜드 OHTNYC의 협업 컬렉션 'STARBOUND' 출시 기념 팝업스토어다. 저지, 후디, 아우터, 모자 등 의류 및 선수별 펜던트 등 주얼리 라인업을 선보인다."
     },
     {
       "id": "rss-29e101c3da",
@@ -52,18 +74,20 @@
       "endDate": "2027-01-03",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://cdn.topstarnews.net/news/photo/202612/16311957_2129814_5810_crop.jpg",
       "officialUrl": "https://www.topstarnews.net/news/articleView.html?idxno=16311957",
       "link": "https://www.topstarnews.net/news/articleView.html?idxno=16311957",
       "source": "뉴스 검증(자동)",
       "lat": 37.655006,
       "lng": 127.06106,
-      "address": "서울특별시 노원구 상계2동 동일로",
-      "genre": "무대인사"
+      "address": "서울특별시 노원구 동일로",
+      "genre": "무대인사",
+      "cast": "레드, 실버",
+      "description": "영화 '앵그리버드 3: 버드 아일랜드를 지켜라!' 개봉 2주차 무대인사가 진행된다. 레드와 실버가 극장을 찾아 관객들을 만날 예정이다."
     },
     {
       "id": "rss-0d9c5c5719",
-      "title": "렉스턴 PHEV 팝업스토어",
+      "title": "KGM 렉스턴 PHEV 팝업스토어",
       "category": "팝업",
       "region": "경기",
       "venue": "스타필드 하남",
@@ -71,18 +95,19 @@
       "endDate": "2027-02-07",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://cdn.specialtimes.co.kr/news/thumbnail/202701/504598_483609_649_v150.jpg",
       "officialUrl": "https://www.specialtimes.co.kr/news/articleView.html?idxno=504598",
       "link": "https://www.specialtimes.co.kr/news/articleView.html?idxno=504598",
       "source": "뉴스 검증(자동)",
       "lat": 37.545445,
       "lng": 127.224057,
-      "address": "경기도 하남시 신장2동 신장동 미사대로 750",
-      "genre": "팝업스토어"
+      "address": "경기도 하남시 미사대로 750",
+      "genre": "팝업스토어",
+      "description": "KGM이 렉스턴 PHEV 차세대 패밀리 SUV의 고객 접점을 확대하기 위해 마련한 체험형 팝업스토어다. 차량 관람과 구매 상담을 진행할 수 있으며 NFC 기술을 활용한 디지털 도슨트 프로그램과 신년 포춘쿠키 증정 이벤트가 운영된다."
     },
     {
       "id": "rss-7dd610b840",
-      "title": "포켓몬 포코피아 판교점 팝업스토어",
+      "title": "포켓몬 포코피아 팝업스토어 판교점",
       "category": "팝업",
       "region": "경기",
       "venue": "현대백화점 판교점",
@@ -90,14 +115,15 @@
       "endDate": "2027-01-14",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://www.consumernews.co.kr/news/thumbnail/202612/771570_323399_5533_v150.jpg",
       "officialUrl": "https://www.consumernews.co.kr/news/articleView.html?idxno=771570",
       "link": "https://www.consumernews.co.kr/news/articleView.html?idxno=771570",
       "source": "뉴스 검증(자동)",
       "lat": 37.3928,
       "lng": 127.111991,
-      "address": "경기도 성남시 분당구 판교 백현동 판교역로146번길 20",
-      "genre": "팝업스토어"
+      "address": "경기도 성남시 분당구 판교역로146번길 20",
+      "genre": "팝업스토어",
+      "description": "현대백화점 판교점에서 열리는 포켓몬 포코피아 팝업스토어에서 공식 굿즈를 할인 판매한다. 모형 자동차, 캐릭터 상품, 디저트 등 다양한 상품을 만나볼 수 있다."
     },
     {
       "id": "rss-cd34c5532d",
@@ -109,14 +135,16 @@
       "endDate": "2027-01-17",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://talkimg.imbc.com/TVianUpload/tvian/TViews/image/2026/12/24/bbdd7325-0fa2-4b12-bdbe-6c6bbc3fc4cb.jpg",
       "officialUrl": "https://enews.imbc.com/News/ViewAmp/529252",
       "link": "https://enews.imbc.com/News/ViewAmp/529252",
       "source": "뉴스 검증(자동)",
-      "lat": 35.1796,
-      "lng": 129.0756,
-      "address": "",
-      "genre": "무대인사"
+      "lat": 35.0973,
+      "lng": 129.03637,
+      "address": "부산광역시 중구 중앙대로 2",
+      "genre": "무대인사",
+      "cast": "류승룡, 박해준, 옹성우, 이상희, 김지현",
+      "description": "영화 정가네 개봉을 맞아 주연 배우들과 감독이 부산, 대구, 서울 주요 극장을 찾아 관객들과 직접 만나는 무대인사를 진행한다."
     },
     {
       "id": "rss-78ddab35e1",
@@ -128,14 +156,15 @@
       "endDate": "2027-01-20",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://pds.joongang.co.kr/news/component/joongang_sunday/202612/31/afe9a6db-7a2f-4280-bacd-e4185d0010cd.jpg",
       "officialUrl": "https://www.joongang.co.kr/article/25492341",
       "link": "https://www.joongang.co.kr/article/25492341",
       "source": "뉴스 검증(자동)",
       "lat": 37.525964,
       "lng": 126.928418,
-      "address": "서울특별시 영등포구 여의대로 108",
-      "genre": "팝업스토어"
+      "address": "서울 영등포구 여의대로 108",
+      "genre": "팝업스토어",
+      "description": "프리미엄 헤어케어 브랜드 카푸네가 더현대 서울 지하 2층 비클린에서 두 번째 팝업스토어를 연다. 바이어스 샴푸와 클리닉 트리트먼트, 인핸서 헤어토닉, 애프터글로우 퍼퓸 헤어오일 등 대표 제품 4종을 직접 체험하고 구매할 수 있다."
     },
     {
       "id": "rss-6d243f251b",
@@ -147,14 +176,16 @@
       "endDate": "2027-01-30",
       "priceText": "요금 정보 없음",
       "isFree": null,
-      "imageUrl": "",
+      "imageUrl": "https://cdn.artkoreatv.com/news/thumbnail/202701/106312_342480_127_v150.jpg",
       "officialUrl": "https://www.artkoreatv.com/news/articleView.html?idxno=106312",
       "link": "https://www.artkoreatv.com/news/articleView.html?idxno=106312",
       "source": "뉴스 검증(자동)",
       "lat": 37.557275,
       "lng": 126.92382,
       "address": "서울특별시 마포구 양화로 160",
-      "genre": "팬미팅"
+      "genre": "팬미팅",
+      "cast": "케이",
+      "description": "가수 겸 뮤지컬 배우 케이가 4년 만에 개최하는 단독 팬미팅이다. 무대와 객석의 거리를 좁힌 밀착형 공연으로 다채로운 라이브 무대와 코너를 선보인다."
     }
   ]
 }

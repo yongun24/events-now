@@ -1249,7 +1249,28 @@ check("gemini gate: 지어내기·모호한 14종 판정을 모두 탈락시킨�
 _tr = _gmod.check_gate({**_ok_res, "venue": "롯데시네마 광복 등 전국 주요 극장", "region": "부산"}, _cand, _today)
 check("gemini gate: '… 등 전국 주요 극장' 꼬리를 잘라 대표 장소만 남긴다",
       _tr[0] is True and _tr[2]["venue"] == "롯데시네마 광복" and _tr[2]["region"] == "부산", _tr)
+_oe = _gmod.check_gate({**_ok_res, "venue": "롯데시네마 노원 외"}, _cand, _today)
+check("gemini gate: '롯데시네마 노원 외' 꼬리 제거(단 '해외' 같은 낱말은 건드리지 않는다)",
+      _oe[0] is True and _oe[2]["venue"] == "롯데시네마 노원", _oe)
+check("gemini gate: 출연·소개·가격·시간을 필드로 옮긴다(가격 '무료' → isFree=true, '전석 8만원' → false)",
+      _gmod.check_gate({**_ok_res, "cast": "레드, 실버", "description": "소개", "price": "무료", "hours": "14:00"}, _cand, _today)[2]["isFree"] is True
+      and _gmod.check_gate({**_ok_res, "price": "전석 88,000원"}, _cand, _today)[2]["isFree"] is False
+      and _gmod.check_gate({**_ok_res, "price": ""}, _cand, _today)[2]["isFree"] is None)
+check("gemini pipeline: 응답 스키마에 cast·description·price·hours 포함",
+      all(k in _gmod.RESPONSE_SCHEMA["properties"] and k in _gmod.RESPONSE_SCHEMA["required"] for k in ("cast", "description", "price", "hours")))
+check("gemini pipeline: og:image 추출(https만·로고/기본이미지 제외) → imageUrl",
+      _gmod.extract_og_image('<meta property="og:image" content="https://img.example.com/a.jpg">') == "https://img.example.com/a.jpg"
+      and _gmod.extract_og_image('<meta property="og:image" content="http://img.example.com/a.jpg">') == ""
+      and _gmod.extract_og_image('<meta property="og:image" content="https://x.com/logo_default.png">') == "")
 
+_auto_star = [it for it in _auto["items"] if it["category"] == "스타"]
+check("auto_rss_events.json: 스타 %d건 모두 출연진(cast)·소개(description)·대표 사진(og:image)을 갖췄다" % len(_auto_star),
+      len(_auto_star) >= 1 and all(it.get("cast") and it.get("description") and str(it.get("imageUrl", "")).startswith("https://") for it in _auto_star),
+      [(it.get("title"), it.get("cast"), bool(it.get("description")), it.get("imageUrl", "")[:40]) for it in _auto_star])
+check("auto_rss_events.json: 검증 항목마다 기사 og:image(https) 대표 사진·소개·가격/시간 필드가 있다",
+      all(str(it.get("imageUrl", "")).startswith("https://") and it.get("description") for it in _auto["items"])
+      and all((it.get("priceText") or "") and "isFree" in it for it in _auto["items"]),
+      [(it.get("title"), it.get("priceText"), it.get("timeText")) for it in _auto["items"]])
 check("auto_rss_events.json: %d건 — id(rss-해시)·제목·분류(팝업/스타)·날짜·장소·좌표·원문 링크·출처 충족" % len(_auto["items"]),
       _auto["count"] == len(_auto["items"]) and all(
           str(it.get("id", "")).startswith("rss-") and it.get("title") and it.get("category") in ("팝업", "스타")

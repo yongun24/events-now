@@ -119,6 +119,9 @@ REGION_CENTER = {
 # ------------------------------------------------------------------ 내장 주요 장소 사전
 # (키워드들, 표시 이름, 위도, 경도, 주소) — 2027-01 Nominatim(EventsNowGeocoder/1.0)으로 확인한 좌표
 VENUE_DICT = [
+    (("더현대 대구", "더현대대구"), "더현대 대구", 35.866678, 128.590601, "대구광역시 중구 달구벌대로 2077"),
+    (("현대백화점 판교점", "현대백화점판교점", "판교점"), "현대백화점 판교점", 37.392800, 127.111991,
+     "경기도 성남시 분당구 판교역로146번길 20"),
     (("더현대 서울", "더현대서울", "더 현대 서울", "더현대"), "더현대 서울", 37.525964, 126.928418,
      "서울특별시 영등포구 여의대로 108"),
     (("롯데월드몰",), "롯데월드몰", 37.513742, 127.104247, "서울특별시 송파구 올림픽로 300"),
@@ -158,6 +161,9 @@ VENUE_DICT = [
     (("예스24 라이브홀", "yes24 라이브홀", "yes24라이브홀"), "예스24 라이브홀", 37.545752, 127.107998,
      "서울특별시 광진구 구천면로 20"),
     (("장충체육관",), "장충체육관", 37.559047, 127.005802, "서울특별시 중구 동호로 241"),
+    (("롯데시네마 광복",), "롯데시네마 광복(부산 중구)", 35.097300, 129.036370, "부산광역시 중구 중앙대로 2"),
+    (("롯데시네마 노원",), "롯데시네마 노원", 37.655006, 127.061060, "서울특별시 노원구 동일로"),
+    (("스타필드 하남",), "스타필드 하남", 37.545445, 127.224057, "경기도 하남시 미사대로 750"),
     (("at센터", "aT센터"), "aT센터", 37.468370, 127.039053, "서울특별시 서초구 강남대로 517"),
     (("건대입구", "커먼그라운드", "건대"), "건대입구", 37.5404, 127.0694, "서울특별시 광진구 아차산로 243"),
     (("강남역", "강남"), "강남역", 37.4979, 127.0276, "서울특별시 강남구 강남대로 396"),
@@ -231,6 +237,8 @@ def clean_event_title(s):
     t = t.strip(" \"'“”‘’「」『』")
     t = re.sub(r"\.{2,}|…+", "", t).strip()
     t = re.sub(r"^(?:\[[^\]]{1,20}\]\s*)+", "", t).strip()
+    # 작은따옴표·큰따옴표가 제목 안에 남으면(“'리틀 플래닛”처럼 한쪽만 지워진 경우 포함) 지우고 공백을 정리한다
+    t = re.sub(r"[\"'“”‘’「」『』]", " ", t)
     return clean_ws(t)
 
 
@@ -350,8 +358,42 @@ def _strip_tags_to_text(fragment):
     return clean_ws(t)
 
 
+_META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.I)
+_META_ATTR_RE = re.compile(r"([a-zA-Z:_-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)')")
+_IMG_BAD_WORDS = ("logo", "favicon", "noimage", "no_image", "no-img", "default", "blank", "og_default",
+                  "sns_default", "common_img", "common/img", "icon_")
+
+
+def extract_og_image(page):
+    """기사 HTML 의 og:image(또는 twitter:image) 중 https:// 로 시작하는 대표 사진 URL 하나.
+    언론사 로고·기본 썸네일·비트맵이 아닌 값은 버린다."""
+    candidates = []
+    for tag in _META_TAG_RE.findall(page or ""):
+        attrs = {}
+        for m in _META_ATTR_RE.finditer(tag):
+            attrs[m.group(1).lower()] = html_mod.unescape(m.group(2) if m.group(2) is not None else m.group(3) or "")
+        key = (attrs.get("property") or attrs.get("name") or "").lower()
+        if key in ("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src"):
+            content = clean_ws(attrs.get("content", ""))
+            if content:
+                candidates.append((key.startswith("og:image"), content))
+    candidates.sort(key=lambda x: 0 if x[0] else 1)
+    for _, url in candidates:
+        if not url.startswith("https://"):
+            continue
+        low = url.lower()
+        if ".svg" in low or low.endswith(".ico"):
+            continue
+        if any(w in low for w in _IMG_BAD_WORDS):
+            continue
+        if len(url) > 500:
+            continue
+        return url
+    return ""
+
+
 def fetch_article(url, timeout=TIMEOUT_ARTICLE):
-    """원문 기사 페이지에서 제목·요약·본문을 뽑는다. 실패하면 None."""
+    """원문 기사 페이지에서 제목·요약·본문·대표 이미지(og:image)를 뽑는다. 실패하면 None."""
     if not url or not url.startswith("http"):
         return None
     try:
@@ -390,7 +432,8 @@ def fetch_article(url, timeout=TIMEOUT_ARTICLE):
         body = clean_ws(body)[:MAX_BODY_CHARS]
         if not body and not meta_desc:
             return None
-        return {"title": page_title[:200], "description": meta_desc[:500], "text": body}
+        return {"title": page_title[:200], "description": meta_desc[:500], "text": body,
+                "image": extract_og_image(page)}
     except Exception as e:  # noqa: BLE001
         print("    [warn] 기사 본문 fetch 실패: %s" % e)
         return None
@@ -408,14 +451,19 @@ SYSTEM_PROMPT = """너는 '지금 행사' 앱의 행사 검증 담당 편집자�
 5. genre: category 가 "팝업"이면 "팝업스토어". "스타"이면 기사에 맞는 팬미팅 / 무대인사 / 팬사인회 / 쇼케이스 / 포토월 / 제작발표회 중 하나.
 6. title: 앱에 보여 줄 깔끔한 행사명. 브랜드·아티스트·행사 성격이 드러나게 20자 안팎으로. 기사 제목을 그대로 옮기지 말고 따옴표·말줄임(...)·언론사명·"개최 확정" 같은 기사체를 뺀다. 예: "젠틀몬스터 더현대 팝업", "케이 단독 팬미팅 리틀 플래닛".
 7. startDate/endDate: 기사에 날짜가 명시되면 YYYY-MM-DD. 하루짜리면 startDate=endDate. 월·일만 있고 연도가 없으면 발행일과 오늘 날짜를 참고해 가장 가까운 연도를 고른다(오늘 이후로 진행 중이거나 예정인 날짜). 날짜가 기사에 없으면 빈 문자열 ""로 두고 confidence 를 medium 이하로.
-8. venue: 특정 건물·몰·공연장 이름(예: "더현대 서울", "롯데 에비뉴엘 잠실점", "CGV 용산아이파크몰", "고척스카이돔", "홍대 H-STAGE"). 기사에 구체적 장소가 없으면 "서울" 같은 지역명만 쓰지 말고 빈 문자열 ""로 두고 confidence 를 medium 이하로.
+8. venue: 특정 건물·몰·공연장의 정식 이름(브랜드·지점명을 함께. 예: "더현대 서울", "롯데백화점 에비뉴엘 잠실점", "현대백화점 판교점", "롯데시네마 노원", "홍대 H-STAGE"). 기사에 구체적 장소가 없으면 "서울" 같은 지역명만 쓰지 말고 빈 문자열 ""로 두고 confidence 를 medium 이하로.
 9. region: "서울","경기","인천","부산","대구","대전","광주","울산","세종","강원","충북","충남","전북","전남","경북","경남","제주" 중 하나.
 10. address: 기사에 도로명·지번 주소가 있으면 그대로, 없으면 "".
 11. confidence:
     - "high": 기사에 행사 개최 사실 + 구체적 장소(건물·몰·공연장) + 날짜(기간 또는 단일 일자)가 모두 명시되어 있고, 오늘 이후(진행 중 포함)에 열리는 것이 분명함.
     - "medium": 셋 중 하나가 기사에 없거나 약간의 추론이 필요.
     - "low": 날짜·장소를 추정해야 하거나 행사 개최가 확정적이지 않음.
-12. reason: 판단 근거를 한국어 한 줄(60자 이내)로. 통과(high)면 기사에서 확인한 날짜·장소를 함께 적는다."""
+12. reason: 판단 근거를 한국어 한 줄(60자 이내)로. 통과(high)면 기사에서 확인한 날짜·장소를 함께 적는다.
+13. cast: 기사에 적힌 출연자·배우·가수·아티스트 명단만 "이름, 이름" 형식으로(예: "류승룡, 박해준, 옹성우", "러블리즈 케이", "레드, 실버"). 기사에 없으면 "".
+14. description: 행사 핵심 소개 2~3문장. 기사에 있는 사실만 쓴다(무엇을·어디서·언제·무엇을 하는지). "~라고 밝혔다" 같은 기사체·광고 문구·구독 유도는 빼고 앱 상세에 어울리는 담백한 문장으로. 기사에 내용이 없으면 "".
+15. price: 입장료·티켓 가격이 기사에 있으면 그대로 적는다(예: "전석 88,000원", "1일권 15,000원", "무료"). 없으면 "".
+16. hours: 운영·공연 시간이 기사에 있으면 그대로 적는다(예: "18:00", "11:00~20:00", "매일 10:30~20:00"). 없으면 "".
+"""
 
 RESPONSE_SCHEMA = {
     "type": "OBJECT",
@@ -432,11 +480,17 @@ RESPONSE_SCHEMA = {
         "genre": {"type": "STRING", "description": "팝업스토어/팬미팅/무대인사/팬사인회/쇼케이스/포토월/제작발표회"},
         "confidence": {"type": "STRING", "enum": ["high", "medium", "low"]},
         "reason": {"type": "STRING", "description": "근거 한 줄(한국어, 60자 이내)"},
+        "cast": {"type": "STRING", "description": "출연자·배우·가수·아티스트 명단(기사에 있을 때만), 없으면 빈 문자열"},
+        "description": {"type": "STRING", "description": "행사 핵심 소개 2~3문장(기사 사실만), 없으면 빈 문자열"},
+        "price": {"type": "STRING", "description": "입장료·티켓 가격(기사에 있을 때만), 없으면 빈 문자열"},
+        "hours": {"type": "STRING", "description": "운영·공연 시간(기사에 있을 때만), 없으면 빈 문자열"},
     },
     "required": ["isRealEvent", "isDomesticKorea", "category", "title", "startDate", "endDate",
-                 "venue", "region", "address", "genre", "confidence", "reason"],
+                 "venue", "region", "address", "genre", "confidence", "reason",
+                 "cast", "description", "price", "hours"],
     "propertyOrdering": ["isRealEvent", "isDomesticKorea", "category", "title", "startDate", "endDate",
-                         "venue", "region", "address", "genre", "confidence", "reason"],
+                         "venue", "region", "address", "genre", "confidence", "reason",
+                         "cast", "description", "price", "hours"],
 }
 
 
@@ -685,8 +739,9 @@ def check_gate(res, cand, today):
     if sd > max_day:
         return False, "너무 먼 일정(%s)" % sd, None
     venue = clean_ws(res.get("venue", ""))
-    # '롯데시네마 광복 등 전국 주요 극장' 같은 꼬리는 잘라 대표 장소만 남긴다
+    # '롯데시네마 광복 등 전국 주요 극장', '스타필드 하남 외' 같은 꼬리는 잘라 대표 장소만 남긴다
     venue = re.split(r"\s+등(?:\s|$)", venue)[0].strip(" ,;/")
+    venue = re.sub(r"\s+외(?:\s*\d+\s*개소)?$", "", venue).strip(" ,;/")
     if _is_vague_venue(venue):
         return False, "장소 모호(%s)" % (venue or "빈 값"), None
     title = clean_event_title(res.get("title", ""))
@@ -704,6 +759,15 @@ def check_gate(res, cand, today):
     if len(address) > 120:
         address = address[:120].rstrip()
     reason = clean_ws(res.get("reason", ""))[:160]
+    # 출연자·소개·가격·시간 — 기사에 실제로 적힌 것만(없으면 "")
+    cast = clean_ws(res.get("cast", ""))[:120]
+    description = clean_ws(res.get("description", ""))[:600]
+    price = clean_ws(res.get("price", ""))[:60]
+    hours = clean_ws(res.get("hours", ""))[:60]
+    if price:
+        is_free = True if ("무료" in price and not re.search(r"\d", price)) else False
+    else:
+        is_free = None
     return True, "", {
         "title": title,
         "category": cat,
@@ -715,16 +779,84 @@ def check_gate(res, cand, today):
         "address": address,
         "confidence": conf,
         "reason": reason,
+        "cast": cast,
+        "description": description,
+        "price": price,
+        "hours": hours,
+        "isFree": is_free,
     }
 
 
+# ------------------------------------------------------------------ 4-b) 본문 대조(지어내기 0%)
+def _digits(s):
+    return re.sub(r"[^0-9]", "", s or "")
+
+
+def _flat(s):
+    return re.sub(r"[\s\"'“”‘’「」『』,·／/]+", "", str(s or ""))
+
+
+def sanitize_extras(fields, text):
+    """Gemini 가 뽑은 가격·시간·출연자를 기사 본문과 대조해 본문에 없는 값은 버린다(지어내기 0%)."""
+    body = text or ""
+    flat_body = _flat(body)
+    notes = []
+
+    price = fields.get("price") or ""
+    if price:
+        ok = False
+        if "무료" in price:
+            ok = ("무료" in body) or ("free" in body.lower())
+        nd = _digits(price)
+        if not ok and nd:
+            ok = nd in _digits(body) or _flat(price) in flat_body
+        if not ok:
+            notes.append("가격 '%s' 본문에 없음" % price)
+            fields["price"] = ""
+            fields["isFree"] = None
+
+    hours = fields.get("hours") or ""
+    if hours:
+        tokens = [t for t in re.split(r"[,~/·]|부터|까지", hours) if _digits(t) or "시" in t]
+        ok = False
+        for t in tokens:
+            t = t.strip()
+            if not t:
+                continue
+            if _flat(t) in flat_body:
+                ok = True
+                break
+            nd = _digits(t)
+            if nd and nd in _digits(body):
+                ok = True
+                break
+        if not ok and tokens:
+            notes.append("시간 '%s' 본문에 없음" % hours)
+            fields["hours"] = ""
+
+    cast = fields.get("cast") or ""
+    if cast:
+        names = [n.strip() for n in re.split(r"[,·/、]", cast) if len(n.strip()) >= 2]
+        kept = [n for n in names if _flat(n) in flat_body]
+        dropped = [n for n in names if n not in kept]
+        if dropped:
+            notes.append("출연 '%s' 본문에 없음" % ", ".join(dropped))
+        fields["cast"] = ", ".join(kept)
+    return notes
+
+
 # ------------------------------------------------------------------ 5) 좌표 보강
-def match_venue_dict(venue):
+def match_venue_dict(venue, region=""):
+    """내장 장소 사전 매칭. 지역이 다르면 다른 동명 매장으로 오인하지 않는다
+    (예: '더현대 대구' 를 '더현대 서울' 좌표로 잡지 않는다)."""
     n = norm_key(venue)
     if not n:
         return None
     best = None
     for keys, name, lat, lng, addr in VENUE_DICT:
+        dict_region = _norm_region("", "", addr)
+        if region in REGIONS and dict_region in REGIONS and dict_region != region:
+            continue
         for k in keys:
             nk = norm_key(k)
             if nk and nk in n:
@@ -749,7 +881,7 @@ def _addr_from_display(dn, venue):
 
 def geocode(venue, region, cache, state):
     """venue+region → {lat, lng, address, geoSource}. 내장 사전 → Nominatim(캐시·1초 간격) → 지역 중심."""
-    hit = match_venue_dict(venue)
+    hit = match_venue_dict(venue, region)
     if hit:
         return hit
     geo = cache.setdefault("geo", {})
@@ -794,6 +926,10 @@ def geocode(venue, region, cache, state):
 # ------------------------------------------------------------------ auto_rss_events.json
 def event_from_cache_item(it):
     url = it.get("articleUrl") or it.get("link") or ""
+    price = it.get("price") or ""
+    is_free = it.get("isFree")
+    if is_free is None and price:
+        is_free = True if ("무료" in price and not re.search(r"\d", price)) else False
     ev = {
         "id": it["id"],
         "title": it["title"],
@@ -802,9 +938,9 @@ def event_from_cache_item(it):
         "venue": it["venue"],
         "startDate": it["startDate"],
         "endDate": it["endDate"],
-        "priceText": "요금 정보 없음",
-        "isFree": None,
-        "imageUrl": "",
+        "priceText": price or "요금 정보 없음",
+        "isFree": is_free,
+        "imageUrl": it.get("imageUrl") or "",
         "officialUrl": url,
         "link": url,
         "source": AUTO_SOURCE,
@@ -814,6 +950,12 @@ def event_from_cache_item(it):
     }
     if it.get("genre"):
         ev["genre"] = it["genre"]
+    if it.get("hours"):
+        ev["timeText"] = it["hours"]
+    if it.get("cast"):
+        ev["cast"] = it["cast"]
+    if it.get("description"):
+        ev["description"] = it["description"]
     return ev
 
 
@@ -1061,10 +1203,11 @@ def merge_into_events(today, verbose=True):
 
 
 # ------------------------------------------------------------------ 후보 선택
-def pick_candidates(cands, cache, limit):
+def pick_candidates(cands, cache, limit, priority_keys=None):
     items = cands.get("items") or []
     known = cache.get("items", {})
     fresh = []
+    seen_links = set()
     for it in items:
         if not isinstance(it, dict):
             continue
@@ -1073,11 +1216,18 @@ def pick_candidates(cands, cache, limit):
         link = it.get("link") or ""
         if not link or not it.get("title"):
             continue
-        if link_key(link) in known:
+        lk = link_key(link)
+        if lk in known or lk in seen_links:
             continue
+        seen_links.add(lk)
         fresh.append(it)
     # articleCount 높은 순 → 최신순
     fresh.sort(key=lambda it: (int(it.get("articleCount") or 1), str(it.get("publishedAt") or "")), reverse=True)
+    if priority_keys:
+        # --reverify: 기존 통과 항목을 먼저 처리하고, 남는 자리는 새 후보로 채운다
+        first = [it for it in fresh if link_key(it.get("link")) in priority_keys]
+        rest = [it for it in fresh if link_key(it.get("link")) not in priority_keys]
+        fresh = first + rest
     return fresh[:max(0, limit)]
 
 
@@ -1114,6 +1264,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="지금 행사 — RSS 후보 기사 Gemini 무인 자동 검증")
     ap.add_argument("--limit", type=int, default=MAX_NEW_PER_RUN, help="이번 실행에서 새로 검증할 최대 후보 수 (기본 15)")
     ap.add_argument("--merge-events", action="store_true", help="검증 결과를 docs/events.json 에 바로 병합")
+    ap.add_argument("--reverify", action="store_true",
+                    help="기존 통과(accepted) 항목을 새 프롬프트·새 스키마로 다시 검증한다(--limit 안에서 우선 처리)")
     ap.add_argument("--verbose", action="store_true", help="후보별 상세 로그")
     args = ap.parse_args(argv)
 
@@ -1129,7 +1281,29 @@ def main(argv=None):
                         current=cache.get("model"))
     geo_state = {}
 
-    picks = pick_candidates(cands, cache, min(args.limit, MAX_NEW_PER_RUN))
+    priority_keys = set()
+    prev_accepted = {}
+    if args.reverify:
+        # 기존 통과 항목은 지금 후보함에 남아 있지 않을 수 있으므로(후보 창이 갱신됨) 캐시에 적힌
+        # 후보 정보로 가상 후보를 만들어 확실히 다시 검증한다.
+        reverify_cands = []
+        for k, v in list(cache.get("items", {}).items()):
+            if isinstance(v, dict) and v.get("status") == "accepted":
+                priority_keys.add(k)
+                prev_accepted[k] = v
+                cache["items"].pop(k, None)
+                reverify_cands.append({
+                    "kind": v.get("kind"),
+                    "title": v.get("candidateTitle") or v.get("title"),
+                    "source": v.get("sourceName"),
+                    "publishedAt": v.get("publishedAt"),
+                    "link": v.get("link"),
+                    "articleCount": v.get("articleCount") or 1,
+                })
+        cands = {"items": reverify_cands + list(cands.get("items") or [])}
+        print("재검증: 기존 통과 %d건을 새 프롬프트·새 스키마로 다시 검증합니다." % len(priority_keys))
+
+    picks = pick_candidates(cands, cache, min(args.limit, MAX_NEW_PER_RUN), priority_keys=priority_keys)
     total_new = sum(1 for it in (cands.get("items") or []) if it.get("kind") in CANDIDATE_KINDS
                     and it.get("link") and link_key(it.get("link")) not in cache.get("items", {}))
     print("RSS 자동 검증: 후보 %d건(신규 %d건) · 이번 처리 %d건 · 오늘(KST) %s · 캐시 %d건" % (
@@ -1161,7 +1335,9 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001
             print("    [warn] 기사 수집 단계 오류: %s" % e)
         body_len = len((art or {}).get("text") or "")
-        print("    원문: %s (본문 %d자%s)" % (article_url[:90], body_len, "" if body_len else " — 제목만 사용"))
+        og_img = (art or {}).get("image") or ""
+        print("    원문: %s (본문 %d자%s · og:image %s)" % (
+            article_url[:90], body_len, "" if body_len else " — 제목만 사용", (og_img[:70] if og_img else "없음")))
 
         # 3) Gemini 판정
         prompt = build_prompt(cand, art, today)
@@ -1189,6 +1365,7 @@ def main(argv=None):
             "articleCount": cand.get("articleCount") or 1,
             "checkedAt": iso_now(),
             "model": res.get("model"),
+            "imageUrl": og_img,
             "verdict": {
                 "isRealEvent": verdict.get("isRealEvent"),
                 "isDomesticKorea": verdict.get("isDomesticKorea"),
@@ -1201,6 +1378,9 @@ def main(argv=None):
                 "confidence": verdict.get("confidence"),
                 "genre": verdict.get("genre"),
                 "reason": clean_ws(verdict.get("reason", ""))[:160],
+                "cast": clean_ws(verdict.get("cast", ""))[:120],
+                "price": clean_ws(verdict.get("price", ""))[:60],
+                "hours": clean_ws(verdict.get("hours", ""))[:60],
             },
         }
         if not ok:
@@ -1211,6 +1391,30 @@ def main(argv=None):
             continue
 
         # 4) 좌표 보강
+        prev = prev_accepted.get(lk)
+        if prev:
+            # 재검증에서 더 좁은 날짜가 나오면, 기사가 밝힌 넓은 기간(이전 판정)을 유지한다
+            if valid_date(prev.get("startDate")) and valid_date(prev.get("endDate")) \
+                    and prev["startDate"] <= fields["startDate"] and prev["endDate"] >= fields["endDate"] \
+                    and (prev["startDate"], prev["endDate"]) != (fields["startDate"], fields["endDate"]):
+                print("      기간 유지: %s~%s (재검증 %s~%s)" % (prev["startDate"], prev["endDate"],
+                                                       fields["startDate"], fields["endDate"]))
+                fields["startDate"], fields["endDate"] = prev["startDate"], prev["endDate"]
+            if not fields.get("cast") and prev.get("cast"):
+                fields["cast"] = prev["cast"]
+            if not fields.get("description") and prev.get("description"):
+                fields["description"] = prev["description"]
+            if not fields.get("price") and prev.get("price"):
+                fields["price"] = prev["price"]
+                fields["isFree"] = prev.get("isFree")
+            if not fields.get("hours") and prev.get("hours"):
+                fields["hours"] = prev["hours"]
+            if not og_img and prev.get("imageUrl"):
+                og_img = prev["imageUrl"]
+                base_item["imageUrl"] = og_img
+        # 새로 뽑은 가격·시간·출연자가 기사 본문에 실제로 있는지 대조(없으면 버림)
+        for note in sanitize_extras(fields, (art or {}).get("text") or ""):
+            print("      정리: %s → 버림" % note)
         geo = geocode(fields["venue"], fields["region"], cache, geo_state)
         base_item.update(fields)
         base_item.update({
@@ -1229,6 +1433,9 @@ def main(argv=None):
             fields["venue"], fields["region"], base_item["lat"] or 0, base_item["lng"] or 0,
             base_item["geoSource"]))
         print("      근거: %s" % fields["reason"])
+        print("      상세: 출연=%s | 가격=%s | 시간=%s | 사진=%s" % (
+            fields.get("cast") or "-", fields.get("price") or "-", fields.get("hours") or "-",
+            "있음" if og_img else "없음"))
 
     # 모델 상태 저장
     if mstate.current:

@@ -809,6 +809,11 @@ def collect_auto_rss():
         }
         if it.get("genre"):
             row["genre"] = it["genre"]
+        # 출연진·소개·운영시간 — Gemini 가 기사에서 뽑은 값(있을 때만)
+        for k in ("cast", "description", "timeText"):
+            v = it.get(k)
+            if isinstance(v, str) and v.strip():
+                row[k] = v.strip()
         if not row["title"] or not row["venue"]:
             continue
         out.append(row)
