@@ -1578,6 +1578,65 @@ check("stamp: 기록이 없으면 빈 안내 + 공유는 안내 토스트만(다
       and st0.eval(APP + ".shareStampCard()") is False
       and "아직 다녀온 기록이 없어요" in st0.eval("document.getElementById('toast').textContent"))
 
+# ---- 시작일 전 스탬프 잠금(오늘 2027-01-01 기준) ----
+def _lk_ev(**kw):
+    e = {"region": "서울", "venue": "테스트홀", "isFree": True, "source": "TourAPI", "category": "축제", "lat": 37.5, "lng": 127.0}
+    e.update(kw)
+    return e
+
+D_LOCK = {"updatedAt": d["updatedAt"], "totalCount": 3, "sources": {"TourAPI": 3}, "events": [
+    _lk_ev(id="lk-future", title="아직 안 온 겨울 축제", startDate="2027-01-30", endDate="2027-02-10"),
+    _lk_ev(id="lk-today", title="오늘 시작하는 전시", category="전시", startDate="2027-01-01", endDate="2027-01-10"),
+    _lk_ev(id="lk-stamped", title="이미 찍어 둔 예정 공연", category="공연", startDate="2027-02-14", endDate="2027-02-20"),
+]}
+check("stamp lock: 정적 — 비활성 스타일 + 시작일 전 판정/라벨/가드/토스트 코드",
+      '.stamp-btn[disabled], .stamp-btn[aria-disabled="true"]' in html and "function stampUpcoming(ev)" in html
+      and "function stampLockLabel(startDate)" in html and "부터 찍기" in html
+      and "if (stampUpcoming(ev)) return false;" in html
+      and "행사 시작일(' + stampStartMD(sheetEvent.startDate) + ')부터 찍을 수 있어요." in html)
+lk = new_ctx(data=D_LOCK)
+lk.eval(APP + ".boot();")
+flush(lk)
+check("stamp lock: 라벨 형식 M/D — 2027-01-30 → 1/30부터 찍기, 2027-01-03 → 1/3부터 찍기(0 패딩 없음)",
+      lk.eval(APP + ".stampLockLabel('2027-01-30')") == "1/30부터 찍기" and lk.eval(APP + ".stampLockLabel('2027-01-03')") == "1/3부터 찍기")
+lk.eval(APP + ".openDetail('lk-future');")
+_lf = json.loads(lk.eval("JSON.stringify({dis: document.getElementById('dStamp').disabled, aria: document.getElementById('dStamp').getAttribute('aria-disabled'), pressed: document.getElementById('dStamp').getAttribute('aria-pressed'), label: document.getElementById('dStampTxt').textContent})"))
+check("stamp lock: 시작일 전 행사는 버튼 disabled + aria-disabled=true + 라벨 '1/30부터 찍기'",
+      _lf == {"dis": True, "aria": "true", "pressed": "false", "label": "1/30부터 찍기"}, _lf)
+_lp = lk.eval(APP + ".pressDetailStamp()")
+check("stamp lock: 시작일 전 버튼을 눌러도 저장되지 않고 토스트 안내(행사 시작일(1/30)부터 찍을 수 있어요.)",
+      _lp is False and lk.eval(APP + ".isStamped('lk-future')") is False and lk.eval("!__ls['stamp.lk-future']") is True
+      and lk.eval("!__ls['stamp.list']") is True and lk.eval(APP + ".stampCount()") == 0
+      and lk.eval("document.getElementById('toast').textContent") == "행사 시작일(1/30)부터 찍을 수 있어요."
+      and lk.eval("document.getElementById('toast').classList.contains('show')") is True, _lp)
+_lg = lk.eval(APP + ".toggleStamp(__DATA.events.find(function(e){return e.id==='lk-future';}))")
+check("stamp lock: toggleStamp 도 시작일 전 신규 스탬프를 거부(false)하고 저장하지 않는다",
+      _lg is False and lk.eval(APP + ".isStamped('lk-future')") is False and lk.eval(APP + ".stampCount()") == 0)
+lk.eval(APP + ".openDetail('lk-today');")
+_lt = json.loads(lk.eval("JSON.stringify({dis: document.getElementById('dStamp').disabled, aria: document.getElementById('dStamp').getAttribute('aria-disabled'), label: document.getElementById('dStampTxt').textContent})"))
+check("stamp lock: 시작일 당일(2027-01-01) 행사는 잠기지 않는다 — 활성 + '다녀왔어요'",
+      _lt == {"dis": False, "aria": None, "label": "다녀왔어요"}, _lt)
+_ltp = lk.eval(APP + ".pressDetailStamp()")
+check("stamp lock: 시작일 당일 행사는 정상적으로 찍힌다 — 다녀옴 ✓ + 저장",
+      _ltp is True and lk.eval(APP + ".isStamped('lk-today')") is True and lk.eval(APP + ".stampCount()") == 1
+      and lk.eval("document.getElementById('dStampTxt').textContent") == "다녀옴 ✓"
+      and lk.eval("document.getElementById('dStamp').disabled") is False
+      and lk.eval("document.getElementById('toast').textContent") == "다녀옴 스탬프를 찍었어요. 다녀온 기록(1)에 남아요.", _ltp)
+lk.eval(APP + ".stampEvent(__DATA.events.find(function(e){return e.id==='lk-stamped';}));")
+lk.eval(APP + ".openDetail('lk-stamped');")
+_ls1 = json.loads(lk.eval("JSON.stringify({dis: document.getElementById('dStamp').disabled, aria: document.getElementById('dStamp').getAttribute('aria-disabled'), pressed: document.getElementById('dStamp').getAttribute('aria-pressed'), label: document.getElementById('dStampTxt').textContent})"))
+check("stamp lock: 시작일 전이라도 이미 찍어 둔 스탬프는 '다녀옴 ✓' 활성(해제 가능)",
+      _ls1 == {"dis": False, "aria": None, "pressed": "true", "label": "다녀옴 ✓"}, _ls1)
+_lsoff = lk.eval(APP + ".pressDetailStamp()")
+check("stamp lock: 이미 찍은 스탬프를 해제하면 다시 '2/14부터 찍기' 잠금으로 돌아간다",
+      _lsoff is False and lk.eval(APP + ".isStamped('lk-stamped')") is False
+      and lk.eval("document.getElementById('dStampTxt').textContent") == "2/14부터 찍기"
+      and lk.eval("document.getElementById('dStamp').disabled") is True
+      and lk.eval("document.getElementById('dStamp').getAttribute('aria-disabled')") == "true")
+_ns = lk.eval(APP + ".toggleStamp({id:'lk-nostart', title:'날짜 없는 행사', category:'기타', startDate:'', endDate:'2027-01-05'})")
+check("stamp lock: startDate 가 없는 행사는 기존대로 스탬프를 찍을 수 있다",
+      _ns is True and lk.eval(APP + ".isStamped('lk-nostart')") is True)
+
 # ---- sponsored 상단 고정 스위치 ----
 check("sponsored: 현재 라이브 events.json 에 sponsored 항목 0건(지금 화면 변화 없음)", sum(1 for e in events if "sponsored" in e or "sponsoredUntil" in e) == 0)
 

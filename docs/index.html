@@ -754,6 +754,8 @@
   }
   .stamp-btn[aria-pressed="true"] { background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
   .stamp-btn[aria-pressed="true"] .stamp-ico { background: var(--green); color: var(--card); box-shadow: none; transform: rotate(-10deg) scale(1.06); }
+  .stamp-btn[disabled], .stamp-btn[aria-disabled="true"] { background: var(--fill); color: var(--quiet); opacity: .62; box-shadow: none; cursor: default; }
+  .stamp-btn[disabled]:active, .stamp-btn[aria-disabled="true"]:active { transform: none; }
   /* 다녀온 기록 시트 — .sheet-body 안에서만 스크롤(Android WebView touch-action: pan-y) */
   .stamp-sheet { display: flex; flex-direction: column; overflow: hidden; max-height: 88vh; max-height: 88dvh; }
   .stamp-sheet > .grab, .stamp-sheet > .sheet-head, .stamp-sheet > .stamp-foot { flex: 0 0 auto; }
@@ -1382,10 +1384,22 @@
     writeStampList(readStampList().filter(x => x !== id));
     return had;
   }
-  // 누르면 토글 — 새 상태(다녀옴=true)를 돌려준다.
+  // 시작일 전(오늘 < startDate) 행사는 아직 새 스탬프를 찍을 수 없다. 이미 찍어 둔 스탬프는 해제할 수 있다.
+  function stampUpcoming(ev) {
+    if (!ev || !ev.startDate) return false;
+    return TODAY < String(ev.startDate).slice(0, 10);
+  }
+  // '1/30' 형식 (라벨·토스트용)
+  function stampStartMD(startDate) {
+    const d = parseDate(String(startDate).slice(0, 10));
+    return (d.getUTCMonth() + 1) + '/' + d.getUTCDate();
+  }
+  function stampLockLabel(startDate) { return stampStartMD(startDate) + '부터 찍기'; }
+  // 누르면 토글 — 새 상태(다녀옴=true)를 돌려준다. 시작일 전 행사는 찍히지 않고 false.
   function toggleStamp(ev) {
     if (!ev || !ev.id) return false;
     if (isStamped(ev.id)) { unstampEvent(ev.id); updateStampCount(); return false; }
+    if (stampUpcoming(ev)) return false;
     stampEvent(ev);
     updateStampCount();
     return true;
@@ -1467,10 +1481,28 @@
   function updateDetailStamp() {
     if (!sheetEvent) return;
     const on = isStamped(sheetEvent.id);
+    const locked = !on && stampUpcoming(sheetEvent);
     const b = $('dStamp');
-    if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (b) {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = locked;
+      if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    }
     const t = $('dStampTxt');
-    if (t) t.textContent = on ? '다녀옴 ✓' : '다녀왔어요';
+    if (t) t.textContent = on ? '다녀옴 ✓' : (locked ? stampLockLabel(sheetEvent.startDate) : '다녀왔어요');
+  }
+  // 다녀왔어요 버튼 처리 — 시작일 전이면 새 스탬프를 막고 안내 토스트만 띄운다.
+  function pressDetailStamp() {
+    if (!sheetEvent) return false;
+    if (!isStamped(sheetEvent.id) && stampUpcoming(sheetEvent)) {
+      updateDetailStamp();
+      showToast('행사 시작일(' + stampStartMD(sheetEvent.startDate) + ')부터 찍을 수 있어요.');
+      return false;
+    }
+    const on = toggleStamp(sheetEvent);
+    updateDetailStamp();
+    if (on) showToast('다녀옴 스탬프를 찍었어요. 다녀온 기록(' + stampCount() + ')에 남아요.');
+    return on;
   }
   function openStampSheet() {
     renderStampSheet();
@@ -3697,10 +3729,7 @@
       return;
     }
     if (e.target.closest('#dStamp')) {
-      if (!sheetEvent) return;
-      const on = toggleStamp(sheetEvent);
-      updateDetailStamp();
-      if (on) showToast('다녀옴 스탬프를 찍었어요. 다녀온 기록(' + stampCount() + ')에 남아요.');
+      pressDetailStamp();
       return;
     }
     if (e.target.closest('#openStamps') || e.target.closest('#openStampsDrawer')) { openStampSheet(); return; }
@@ -4054,7 +4083,7 @@
   // 테스트용 훅 (Node 검증에서 사용)
   if (typeof window !== 'undefined') {
     window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, alertTopicHay, alertHayOf, hayHasTerm, hayTermIndex, alertKeywordHit, alertNegatedAfter, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, ALERT_TOPIC_FIELDS, ALERT_NEG_CUES, ALERT_NEG_WINDOW, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav, isSponsoredActive, compare,
-      STAMP_LIST_KEY, stampKey, loadStamp, isStamped, stampCount, stampEvent, unstampEvent, toggleStamp, stampSnapshots, stampByCategory, stampLiveEvent, stampItemHTML, renderStampSheet, updateStampCount, updateDetailStamp, openStampSheet,
+      STAMP_LIST_KEY, stampKey, loadStamp, isStamped, stampCount, stampEvent, unstampEvent, toggleStamp, stampUpcoming, stampStartMD, stampLockLabel, pressDetailStamp, stampSnapshots, stampByCategory, stampLiveEvent, stampItemHTML, renderStampSheet, updateStampCount, updateDetailStamp, openStampSheet,
       buildStampCardCanvas, shareStampCard, downloadStampCard, stampCardFile, stampShareText, STAMP_CARD_W, STAMP_CARD_H, STAMP_CARD_FILE, STAMP_CARD_URL,
       dateFilterInfo, setDate, setDateMode, resetAllFilters, openCalendar, shiftCalMonth, buildCalHTML, renderCalendar, calMonth: () => calMonth, DATE_FILTER_KEY,
       gcalUrl, buildICS, icsFileName, calDetails, calLocation, compactDate, icsEsc, icsFold, mapQuery, mapUrl, kakaoMapUrl, googleMapUrl, copyAddress, copyWithFallback,
