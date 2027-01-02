@@ -735,6 +735,65 @@
     border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 700; text-decoration: none;
   }
 
+  /* ---------- 광고(상단 고정) AD 배지 — 은은하고 작게 ---------- */
+  .badge.ad { height: 20px; padding: 0 6px; background: transparent; color: var(--faint); box-shadow: inset 0 0 0 1px currentColor; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+
+  /* ---------- 다녀온 스탬프 + 공유 카드 ---------- */
+  .stamp-entry .cnt { position: absolute; top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: var(--green); color: var(--card); font-size: 9.5px; font-weight: 800; line-height: 15px; text-align: center; }
+  .d-stamp { margin-top: 8px; }
+  .stamp-btn {
+    width: 100%; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 7px;
+    background: var(--fill); color: var(--text); font-size: 15px; font-weight: 700;
+    transition: transform 120ms ease-out, background-color 160ms ease-out;
+  }
+  .stamp-btn:active { transform: scale(.97); }
+  .stamp-btn .stamp-ico {
+    display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.6px currentColor; font-size: 12px; font-weight: 800; line-height: 1;
+    transition: transform 160ms ease-out;
+  }
+  .stamp-btn[aria-pressed="true"] { background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+  .stamp-btn[aria-pressed="true"] .stamp-ico { background: var(--green); color: var(--card); box-shadow: none; transform: rotate(-10deg) scale(1.06); }
+  /* 다녀온 기록 시트 — .sheet-body 안에서만 스크롤(Android WebView touch-action: pan-y) */
+  .stamp-sheet { display: flex; flex-direction: column; overflow: hidden; max-height: 88vh; max-height: 88dvh; }
+  .stamp-sheet > .grab, .stamp-sheet > .sheet-head, .stamp-sheet > .stamp-foot { flex: 0 0 auto; }
+  .stamp-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; margin: 0 -4px; padding: 0 4px; }
+  .stamp-summary { padding: 2px 0 10px; }
+  .stamp-total { display: flex; align-items: center; gap: 10px; }
+  .stamp-total-ico { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: var(--card); font-size: 17px; font-weight: 800; transform: rotate(-8deg); }
+  .stamp-total b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+  .stamp-total small { display: block; font-size: 12px; color: var(--quiet); }
+  .stamp-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .stamp-cat { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 12px; font-weight: 600; }
+  .stamp-cat i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--quiet)); }
+  .stamp-cat b { font-weight: 800; }
+  .stamp-empty { padding: 22px 6px 18px; text-align: center; }
+  .stamp-empty b { display: block; font-size: 15.5px; font-weight: 800; }
+  .stamp-empty span { display: block; margin-top: 6px; font-size: 13px; color: var(--quiet); line-height: 1.55; }
+  .stamp-empty em { font-style: normal; font-weight: 700; color: var(--text); }
+  .stamp-list { list-style: none; margin: 0; padding: 0; }
+  .stamp-item { position: relative; display: flex; align-items: stretch; gap: 2px; margin: 0 0 8px; border-radius: 16px; background: var(--fill); }
+  .stamp-item.ended { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--fill); }
+  .stamp-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 10px 4px 10px 12px; text-align: left; border-radius: 16px; }
+  .stamp-main:active { transform: scale(.985); }
+  .stamp-seal { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--c, var(--quiet)); color: #fff; font-size: 17px; font-weight: 800; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55); transform: rotate(-6deg); }
+  .stamp-item.ended .stamp-seal { opacity: .55; }
+  .stamp-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .stamp-info b { font-size: 14px; font-weight: 700; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .stamp-info small { font-size: 12px; color: var(--quiet); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stamp-go { flex: 0 0 auto; color: var(--faint); font-size: 20px; font-weight: 700; padding-right: 2px; }
+  .stamp-tag { flex: 0 0 auto; align-self: flex-start; margin-top: 12px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 11px; font-weight: 700; line-height: 22px; }
+  .stamp-del { flex: 0 0 44px; width: 44px; border-radius: 16px; display: grid; place-items: center; color: var(--faint); font-size: 14px; font-weight: 700; }
+  .stamp-del:active { transform: scale(.92); color: var(--red); }
+  .stamp-foot { padding-top: 10px; }
+  .stamp-share-btn {
+    width: 100%; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--key); color: var(--on-key); font-size: 15px; font-weight: 700;
+    transition: transform 120ms ease-out;
+  }
+  .stamp-share-btn:active { transform: scale(.97); }
+  .stamp-share-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  .stamp-share-btn.done { background: var(--green); color: var(--card); }
   @media (min-width: 620px) {
     html[data-wide] .list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
     html[data-wide] .list .empty-li { grid-column: 1 / -1; }
@@ -780,6 +839,10 @@
     <div class="title-line">
       <h1>지금 행사</h1>
       <p class="today" id="todayLine"></p>
+      <button class="icon-btn stamp-entry" id="openStamps" aria-label="다녀온 기록 (0)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.2" r="5.6"/><path d="M8.7 13.4 7 21l5-2.6L17 21l-1.7-7.6"/><path d="m9.7 9.2 1.6 1.6 3-3"/></svg>
+        <span class="cnt" id="stampEntryCount" hidden>0</span>
+      </button>
       <button class="icon-btn" id="openAlert" aria-label="내 관심 분야 알림 설정">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
         <span class="dot"></span>
@@ -840,6 +903,10 @@
           <button type="button" class="strip-more" aria-label="오른쪽 항목 더 보기"><b aria-hidden="true">›</b></button>
         </div>
       </div>
+      <div class="drawer-sec">
+        <span class="lbl">기록</span>
+        <button type="button" class="toggle" id="openStampsDrawer">다녀온 기록 (0)</button>
+      </div>
     </section>
 
     <div id="promoTop"></div>
@@ -895,6 +962,29 @@
 <!-- toast -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 다녀온 기록(스탬프) 시트 -->
+<div class="overlay" id="stampOverlay" aria-hidden="true">
+  <div class="sheet stamp-sheet" role="dialog" aria-modal="true" aria-labelledby="stampTitle">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="stampTitle">다녀온 기록</h2>
+      <button type="button" class="sheet-close" id="stampClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body stamp-body" id="stampBody">
+      <div class="stamp-summary" id="stampSummary"></div>
+      <ul class="stamp-list" id="stampList"></ul>
+    </div>
+    <div class="stamp-foot">
+      <button type="button" class="stamp-share-btn" id="stampShare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        <span id="stampShareTxt">스탬프 카드 공유</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- detail sheet -->
 <div class="overlay" id="detailOverlay" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
@@ -948,6 +1038,12 @@
           .ics 저장
         </a>
       </div>
+    </div>
+    <div class="d-stamp">
+      <button type="button" class="stamp-btn" id="dStamp" aria-pressed="false">
+        <span class="stamp-ico" aria-hidden="true">✓</span>
+        <span id="dStampTxt">다녀왔어요</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1239,6 +1335,331 @@
   const favKey = id => 'fav.' + id;
   const isFav = id => store.get(favKey(id)) === '1';
   function setFav(id, on) { if (on) store.set(favKey(id), '1'); else store.del(favKey(id)); }
+
+  // ---------- 다녀온 스탬프 (행사가 끝나 events.json 에서 사라져도 남는 스냅샷 기록) ----------
+  // stamp.<id> = 그때의 행사 스냅샷 JSON(제목·분류·장소·지역·기간·찍은 시각) · stamp.list = 스탬프 id 순서(JSON 배열).
+  // 기존 fav.* · loc.* · alert.* 키와 겹치지 않는다. localStorage 가 막히면 store 래퍼가 조용히 넘어간다.
+  const STAMP_LIST_KEY = 'stamp.list';
+  const stampKey = id => 'stamp.' + id;
+  function readStampList() {
+    let list = [];
+    try { list = JSON.parse(store.get(STAMP_LIST_KEY) || '[]'); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    const out = [];
+    list.forEach(id => { if (typeof id === 'string' && id && out.indexOf(id) < 0 && store.get(stampKey(id))) out.push(id); });
+    return out;
+  }
+  function writeStampList(ids) {
+    if (ids && ids.length) store.set(STAMP_LIST_KEY, JSON.stringify(ids));
+    else store.del(STAMP_LIST_KEY);
+  }
+  function loadStamp(id) {
+    if (!id) return null;
+    let s = null;
+    try { s = JSON.parse(store.get(stampKey(id)) || 'null'); } catch (e) { s = null; }
+    if (!s || typeof s !== 'object' || s.id !== id) return null;
+    return s;
+  }
+  function isStamped(id) { return !!loadStamp(id); }
+  function stampCount() { return readStampList().length; }
+  // ev 를 스냅샷으로 저장하고 목록 끝에 붙인다. at(ISO 시각)은 테스트에서 고정할 때만 넘긴다.
+  function stampEvent(ev, at) {
+    if (!ev || !ev.id) return null;
+    const snap = {
+      id: ev.id, title: ev.title || '', category: ev.category || '', venue: ev.venue || '',
+      region: ev.region || '', startDate: ev.startDate || '', endDate: ev.endDate || '',
+      stampedAt: at || new Date().toISOString()
+    };
+    store.set(stampKey(snap.id), JSON.stringify(snap));
+    const list = readStampList();
+    if (list.indexOf(snap.id) < 0) { list.push(snap.id); writeStampList(list); }
+    return snap;
+  }
+  function unstampEvent(id) {
+    if (!id) return false;
+    const had = isStamped(id);
+    store.del(stampKey(id));
+    writeStampList(readStampList().filter(x => x !== id));
+    return had;
+  }
+  // 누르면 토글 — 새 상태(다녀옴=true)를 돌려준다.
+  function toggleStamp(ev) {
+    if (!ev || !ev.id) return false;
+    if (isStamped(ev.id)) { unstampEvent(ev.id); updateStampCount(); return false; }
+    stampEvent(ev);
+    updateStampCount();
+    return true;
+  }
+  // 최신순 스냅샷 목록 (찍은 시각 내림차순, 같으면 나중에 저장한 것부터)
+  function stampSnapshots() {
+    const list = readStampList();
+    const rows = [];
+    list.forEach((id, i) => { const s = loadStamp(id); if (s) rows.push({ snap: s, order: i }); });
+    rows.sort((a, b) => {
+      const ta = Date.parse(a.snap.stampedAt || '') || 0, tb = Date.parse(b.snap.stampedAt || '') || 0;
+      if (ta !== tb) return tb - ta;
+      return b.order - a.order;
+    });
+    return rows.map(r => r.snap);
+  }
+  // 카테고리별 개수 요약 (많은 순 → 이름순)
+  function stampByCategory(snaps) {
+    const rows = [], idx = {};
+    (snaps || []).forEach(s => {
+      const c = s.category || '기타';
+      if (!Object.prototype.hasOwnProperty.call(idx, c)) { idx[c] = rows.length; rows.push({ category: c, count: 0 }); }
+      rows[idx[c]].count++;
+    });
+    rows.sort((a, b) => b.count - a.count || String(a.category).localeCompare(String(b.category), 'ko'));
+    return rows;
+  }
+  // events.json 에 아직 살아 있는 행사인지(있으면 탭 → 상세 열기). 없거나 끝났으면 종료 스냅샷 카드.
+  function stampLiveEvent(snap) {
+    if (!snap || !snap.id) return null;
+    for (let i = 0; i < EVENTS.length; i++) {
+      const ev = EVENTS[i];
+      if (ev.id === snap.id && statusOf(ev, TODAY).key !== 'ended') return ev;
+    }
+    return null;
+  }
+  function stampItemHTML(snap) {
+    const live = stampLiveEvent(snap);
+    const cat = snap.category || '행사';
+    const meta = fmtRange(snap.startDate, snap.endDate) + ' · ' + (snap.region || '지역 정보 없음') + (snap.venue ? ' · ' + snap.venue : '');
+    const seal = '<span class="stamp-seal" style="--c:var(--c-' + esc(cat) + ')" aria-hidden="true">✓</span>';
+    const info = '<span class="stamp-info"><b>' + esc(snap.title || '이름 없는 행사') + '</b><small>' + esc(meta) + '</small></span>';
+    const del = '<button type="button" class="stamp-del" data-unstamp="' + esc(snap.id) + '" aria-label="' + esc(snap.title || '행사') + ' 기록 삭제">✕</button>';
+    if (live) {
+      return '<li class="stamp-item" data-stamp-id="' + esc(snap.id) + '">' +
+        '<button type="button" class="stamp-main" data-stamp-open="' + esc(snap.id) + '" aria-label="' + esc(snap.title || '행사') + ' 상세 열기">' +
+          seal + info + '<span class="stamp-go" aria-hidden="true">›</span>' +
+        '</button>' + del + '</li>';
+    }
+    return '<li class="stamp-item ended" data-stamp-id="' + esc(snap.id) + '">' +
+      '<div class="stamp-main is-ended">' + seal + info + '<span class="stamp-tag">종료</span></div>' + del + '</li>';
+  }
+  function renderStampSheet() {
+    const snaps = stampSnapshots();
+    const sum = $('stampSummary');
+    if (sum) {
+      if (!snaps.length) {
+        sum.innerHTML = '<div class="stamp-empty"><b>아직 다녀온 기록이 없어요</b><span>행사 상세에서 <em>다녀왔어요</em>를 누르면 여기에 스탬프로 쌓여요. 행사가 끝나도 기록은 남아요.</span></div>';
+      } else {
+        const cats = stampByCategory(snaps);
+        sum.innerHTML = '<div class="stamp-total"><span class="stamp-total-ico" aria-hidden="true">✓</span><div><b>총 ' + snaps.length + '곳 다녀옴</b><small>카테고리 ' + cats.length + '종 · 최신순</small></div></div>' +
+          '<div class="stamp-cats">' + cats.map(c => '<span class="stamp-cat"><i style="--c:var(--c-' + esc(c.category) + ')"></i>' + esc(c.category) + ' <b>' + c.count + '</b></span>').join('') + '</div>';
+      }
+    }
+    const list = $('stampList');
+    if (list) list.innerHTML = snaps.map(stampItemHTML).join('');
+    updateStampCount();
+    return snaps.length;
+  }
+  function updateStampCount() {
+    const n = stampCount();
+    const cnt = $('stampEntryCount');
+    if (cnt) { cnt.textContent = String(n); cnt.hidden = n <= 0; }
+    const entry = $('openStamps');
+    if (entry) entry.setAttribute('aria-label', '다녀온 기록 (' + n + ')');
+    const dr = $('openStampsDrawer');
+    if (dr) dr.textContent = '다녀온 기록 (' + n + ')';
+  }
+  function updateDetailStamp() {
+    if (!sheetEvent) return;
+    const on = isStamped(sheetEvent.id);
+    const b = $('dStamp');
+    if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const t = $('dStampTxt');
+    if (t) t.textContent = on ? '다녀옴 ✓' : '다녀왔어요';
+  }
+  function openStampSheet() {
+    renderStampSheet();
+    openOverlay('stampOverlay');
+    return true;
+  }
+
+  // ---------- 스탬프 카드 (Canvas → PNG, 외부 CDN 0건) ----------
+  const STAMP_CARD_W = 1080, STAMP_CARD_H = 1350;
+  const STAMP_CARD_FILE = 'jimgeum-haengsa-stamp.png';
+  const STAMP_CARD_URL = 'yongun24.github.io/events-now';
+  const STAMP_CAT_COLOR = { '전시': '#6D5BD0', '박람회': '#1F6FB2', '축제': '#D9552B', '공연': '#B3398F', '팝업': '#B8860B', '스타': '#E11D48', '문화행사': '#2E7D6B' };
+  function stampCatColor(cat) { return Object.prototype.hasOwnProperty.call(STAMP_CAT_COLOR, cat) ? STAMP_CAT_COLOR[cat] : '#6B7078'; }
+  function stampRoundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function stampFitText(c, text, maxW) {
+    let t = String(text == null ? '' : text);
+    if (!c || typeof c.measureText !== 'function') return t;
+    try {
+      if (c.measureText(t).width <= maxW) return t;
+      while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    } catch (e) { return t; }
+  }
+  function stampDrawSeal(c, cx, cy, r, color, check) {
+    c.fillStyle = color;
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = Math.max(2, r * 0.09);
+    c.beginPath(); c.arc(cx, cy, r * 0.8, 0, Math.PI * 2); c.stroke();
+    if (check) {
+      const s = r * 0.38;
+      c.strokeStyle = '#FFFFFF'; c.lineWidth = Math.max(2, r * 0.16); c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(cx - s * 0.9, cy + s * 0.05); c.lineTo(cx - s * 0.15, cy + s * 0.8); c.lineTo(cx + s * 0.95, cy - s * 0.75); c.stroke();
+    }
+  }
+  // 스탬프 기록을 1080×1350 PNG 카드로 그린다. 캔버스를 못 만들면 null.
+  function buildStampCardCanvas() {
+    try {
+      if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+      const canvas = document.createElement('canvas');
+      if (!canvas || typeof canvas.getContext !== 'function') return null;
+      canvas.width = STAMP_CARD_W; canvas.height = STAMP_CARD_H;
+      const c = canvas.getContext('2d');
+      if (!c) return null;
+      const W = STAMP_CARD_W, H = STAMP_CARD_H;
+      const SANS = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      const INK = '#141518', QUIET = '#6B7078', PAPER = '#F7F2E7';
+      const snaps = stampSnapshots();
+      const cats = stampByCategory(snaps);
+      // 종이 바탕 + 이중 액자
+      c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+      c.strokeStyle = INK; c.lineWidth = 8;
+      stampRoundRect(c, 44, 44, W - 88, H - 88, 46); c.stroke();
+      c.strokeStyle = 'rgba(20,21,24,0.18)'; c.lineWidth = 2;
+      stampRoundRect(c, 66, 66, W - 132, H - 132, 34); c.stroke();
+      // 상단: 지금 행사 · 오늘 날짜
+      c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+      c.fillStyle = INK; c.font = '800 50px ' + SANS; c.fillText('지금 행사', 104, 152);
+      c.textAlign = 'right'; c.fillStyle = QUIET; c.font = '600 30px ' + SANS;
+      const dt = parseDate(TODAY);
+      c.fillText(dt.getUTCFullYear() + '.' + pad2(dt.getUTCMonth() + 1) + '.' + pad2(dt.getUTCDate()), W - 104, 150);
+      // 큰 제목: 총 N곳 다녀옴
+      c.textAlign = 'left'; c.fillStyle = INK; c.font = '900 94px ' + SANS;
+      c.fillText('총 ' + snaps.length + '곳 다녀옴', 100, 286);
+      c.fillStyle = QUIET; c.font = '600 32px ' + SANS;
+      c.fillText(snaps.length ? '다녀온 행사를 스탬프로 모아 봤어요' : '아직 다녀온 행사가 없어요', 104, 342);
+      // 카테고리별 도장 (최대 7종)
+      c.textAlign = 'center';
+      const nc = Math.min(cats.length, 7);
+      if (nc) {
+        const left = 162, right = W - 162;
+        const step = nc > 1 ? (right - left) / (nc - 1) : 0;
+        for (let i = 0; i < nc; i++) {
+          const cx = nc > 1 ? left + step * i : W / 2;
+          const cy = 480;
+          stampDrawSeal(c, cx, cy, 54, stampCatColor(cats[i].category), false);
+          c.fillStyle = '#FFFFFF'; c.font = '900 50px ' + SANS; c.fillText(String(cats[i].count), cx, cy + 18);
+          c.fillStyle = INK; c.font = '700 27px ' + SANS; c.fillText(stampFitText(c, cats[i].category, 190), cx, cy + 100);
+        }
+      }
+      // 가로 구분선
+      c.strokeStyle = 'rgba(20,21,24,0.16)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(104, 632); c.lineTo(W - 104, 632); c.stroke();
+      // 최근 다녀온 행사 최대 5개
+      c.textAlign = 'left'; c.fillStyle = INK; c.font = '800 36px ' + SANS;
+      c.fillText('최근 다녀온 행사', 104, 700);
+      const recent = snaps.slice(0, 5);
+      for (let i = 0; i < recent.length; i++) {
+        const s = recent[i];
+        const y = 766 + i * 92;
+        stampDrawSeal(c, 134, y + 4, 25, stampCatColor(s.category || ''), true);
+        c.textAlign = 'left'; c.fillStyle = INK; c.font = '700 34px ' + SANS;
+        c.fillText(stampFitText(c, s.title || '이름 없는 행사', W - 104 - 190), 182, y - 4);
+        c.fillStyle = QUIET; c.font = '500 25px ' + SANS;
+        const sub = fmtRange(s.startDate, s.endDate) + ' · ' + (s.venue || s.region || '');
+        c.fillText(stampFitText(c, sub, W - 104 - 190), 182, y + 32);
+      }
+      // 하단 주소
+      c.textAlign = 'center'; c.fillStyle = QUIET; c.font = '700 30px ' + SANS;
+      c.fillText(STAMP_CARD_URL, W / 2, H - 96);
+      return canvas;
+    } catch (e) { return null; }
+  }
+  function stampShareText() {
+    return '지금 행사 · 다녀온 스탬프 — 지금까지 ' + stampCount() + '곳 다녀왔어요!';
+  }
+  function stampCardFile(canvas) {
+    try {
+      if (!canvas || typeof canvas.toDataURL !== 'function') return null;
+      if (typeof Blob !== 'function' || typeof File !== 'function' || typeof atob !== 'function') return null;
+      const url = canvas.toDataURL('image/png');
+      const comma = url.indexOf(',');
+      if (comma < 0) return null;
+      const bin = atob(url.slice(comma + 1));
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new File([new Blob([arr], { type: 'image/png' })], STAMP_CARD_FILE, { type: 'image/png' });
+    } catch (e) { return null; }
+  }
+  function markStampShare(txt, done) {
+    const el = $('stampShareTxt');
+    if (el) el.textContent = txt;
+    const b = $('stampShare');
+    if (b && b.classList) b.classList.toggle('done', !!done);
+    if (typeof setTimeout === 'function') setTimeout(function () {
+      const e2 = $('stampShareTxt'); if (e2) e2.textContent = '스탬프 카드 공유';
+      const b2 = $('stampShare'); if (b2 && b2.classList) b2.classList.remove('done');
+    }, 2200);
+  }
+  // PNG 다운로드 폴백 — <a download> 로 저장(미니앱 웹뷰에서는 탭 시 공유 시트) + 안내 토스트
+  function downloadStampCard(canvas) {
+    try {
+      const url = (canvas && typeof canvas.toDataURL === 'function') ? canvas.toDataURL('image/png') : '';
+      if (!url) { showToast('스탬프 카드를 만들지 못했어요.'); return false; }
+      if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        const a = document.createElement('a');
+        a.href = url; a.download = STAMP_CARD_FILE;
+        if (document.body && typeof document.body.appendChild === 'function') document.body.appendChild(a);
+        if (typeof a.click === 'function') a.click();
+        if (document.body && typeof document.body.removeChild === 'function') document.body.removeChild(a);
+      }
+      showToast('스탬프 카드 PNG를 저장했어요. 사진첩·SNS에 올려 보세요!');
+      return true;
+    } catch (e) { showToast('스탬프 카드를 저장하지 못했어요.'); return false; }
+  }
+  // 공유: navigator.canShare({files}) → navigator.share({files}) / 미지원 → PNG 다운로드 폴백 + 안내 토스트
+  function shareStampCard() {
+    if (!stampCount()) { showToast('아직 다녀온 기록이 없어요. 행사를 다녀오면 스탬프를 찍어 주세요.'); return false; }
+    const canvas = buildStampCardCanvas();
+    if (!canvas) { showToast('스탬프 카드를 만들지 못했어요.'); return false; }
+    const title = '지금 행사 · 다녀온 스탬프';
+    const text = stampShareText();
+    if (typeof navigator !== 'undefined' && navigator && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+      try {
+        const file = stampCardFile(canvas);
+        if (file && navigator.canShare({ files: [file] })) {
+          const r = navigator.share({ files: [file], title: title, text: text });
+          if (r && typeof r.then === 'function') {
+            r.then(function () { markStampShare('공유됨 ✓', true); }, function (err) {
+              if (err && err.name === 'AbortError') return;   // 사용자가 공유를 취소
+              downloadStampCard(canvas);
+            });
+            return true;
+          }
+          markStampShare('공유됨 ✓', true);
+          return true;
+        }
+      } catch (e) { /* 파일 공유 실패 → 다운로드 폴백 */ }
+    }
+    return downloadStampCard(canvas);
+  }
+
+  // ---------- sponsored 상단 고정 스위치 ----------
+  // events.json 항목에 sponsored: true (+ 선택 sponsoredUntil: "YYYY-MM-DD") 를 넣으면 목록 맨 위 고정 + AD 배지.
+  // 만료일이 지나면(오늘 > sponsoredUntil) 자동으로 일반 정렬로 돌아간다. 지금 데이터에는 지정된 항목이 없다.
+  function isSponsoredActive(ev, today) {
+    if (!ev || ev.sponsored !== true) return false;
+    const t = today || TODAY;
+    const until = ev.sponsoredUntil;
+    if (!until) return true;
+    return t <= until;
+  }
 
   // ---------- 관심사 알림 (관심 주제 + 직접 키워드 + 지역) ----------
   // 카테고리(전시·공연…) 전체를 거는 대신 '관심사 주제'로 해당 행사만 골라 알림을 받는다.
@@ -1804,6 +2225,9 @@
   }
   const RANK = { closing: 0, ongoing: 1, upcoming: 2, ended: 9 };
   function compare(a, b) {
+    // 활성 sponsored(상단 고정)는 일반 항목보다 항상 위 — 카테고리·검색 필터를 통과한 항목 안에서만 적용된다.
+    const spa = isSponsoredActive(a, TODAY) ? 0 : 1, spb = isSponsoredActive(b, TODAY) ? 0 : 1;
+    if (spa !== spb) return spa - spb;
     const sa = statusOf(a, TODAY), sb = statusOf(b, TODAY);
     if (RANK[sa.key] !== RANK[sb.key]) return RANK[sa.key] - RANK[sb.key];
     if (sa.key === 'upcoming') {
@@ -1815,6 +2239,8 @@
   }
   // 내 주변일 때는 가까운 순, 아니면 마감 임박·진행중·곧 시작 순.
   function compareNear(a, b) {
+    const spa = isSponsoredActive(a, TODAY) ? 0 : 1, spb = isSponsoredActive(b, TODAY) ? 0 : 1;
+    if (spa !== spb) return spa - spb;
     const da = distToMe(a), db = distToMe(b);
     if (da !== null && db !== null && da !== db) return da - db;
     return compare(a, b);
@@ -2008,7 +2434,8 @@
     const img = imgTag(ev, '', '', true);
     const fav = isFav(ev.id);
     const dKm = distToMe(ev);
-    const badges = '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
+    const badges = (isSponsoredActive(ev, TODAY) ? '<span class="badge ad" aria-label="광고">AD</span>' : '') +
+      '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
       hotBadges(ev, st) +
       (dKm !== null ? '<span class="badge dist">' + esc(fmtDist(dKm)) + '</span>' : '') +
       (ev.isFree === true ? '<span class="badge free">무료</span>' : '') +
@@ -2525,7 +2952,8 @@
   }
   // 상세(시트·공유 랜딩 공용): 상태·무료·출처 배지
   function detailBadgesHTML(ev, st) {
-    return '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
+    return (isSponsoredActive(ev, TODAY) ? '<span class="badge ad" aria-label="광고">AD</span>' : '') +
+      '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
       hotBadges(ev, st) +
       (ev.isFree === true ? '<span class="badge free">무료</span>' : ev.isFree === false ? '<span class="badge">유료</span>' : '') +
       '<span class="badge src">' + esc(SOURCE_LABEL[ev.source] || ev.source) + '</span>';
@@ -2626,6 +3054,7 @@
     hideShareBox();
     setShareBtn('공유', false);
     updateDetailFav();
+    updateDetailStamp();
     openOverlay('detailOverlay');
   }
   function updateDetailFav() {
@@ -2819,7 +3248,8 @@
     const d = distToMe(ev);
     const dd = ddayLabel(ev, TODAY);
     const meta = fmtRange(ev.startDate, ev.endDate) + ' · ' + (ev.venue || ev.region);
-    const badges = '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
+    const badges = (isSponsoredActive(ev, TODAY) ? '<span class="badge ad" aria-label="광고">AD</span>' : '') +
+      '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
       (isNewEvent(ev, TODAY) ? '<span class="badge new">NEW</span>' : '') +
       (dd ? '<span class="badge dday">' + esc(dd) + '</span>' : '') +
       (d !== null ? '<span class="badge dist">' + esc(fmtDist(d)) + '</span>' : '');
@@ -3266,9 +3696,27 @@
       if (sheetEvent) shareEvent(sheetEvent);
       return;
     }
+    if (e.target.closest('#dStamp')) {
+      if (!sheetEvent) return;
+      const on = toggleStamp(sheetEvent);
+      updateDetailStamp();
+      if (on) showToast('다녀옴 스탬프를 찍었어요. 다녀온 기록(' + stampCount() + ')에 남아요.');
+      return;
+    }
+    if (e.target.closest('#openStamps') || e.target.closest('#openStampsDrawer')) { openStampSheet(); return; }
+    if (e.target.closest('#stampClose')) { closeOverlays(); return; }
+    if (e.target.closest('#stampShare')) { shareStampCard(); return; }
+    const unstamp = e.target.closest('[data-unstamp]');
+    if (unstamp) { unstampEvent(unstamp.dataset ? unstamp.dataset.unstamp : ''); renderStampSheet(); return; }
+    const stampOpen = e.target.closest('[data-stamp-open]');
+    if (stampOpen) {
+      const sid = stampOpen.dataset ? stampOpen.dataset.stampOpen : '';
+      if (sid && EVENTS.some(function (x) { return x.id === sid; })) openDetail(sid);
+      return;
+    }
     if (e.target.closest('#detailClose')) { closeOverlays(); return; }
     if (e.target.closest('#alertClose') || e.target.closest('#alertDone')) { closeOverlays(); return; }
-    if (e.target.id === 'detailOverlay' || e.target.id === 'alertOverlay' || e.target.id === 'calendarOverlay' || e.target.id === 'locOverlay') { closeOverlays(); return; }
+    if (e.target.id === 'detailOverlay' || e.target.id === 'alertOverlay' || e.target.id === 'calendarOverlay' || e.target.id === 'locOverlay' || e.target.id === 'stampOverlay') { closeOverlays(); return; }
     if (e.target.closest('#calClose')) { closeOverlays(); return; }
     if (e.target.closest('#calPrev')) { shiftCalMonth(-1); return; }
     if (e.target.closest('#calNext')) { shiftCalMonth(1); return; }
@@ -3571,6 +4019,7 @@
     renderChips();
     setFilterDrawer(false);
     renderList();
+    updateStampCount();
     updateAlertMatch();
     if ($('footMeta')) $('footMeta').textContent = footMetaText();
   }
@@ -3604,7 +4053,9 @@
 
   // 테스트용 훅 (Node 검증에서 사용)
   if (typeof window !== 'undefined') {
-    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, alertTopicHay, alertHayOf, hayHasTerm, hayTermIndex, alertKeywordHit, alertNegatedAfter, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, ALERT_TOPIC_FIELDS, ALERT_NEG_CUES, ALERT_NEG_WINDOW, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav,
+    window.__eventsApp = { statusOf, diffDays, fmtRange, fmtKoDate, fmtBadge, weekendDays, matches, matchesFilters, dateMatch, activeDays, visibleEvents, alertMatchesCount, alertEventMatch, alertInterestMatch, alertRegionMatch, alertHay, alertTopicHay, alertHayOf, hayHasTerm, hayTermIndex, alertKeywordHit, alertNegatedAfter, isAsciiTerm, alertTopicHayMatch, alertHasInterest, alertHasRegion, alertState, alertKey, ALERT_TOPICS, ALERT_FIELDS, ALERT_TOPIC_FIELDS, ALERT_NEG_CUES, ALERT_NEG_WINDOW, addAlertKeyword, removeAlertKeyword, renderAlertSheet, renderAlertKwChips, showAlertMatches, toggleInterestOnly, alertTopicCount, alertConditionParts, updateAlertMatch, setAlertOn, setAlertTopic, setAlertRegion, setAlertNear, state, TODAY, favKey, store, setFav, isFav, isSponsoredActive, compare,
+      STAMP_LIST_KEY, stampKey, loadStamp, isStamped, stampCount, stampEvent, unstampEvent, toggleStamp, stampSnapshots, stampByCategory, stampLiveEvent, stampItemHTML, renderStampSheet, updateStampCount, updateDetailStamp, openStampSheet,
+      buildStampCardCanvas, shareStampCard, downloadStampCard, stampCardFile, stampShareText, STAMP_CARD_W, STAMP_CARD_H, STAMP_CARD_FILE, STAMP_CARD_URL,
       dateFilterInfo, setDate, setDateMode, resetAllFilters, openCalendar, shiftCalMonth, buildCalHTML, renderCalendar, calMonth: () => calMonth, DATE_FILTER_KEY,
       gcalUrl, buildICS, icsFileName, calDetails, calLocation, compactDate, icsEsc, icsFold, mapQuery, mapUrl, kakaoMapUrl, googleMapUrl, copyAddress, copyWithFallback,
       SHARE_BASE, shareUrl, shareText, sharePayload, shareEvent, copyShare, showShareBox, hideShareBox, setShareBtn,

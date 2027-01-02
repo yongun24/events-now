@@ -1245,6 +1245,20 @@ def merge_into_events(today, verbose=True):
     prev = d["events"]
     prev_first = {e.get("id"): e.get("firstSeen") for e in prev if e.get("id")}
     prev_ids = {e.get("id") for e in prev if e.get("id")}
+    # sponsored 상단 고정 스위치(collect.py apply_sponsored 와 같은 규칙) — 뉴스 검증(자동) 항목도 병합 때 잃지 않게.
+    prev_sponsored = {}
+    for e in prev:
+        pid = e.get("id")
+        if not pid:
+            continue
+        sp = {}
+        if e.get("sponsored") is True:
+            sp["sponsored"] = True
+        su = e.get("sponsoredUntil")
+        if isinstance(su, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", su):
+            sp["sponsoredUntil"] = su
+        if sp:
+            prev_sponsored[pid] = sp
     base = _non_auto_events(d)
 
     # 기존(다른 출처) 행사와 중복 판정용 인덱스
@@ -1280,6 +1294,9 @@ def merge_into_events(today, verbose=True):
             ev["firstSeen"] = prev_first[eid]
         elif eid not in prev_ids:
             ev["firstSeen"] = today
+        if eid in prev_sponsored:
+            for k, v in prev_sponsored[eid].items():
+                ev.setdefault(k, v)
         kept_auto.append(ev)
 
     events = base + kept_auto

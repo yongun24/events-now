@@ -828,6 +828,45 @@ def norm_title(t):
     return t.lower()
 
 
+SPONSORED_FIELDS = ("sponsored", "sponsoredUntil")
+
+
+def apply_sponsored(dedup, prev_events):
+    """기존 events.json 에서 id 가 같은 항목의 sponsored · sponsoredUntil 값을 이어 받는다.
+    B2B 제휴로 상단 고정해 둔 행사가 매일 자동 갱신(collect.py) 뒤에도 스위치가 유지되도록.
+    sponsored 는 True 일 때만, sponsoredUntil 은 YYYY-MM-DD 형식일 때만 보존한다."""
+    prev = {}
+    for pe in prev_events or []:
+        pid = pe.get("id")
+        if not pid:
+            continue
+        sp = {}
+        if pe.get("sponsored") is True:
+            sp["sponsored"] = True
+        su = pe.get("sponsoredUntil")
+        if isinstance(su, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", su):
+            sp["sponsoredUntil"] = su
+        if sp:
+            prev[pid] = sp
+    kept = 0
+    for r in dedup:
+        if "sponsoredUntil" in r:
+            su = r.get("sponsoredUntil")
+            if not (isinstance(su, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", su)):
+                r.pop("sponsoredUntil", None)   # 형식이 틀린 만료일은 버린다
+        if r.get("sponsored") is True:
+            kept += 1
+            continue
+        sp = prev.get(r.get("id"))
+        if not sp:
+            continue
+        r["sponsored"] = True
+        if "sponsoredUntil" in sp:
+            r["sponsoredUntil"] = sp["sponsoredUntil"]
+        kept += 1
+    return kept
+
+
 def apply_first_seen(dedup, prev_events, today):
     """기존 events.json 의 id→firstSeen 맵을 유지하고, 처음 보는 신규 id 에만 today(YYYY-MM-DD)를
     firstSeen 으로 남긴다. 기존 데이터에 firstSeen 이 없는 항목은 비워 둔다 — 새로 들어오는 것부터 NEW 추적."""
@@ -1005,6 +1044,10 @@ def main():
             print("firstSeen: 기존 파일을 읽지 못했습니다:", ex)
     kept, new_ids = apply_first_seen(dedup, prev_events, TODAY)
     print("firstSeen: 기존", kept, "유지 · 신규", new_ids)
+    # sponsored 상단 고정 스위치: 기존 events.json 의 sponsored · sponsoredUntil 을 id 로 이어 받는다.
+    sp_kept = apply_sponsored(dedup, prev_events)
+    if sp_kept:
+        print("sponsored: 기존", sp_kept, "유지")
     now = datetime.now(KST).isoformat(timespec="seconds")
     sources_counts = {}
     for r in dedup:

@@ -99,7 +99,7 @@ var __els = {};
 var __timers = [];
 var setTimeout = function (fn, ms) { __timers.push(fn); return __timers.length; };
 var clearTimeout = function () {};
-var __overlayIds = ['detailOverlay', 'calendarOverlay', 'locOverlay', 'alertOverlay'];
+var __overlayIds = ['detailOverlay', 'calendarOverlay', 'locOverlay', 'alertOverlay', 'stampOverlay'];
 var document = {
   title: '',
   getElementById: function (id) { if (!__els[id]) __els[id] = __el(id); return __els[id]; },
@@ -1406,6 +1406,239 @@ check("workflow: 커밋 대상에 docs/auto_rss_events.json · docs/auto_rss_cac
       "git add docs/events.json docs/popup_candidates.json docs/auto_rss_events.json docs/auto_rss_cache.json" in _wf)
 check("web: SOURCE_LABEL 에 '뉴스 검증(자동)' → '뉴스 검증' 표시",
       "'뉴스 검증(자동)': '뉴스 검증'" in html)
+
+# ================================================================== 다녀온 스탬프 + 공유 카드 · sponsored 상단 고정 스위치
+# ---- 정적 구조 ----
+check("stamp: 상세 시트에 다녀왔어요 토글 버튼(#dStamp) + 다녀온 기록 시트(#stampOverlay) + 스탬프 카드 공유",
+      'id="dStamp"' in html and 'id="dStampTxt">다녀왔어요<' in html and 'class="overlay" id="stampOverlay"' in html
+      and 'id="stampShare"' in html and '스탬프 카드 공유' in html and 'sheet-body stamp-body' in html)
+check("stamp: sticky 2줄 헤더는 그대로 — 다녀온 기록은 제목줄 컴팩트 버튼 + 필터 드로어에",
+      'id="openStamps"' in html and 'id="openStampsDrawer"' in html and html.count('class="strip"') == 7 and 'class="strip" id="stamp' not in html)
+_stamp_css = re.search(r"\.stamp-body \{([^}]*)\}", html).group(1)
+check("stamp: 시트 내부 .sheet-body 스크롤(touch-action: pan-y · overscroll-behavior: contain), 바깥 .overlay 로 body.sheet-lock",
+      "overflow-y: auto" in _stamp_css and "touch-action: pan-y" in _stamp_css and "overscroll-behavior: contain" in _stamp_css
+      and ".stamp-sheet { display: flex; flex-direction: column; overflow: hidden;" in html)
+check("stamp: 저장 키 stamp.<id> · stamp.list (fav.* · loc.* · alert.* 와 분리)",
+      "STAMP_LIST_KEY = 'stamp.list'" in html and "const stampKey = id => 'stamp.' + id;" in html
+      and "const favKey = id => 'fav.' + id;" in html and "const alertKey = {" in html)
+check("stamp card: Canvas PNG 렌더 함수 + navigator.canShare({files}) → share, 미지원 시 <a download> 폴백",
+      "function buildStampCardCanvas()" in html and "canvas.getContext('2d')" in html and "STAMP_CARD_W = 1080, STAMP_CARD_H = 1350" in html
+      and "navigator.canShare({ files: [file] })" in html and "navigator.share({ files: [file], title: title, text: text })" in html
+      and "a.href = url; a.download = STAMP_CARD_FILE;" in html and "yongun24.github.io/events-now" in html)
+check("sponsored: 화면 배지·정렬 스위치 코드 — isSponsoredActive · AD 배지 · compare 상단 고정",
+      "function isSponsoredActive(ev, today)" in html and 'class="badge ad" aria-label="광고">AD</span>' in html
+      and "const spa = isSponsoredActive(a, TODAY) ? 0 : 1, spb = isSponsoredActive(b, TODAY) ? 0 : 1;" in html)
+
+# ---- 동작: 다녀온 스탬프 토글 ----
+st = new_ctx()
+st.eval(APP + ".boot();")
+flush(st)
+sid = park_ev["id"]
+check("stamp: 처음엔 스탬프 없음(카운트 0, 배지 숨김)", st.eval(APP + ".stampCount()") == 0 and st.eval("document.getElementById('stampEntryCount').hidden") is True
+      and st.eval("document.getElementById('openStamps').getAttribute('aria-label')") == "다녀온 기록 (0)")
+st.eval(APP + ".openDetail(" + json.dumps(sid) + ");")
+check("stamp: 상세 열면 토글 꺼진 상태(다녀왔어요)", st.eval("document.getElementById('dStamp').getAttribute('aria-pressed')") == "false"
+      and st.eval("document.getElementById('dStampTxt').textContent") == "다녀왔어요")
+_st_on = st.eval(APP + ".toggleStamp(__DATA.events.find(function(e){return e.id===" + json.dumps(sid) + "}))")
+st.eval(APP + ".updateDetailStamp();")
+check("stamp: 누르면 다녀옴 ✓ 로 토글 + aria-pressed true", _st_on is True
+      and st.eval("document.getElementById('dStamp').getAttribute('aria-pressed')") == "true"
+      and st.eval("document.getElementById('dStampTxt').textContent") == "다녀옴 ✓")
+_st_snap = json.loads(st.eval("localStorage.getItem('stamp.' + " + json.dumps(sid) + ")"))
+check("stamp: 스냅샷 JSON 8필드(id·title·category·venue·region·startDate·endDate·stampedAt)",
+      set(_st_snap.keys()) == {"id", "title", "category", "venue", "region", "startDate", "endDate", "stampedAt"}
+      and _st_snap["id"] == sid and _st_snap["title"] == park_ev["title"] and _st_snap["category"] == park_ev["category"]
+      and _st_snap["venue"] == park_ev.get("venue", "") and _st_snap["region"] == park_ev.get("region", "")
+      and _st_snap["startDate"] == park_ev["startDate"] and _st_snap["endDate"] == park_ev["endDate"]
+      and re.match(r"^\d{4}-\d{2}-\d{2}T", _st_snap["stampedAt"]) is not None, _st_snap)
+check("stamp: stamp.list 에 id 저장 + isStamped · 카운트 배지 1",
+      json.loads(st.eval("localStorage.getItem('stamp.list')")) == [sid] and st.eval(APP + ".isStamped(" + json.dumps(sid) + ")") is True
+      and st.eval(APP + ".stampCount()") == 1 and st.eval("document.getElementById('stampEntryCount').textContent") == "1"
+      and st.eval("document.getElementById('stampEntryCount').hidden") is False)
+_st_off = st.eval(APP + ".toggleStamp(__DATA.events.find(function(e){return e.id===" + json.dumps(sid) + "}))")
+st.eval(APP + ".updateDetailStamp();")
+check("stamp: 다시 누르면 해제 — stamp.<id>·stamp.list 삭제 + 다녀왔어요 복귀", _st_off is False
+      and st.eval("localStorage.getItem('stamp.' + " + json.dumps(sid) + ")") is None
+      and st.eval("localStorage.getItem('stamp.list')") is None
+      and st.eval(APP + ".isStamped(" + json.dumps(sid) + ")") is False
+      and st.eval("document.getElementById('dStamp').getAttribute('aria-pressed')") == "false"
+      and st.eval("document.getElementById('dStampTxt').textContent") == "다녀왔어요")
+
+# ---- 종료 행사(events.json 에 없음) 스냅샷 유지 · 목록 표시 · 삭제 ----
+st.eval(APP + ".stampEvent(__DATA.events.find(function(e){return e.id===" + json.dumps(sid) + "}), '2027-01-01T01:00:00.000Z');")
+st.eval(APP + ".stampEvent({id:'ghost-event-1', title:'끝난 겨울 축제', category:'축제', venue:'광화문광장', region:'서울', startDate:'2026-11-01', endDate:'2026-12-20'}, '2027-01-01T02:00:00.000Z');")
+st.eval(APP + ".stampEvent({id:'ghost-event-2', title:'끝난 가을 전시', category:'전시', venue:'예술의전당', region:'서울', startDate:'2026-10-01', endDate:'2026-12-15'}, '2027-01-01T03:00:00.000Z');")
+check("stamp: events.json 에 없는 종료 행사 2건도 스냅샷으로 저장(총 3곳)",
+      st.eval(APP + ".stampCount()") == 3 and st.eval(APP + ".isStamped('ghost-event-1')") is True
+      and st.eval("__DATA.events.some(function(e){return e.id==='ghost-event-1';})") is False)
+check("stamp: 종료 스냅샷은 stampLiveEvent=null, 살아있는 행사는 이벤트로 연결",
+      st.eval(APP + ".stampLiveEvent(" + APP + ".loadStamp('ghost-event-1')) === null") is True
+      and st.eval(APP + ".stampLiveEvent(" + APP + ".loadStamp(" + json.dumps(sid) + ")) !== null") is True)
+_ord = json.loads(st.eval("JSON.stringify(" + APP + ".stampSnapshots().map(function(s){return s.id;}))"))
+check("stamp: 다녀온 목록은 최신순(찍은 시각 내림차순)", _ord == ["ghost-event-2", "ghost-event-1", sid], _ord)
+st.eval(APP + ".openStampSheet();")
+check("stamp: 다녀온 기록 시트 열림 — 총 3곳 다녀옴 + 카테고리별 개수 요약",
+      st.eval("document.getElementById('stampOverlay').classList.contains('open')") is True
+      and st.eval("document.body.classList.contains('sheet-lock')") is True
+      and "총 3곳 다녀옴" in st.eval("document.getElementById('stampSummary').innerHTML")
+      and st.eval("document.getElementById('stampSummary').innerHTML").count('class="stamp-cat"') >= 2
+      and "축제 <b>1</b>" in st.eval("document.getElementById('stampSummary').innerHTML"))
+_st_cats = json.loads(st.eval("JSON.stringify(" + APP + ".stampByCategory(" + APP + ".stampSnapshots()))"))
+_cat_sum = sum(c["count"] for c in _st_cats)
+check("stamp: 카테고리 요약 합계 = 총 개수(3)", _cat_sum == 3 and any(c["category"] == "축제" and c["count"] == 1 for c in _st_cats), _st_cats)
+_st_list = st.eval("document.getElementById('stampList').innerHTML")
+check("stamp: 종료 행사는 종료 스냅샷 카드 + 삭제 버튼, 살아있는 행사는 탭→상세(data-stamp-open)",
+      _st_list.count('stamp-item ended') == 2 and 'data-unstamp="ghost-event-1"' in _st_list and 'data-unstamp="ghost-event-2"' in _st_list
+      and 'data-stamp-open="' + sid + '"' in _st_list and "끝난 겨울 축제" in _st_list and "종료" in _st_list
+      and 'data-stamp-open="ghost-event-1"' not in _st_list)
+check("stamp: 목록 순서 — 최신(ghost-event-2) → ghost-event-1 → 살아있는 행사",
+      _st_list.index("끝난 가을 전시") < _st_list.index("끝난 겨울 축제") < _st_list.index(park_ev["title"]))
+st.eval(APP + ".unstampEvent('ghost-event-1'); " + APP + ".renderStampSheet();")
+_st_list2 = st.eval("document.getElementById('stampList').innerHTML")
+check("stamp: 종료 스냅샷 삭제 → stamp.<id>·stamp.list 에서 빠지고 목록·요약 갱신(총 2곳)",
+      st.eval(APP + ".isStamped('ghost-event-1')") is False and st.eval("localStorage.getItem('stamp.ghost-event-1')") is None
+      and json.loads(st.eval("localStorage.getItem('stamp.list')")) == [sid, "ghost-event-2"]
+      and "끝난 겨울 축제" not in _st_list2 and "총 2곳 다녀옴" in st.eval("document.getElementById('stampSummary').innerHTML"))
+st.eval(APP + ".openDetail(" + json.dumps(sid) + ");")
+check("stamp: 목록에서 살아있는 행사를 열면 상세가 열리고 스탬프 시트는 닫힘",
+      st.eval("document.getElementById('detailOverlay').classList.contains('open')") is True
+      and st.eval("document.getElementById('stampOverlay').classList.contains('open')") is False
+      and st.eval("document.getElementById('dStamp').getAttribute('aria-pressed')") == "true")
+st.eval(APP + ".closeOverlays();")
+check("stamp: 시트를 닫으면 body.sheet-lock 해제", st.eval("document.body.classList.contains('sheet-lock')") is False)
+
+# ---- 새로 열어도(재시작) 종료 스냅샷이 남는다 ----
+_ls_now = json.loads(st.eval("JSON.stringify(__ls)"))
+st2 = new_ctx()
+st2.eval("__ls = " + json.dumps(_ls_now, ensure_ascii=False) + ";")
+st2.eval(APP + ".boot();")
+flush(st2)
+st2.eval(APP + ".openStampSheet();")
+_st2_list = st2.eval("document.getElementById('stampList').innerHTML")
+check("stamp: 앱을 다시 열어도 events.json 에 없는 종료 스냅샷이 기록으로 남는다",
+      st2.eval(APP + ".stampCount()") == 2 and st2.eval(APP + ".isStamped('ghost-event-2')") is True
+      and "끝난 가을 전시" in _st2_list and "stamp-item ended" in _st2_list
+      and "총 2곳 다녀옴" in st2.eval("document.getElementById('stampSummary').innerHTML"))
+st2.eval(APP + ".closeOverlays();")
+
+# ---- 스탬프 카드 Canvas 렌더링 (1080×1350, 외부 CDN 0건) ----
+st.eval(r"""
+(function(){
+  var __c = { fillStyle: '', strokeStyle: '', lineWidth: 0, font: '', textAlign: '', textBaseline: '', lineCap: '', lineJoin: '' };
+  globalThis.__cTexts = []; globalThis.__cOps = []; globalThis.__downloads = [];
+  __c.fillRect = function(){ __cOps.push('fillRect'); };
+  __c.beginPath = function(){}; __c.closePath = function(){};
+  __c.moveTo = function(){}; __c.lineTo = function(){}; __c.arc = function(){}; __c.arcTo = function(){};
+  __c.fill = function(){ __cOps.push('fill'); }; __c.stroke = function(){ __cOps.push('stroke'); };
+  __c.fillText = function(t){ __cTexts.push(String(t)); };
+  __c.measureText = function(t){ return { width: String(t).length * 24 }; };
+  var __cv = { width: 0, height: 0, getContext: function(k){ return k === '2d' ? __c : null; }, toDataURL: function(){ return 'data:image/png;base64,AAAA'; } };
+  document.createElement = function(tag){
+    tag = String(tag).toLowerCase();
+    if (tag === 'canvas') return __cv;
+    if (tag === 'a') return { href: '', download: '', click: function(){ __downloads.push({ href: this.href, download: this.download }); } };
+    return { style: {}, setAttribute: function(){}, click: function(){} };
+  };
+  document.body.appendChild = function(){}; document.body.removeChild = function(){};
+})();
+""")
+_cv = st.eval("(function(){ var c = " + APP + ".buildStampCardCanvas(); return c ? JSON.stringify({ w: c.width, h: c.height, texts: __cTexts, ops: __cOps }) : ''; })()")
+_cvj = json.loads(_cv) if _cv else None
+check("stamp card: buildStampCardCanvas() 가 1080×1350 캔버스에 에러 없이 그린다",
+      _cvj is not None and _cvj["w"] == 1080 and _cvj["h"] == 1350 and "fillRect" in _cvj["ops"] and len(_cvj["texts"]) > 5, _cvj and _cvj["ops"])
+check("stamp card: 카드 문구 — 지금 행사 · 총 2곳 다녀옴 · 카테고리 도장(전시/공연) · 최근 행사 최대 5개 · 하단 주소",
+      _cvj is not None and "지금 행사" in _cvj["texts"] and "총 2곳 다녀옴" in _cvj["texts"]
+      and "최근 다녀온 행사" in _cvj["texts"] and "yongun24.github.io/events-now" in _cvj["texts"]
+      and "끝난 가을 전시" in _cvj["texts"] and "전시" in _cvj["texts"] and "공연" in _cvj["texts"], _cvj and _cvj["texts"])
+st.eval(APP + ".stampEvent({id:'ghost-event-3', title:'끝난 봄 축제', category:'축제', venue:'여의도', region:'서울', startDate:'2026-04-01', endDate:'2026-04-10'}, '2027-01-01T04:00:00.000Z');")
+st.eval(APP + ".stampEvent({id:'ghost-event-4', title:'끝난 여름 공연', category:'공연', venue:'세종문화회관', region:'서울', startDate:'2026-07-01', endDate:'2026-07-10'}, '2027-01-01T05:00:00.000Z');")
+st.eval(APP + ".stampEvent({id:'ghost-event-5', title:'끝난 겨울 박람회', category:'박람회', venue:'코엑스', region:'서울', startDate:'2026-12-01', endDate:'2026-12-28'}, '2027-01-01T06:00:00.000Z');")
+st.eval(APP + ".stampEvent({id:'ghost-event-6', title:'끝난 가을 팝업', category:'팝업', venue:'성수', region:'서울', startDate:'2026-10-01', endDate:'2026-10-20'}, '2027-01-01T07:00:00.000Z');")
+st.eval(APP + ".stampEvent({id:'ghost-event-7', title:'끝난 초여름 문화행사', category:'문화행사', venue:'서울광장', region:'서울', startDate:'2026-06-01', endDate:'2026-06-20'}, '2027-01-01T08:00:00.000Z');")
+_cv2 = st.eval("(function(){ globalThis.__cTexts = []; var c = " + APP + ".buildStampCardCanvas(); return c ? JSON.stringify({ texts: __cTexts }) : ''; })()")
+_cv2j = json.loads(_cv2) if _cv2 else {}
+_titles_in = [x for x in _cv2j.get("texts", []) if x.startswith("끝난 ") and x != "끝난 "]
+check("stamp card: 스탬프가 7건이어도 최근 5개만 그리고 제목·총 개수는 그대로",
+      bool(_cv2j) and "총 7곳 다녀옴" in _cv2j["texts"] and len(_titles_in) == 5
+      and "끝난 초여름 문화행사" in _titles_in and "끝난 겨울 축제" not in _titles_in, _titles_in)
+
+# ---- 공유: 미지원 → <a download> PNG 폴백 + 안내 토스트 ----
+_r = st.eval(APP + ".shareStampCard()")
+_dls = json.loads(st.eval("JSON.stringify(__downloads)"))
+check("stamp card: navigator.canShare 없으면 <a download> PNG 다운로드 폴백 + 안내 토스트",
+      _r is True and len(_dls) == 1 and _dls[0]["download"] == "jimgeum-haengsa-stamp.png"
+      and _dls[0]["href"].startswith("data:image/png") and "저장" in st.eval("document.getElementById('toast').textContent")
+      and st.eval("document.getElementById('toast').classList.contains('show')") is True, _dls[:1])
+st0 = new_ctx()
+st0.eval(APP + ".boot();")
+flush(st0)
+st0.eval(APP + ".renderStampSheet();")
+check("stamp: 기록이 없으면 빈 안내 + 공유는 안내 토스트만(다운로드 없음)",
+      "아직 다녀온 기록이 없어요" in st0.eval("document.getElementById('stampSummary').innerHTML")
+      and st0.eval(APP + ".shareStampCard()") is False
+      and "아직 다녀온 기록이 없어요" in st0.eval("document.getElementById('toast').textContent"))
+
+# ---- sponsored 상단 고정 스위치 ----
+check("sponsored: 현재 라이브 events.json 에 sponsored 항목 0건(지금 화면 변화 없음)", sum(1 for e in events if "sponsored" in e or "sponsoredUntil" in e) == 0)
+
+def _spa(ev, today="2027-01-01"):
+    return sp_ctx_ref[0].eval(APP + ".isSponsoredActive(" + json.dumps(ev) + ", " + json.dumps(today) + ")")
+
+def _sp_ev(**kw):
+    e = {"region": "서울", "venue": "테스트홀", "isFree": True, "source": "TourAPI", "category": "전시", "lat": 37.5, "lng": 127.0}
+    e.update(kw)
+    return e
+
+D_SP = {"updatedAt": d["updatedAt"], "totalCount": 6, "sources": {"TourAPI": 6}, "events": [
+    _sp_ev(id="sp-s1", title="스폰서 진행중", category="팝업", startDate="2026-12-20", endDate="2027-03-30", sponsored=True, sponsoredUntil="2027-06-30"),
+    _sp_ev(id="sp-s2", title="스폰서 예정", category="박람회", startDate="2027-02-01", endDate="2027-02-05", sponsored=True),
+    _sp_ev(id="sp-s3", title="스폰서 만료", category="박람회", startDate="2026-12-20", endDate="2027-01-02", sponsored=True, sponsoredUntil="2026-12-31"),
+    _sp_ev(id="sp-a1", title="일반 마감", category="공연", startDate="2026-12-20", endDate="2027-01-03"),
+    _sp_ev(id="sp-c1", title="일반 진행 축제", category="축제", startDate="2026-12-20", endDate="2027-01-20"),
+    _sp_ev(id="sp-b1", title="일반 진행 전시", category="전시", startDate="2026-12-20", endDate="2027-02-10"),
+]}
+sp_ctx = new_ctx(data=D_SP)
+sp_ctx_ref = [sp_ctx]
+sp_ctx.eval(APP + ".boot();")
+flush(sp_ctx)
+check("isSponsoredActive: true+미래 만료일=활성", _spa({"sponsored": True, "sponsoredUntil": "2027-01-02"}) is True)
+check("isSponsoredActive: true+과거 만료일=비활성", _spa({"sponsored": True, "sponsoredUntil": "2026-12-31"}) is False)
+check("isSponsoredActive: true+만료일 없음=활성", _spa({"sponsored": True}) is True)
+check("isSponsoredActive: 미지정(sponsored 없음/ false)=비활성", _spa({}) is False and _spa({"sponsored": False}) is False and _spa(None) is False)
+check("isSponsoredActive: 만료일 당일은 아직 활성(오늘 <= sponsoredUntil)", _spa({"sponsored": True, "sponsoredUntil": "2027-01-01"}) is True and _spa({"sponsored": True, "sponsoredUntil": "2027-01-01"}, "2027-01-02") is False)
+_sp_order = json.loads(sp_ctx.eval("JSON.stringify(" + APP + ".visibleEvents().map(function(e){return e.id;}))"))
+check("sponsored: 활성 sponsored 2건(진행중→곧 시작 순)이 항상 맨 위, 만료 sponsored 는 일반 정렬(곧 마감 맨 앞)",
+      _sp_order == ["sp-s1", "sp-s2", "sp-s3", "sp-a1", "sp-c1", "sp-b1"], _sp_order)
+sp_ctx.eval(APP + ".state.cat = '박람회'; " + APP + ".renderList();")
+_sp_park = json.loads(sp_ctx.eval("JSON.stringify(" + APP + ".visibleEvents().map(function(e){return e.id;}))"))
+check("sponsored: 카테고리 필터는 그대로 — 필터를 통과한 항목 중 활성 스폰서만 앞에(박람회: sp-s2 → sp-s3)",
+      _sp_park == ["sp-s2", "sp-s3"], _sp_park)
+sp_ctx.eval(APP + ".state.cat = '전체'; " + APP + ".state.q = '일반'; " + APP + ".renderList();")
+_sp_search = json.loads(sp_ctx.eval("JSON.stringify(" + APP + ".visibleEvents().map(function(e){return e.id;}))"))
+check("sponsored: 검색 필터도 그대로 — 검색에 안 걸리는 스폰서는 뜨지 않는다", _sp_search == ["sp-a1", "sp-c1", "sp-b1"], _sp_search)
+sp_ctx.eval(APP + ".state.q = ''; " + APP + ".renderList();")
+_sp_html = sp_ctx.eval("document.getElementById('list').innerHTML")
+_sp_card = sp_ctx.eval(APP + ".cardHTML(__DATA.events.find(function(e){return e.id==='sp-s1';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-s1';}), " + APP + ".TODAY))")
+_sp_card_exp = sp_ctx.eval(APP + ".cardHTML(__DATA.events.find(function(e){return e.id==='sp-s3';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".TODAY))")
+_sp_card_norm = sp_ctx.eval(APP + ".cardHTML(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".TODAY))")
+check("sponsored: 활성 카드에 컴팩트 AD 배지(첫 배지로)", 'class="badge ad" aria-label="광고">AD</span>' in _sp_card and _sp_card.index("badge ad") < _sp_card.index("badge ongoing"))
+check("sponsored: 일반·만료 sponsored 카드에는 AD 배지 없음", "badge ad" not in _sp_card_norm and "badge ad" not in _sp_card_exp)
+check("sponsored: 목록 렌더에서도 첫 카드가 활성 스폰서 + AD 배지", _sp_html.index('data-id="sp-s1"') < _sp_html.index('data-id="sp-a1"') and _sp_html.count('class="badge ad"') == 2)
+_sp_detail = sp_ctx.eval(APP + ".detailBadgesHTML(__DATA.events.find(function(e){return e.id==='sp-s1';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-s1';}), " + APP + ".TODAY))")
+check("sponsored: 상세 시트 배지에도 AD(활성만)", 'class="badge ad" aria-label="광고">AD</span>' in _sp_detail and "badge ad" not in sp_ctx.eval(APP + ".detailBadgesHTML(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".statusOf(__DATA.events.find(function(e){return e.id==='sp-a1';}), " + APP + ".TODAY))"))
+
+# ---- collect.py: sponsored · sponsoredUntil 보존 ----
+_sp_rows = [{"id": "e1", "title": "A"}, {"id": "e2", "title": "B"}, {"id": "e3", "title": "C"}, {"id": "e4", "title": "D", "sponsored": True}]
+_sp_prev = [{"id": "e1", "sponsored": True, "sponsoredUntil": "2027-03-31"}, {"id": "e2", "sponsored": True, "sponsoredUntil": "not-a-date"}, {"id": "e9", "sponsored": True}]
+_sp_kept = _cmod.apply_sponsored(_sp_rows, _sp_prev)
+check("collect.py: apply_sponsored — 기존 events.json 의 sponsored·sponsoredUntil 를 id 로 이어 받는다(형식 틀린 만료일·끊긴 id 는 제외)",
+      _sp_kept == 3 and _sp_rows[0].get("sponsored") is True and _sp_rows[0].get("sponsoredUntil") == "2027-03-31"
+      and _sp_rows[1].get("sponsored") is True and "sponsoredUntil" not in _sp_rows[1]
+      and "sponsored" not in _sp_rows[2] and _sp_rows[3].get("sponsored") is True, (_sp_kept, _sp_rows))
+check("collect.py: main 이 apply_sponsored(dedup, prev_events) 로 스위치를 보존한다",
+      "def apply_sponsored(dedup, prev_events):" in c_src and "apply_sponsored(dedup, prev_events)" in c_src
+      and 'SPONSORED_FIELDS = ("sponsored", "sponsoredUntil")' in c_src)
+check("collect.py: enrich_rss_gemini 병합도 뉴스 검증(자동) 항목의 sponsored 를 잃지 않는다", "prev_sponsored" in _g_src and "ev.setdefault(k, v)" in _g_src)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
