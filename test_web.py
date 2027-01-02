@@ -1987,9 +1987,9 @@ check("푸터: '행사 등록·제휴 문의' mailto 링크 1줄 (목록 푸터 
 check("터치 영역: .drawer-close·.sum-chip·.view-seg button·.chip·.toggle ::after 확장(보이는 높이는 그대로)",
       all(x in html for x in ['.drawer-close::after { content: ""; position: absolute; inset: -6px -6px; }', '.sum-chip::after { content: ""; position: absolute; inset: -8px -3px; }', '.view-seg button::after { content: ""; position: absolute; inset: -3px -2px; }', '.chip::after { content: ""; position: absolute; inset: -4px -2px; }', '.toggle::after { content: ""; position: absolute; inset: -4px -2px; }'])
       and ".view-seg button {\n    width: 38px; height: 38px;" in html)
-check("상단 제목줄: 🎪 이모지 대신 브랜드 마크(assets/brand-mark.png, 26px)",
-      '<img class="brand-mark" src="./assets/brand-mark.png" width="26" height="26" alt="">지금 행사' in html and "🎪" not in html
-      and ".brand-mark { width: 26px; height: 26px;" in html)
+check("상단 제목줄: 🎪 이모지 대신 브랜드 마크(assets/brand-mark.png, 30px)",
+      '<img class="brand-mark" src="./assets/brand-mark.png" width="30" height="30" alt="">지금 행사' in html and "🎪" not in html
+      and ".brand-mark { width: 30px; height: 30px;" in html)
 
 
 # ================================================================== 2027-01-02 UI 개편: 빈 포스터 컴팩트 배너 · 타이틀 줄 · 알림 시트
