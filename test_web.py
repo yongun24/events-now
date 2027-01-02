@@ -104,7 +104,16 @@ function __el(id) {
     setAttribute: function (k, v) { e.__attrs[k] = String(v); if (k === 'src') e.src = String(v); if (k === 'href') e.href = String(v); },
     getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(e.__attrs, k) ? e.__attrs[k] : null; },
     removeAttribute: function (k) { delete e.__attrs[k]; },
-    querySelector: function () { return null; }, addEventListener: function () {}, closest: function () { return null; },
+    querySelector: function () { return null; },
+    querySelectorAll: function (sel) {
+      // 시트 스크롤 초기화 테스트용: 오버레이 안의 스크롤 영역(.sheet · .sheet-body)을 가짜로 돌려준다
+      if (String(sel).indexOf('.sheet') >= 0) {
+        if (!e.__kids) { e.__kids = { sheet: __el(id + ' .sheet'), sheetBody: __el(id + ' .sheet-body') }; }
+        return [e.__kids.sheet, e.__kids.sheetBody];
+      }
+      return [];
+    },
+    addEventListener: function () {}, closest: function () { return null; },
     focus: function () {}, select: function () {}, setSelectionRange: function () {} };
   return e;
 }
@@ -112,6 +121,8 @@ var __els = {};
 var __timers = [];
 var setTimeout = function (fn, ms) { __timers.push(fn); return __timers.length; };
 var clearTimeout = function () {};
+var __rafs = [];
+var requestAnimationFrame = function (fn) { __rafs.push(fn); return __rafs.length; };
 var __overlayIds = ['detailOverlay', 'calendarOverlay', 'locOverlay', 'alertOverlay', 'stampOverlay'];
 var document = {
   title: '',
@@ -2300,6 +2311,85 @@ check("LAUNCH_CHECKLIST: 출시 직전 수동 입력 3곳 체크박스(STORE_URL
 check("LAUNCH_CHECKLIST: P0-2 미니앱 데이터 동기화 안내(수동 빌드 절차 + 정기 액션 등록 안 함)",
       "P0-2" in chk and "build_app.py" in chk and "build_image_map.py" in chk and "cp work/events-now/docs/events.json mini-apps/events-now/events.json" in chk
       and "정기 액션 등록은 하지 않았습니다" in chk and "mini-app update e45e8f52-d1a2-4c15-b940-483a91664ffe" in chk)
+
+# ================================================================== 상세 시트 스크롤 초기화(닫고 다른 행사 열면 맨 위)
+def flush_rafs(c):
+    for _ in range(4):
+        if not c.eval("__rafs.length"):
+            break
+        c.eval("(function(){ var q = __rafs.splice(0, __rafs.length); for (var i = 0; i < q.length; i++) q[i](); })()")
+
+_rs0 = app_js.index("function resetOverlayScroll")
+_rs1 = app_js.index("function openOverlay", _rs0)
+_rsa = app_js.index("function clearOverlayScroll")
+check("스크롤 초기화(구조): 시트 스크롤 영역(.sheet·.sheet-body·.legal-body) 선택 상수 + 즉시 0 + rAF 1회 재적용(지연 타이머 없음)",
+      "const OVERLAY_SCROLLS = '.sheet, .sheet-body, .legal-body';" in app_js
+      and _rsa < _rs0 < _rs1
+      and "scrollers[i].scrollTop = 0;" in app_js[_rsa:_rs0]
+      and "if (typeof o.scrollTop === 'number' && o.scrollTop !== 0) o.scrollTop = 0;" in app_js[_rsa:_rs0]
+      and "requestAnimationFrame(function () { clearOverlayScroll(o); });" in app_js[_rs0:_rs1]
+      and "setTimeout" not in app_js[_rsa:_rs1] and "setInterval" not in app_js[_rsa:_rs1])
+check("스크롤 초기화(배선): openOverlay 가 open 처리 직후 resetOverlayScroll(o) · closeOverlays 가 모든 오버레이 clearOverlayScroll(o) · 필터 드로어도 열 때 초기화",
+      "o.setAttribute('aria-hidden', 'false');\n    resetOverlayScroll(o);\n    lockBodyScroll();" in app_js
+      and ".forEach(o => { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); clearOverlayScroll(o); });" in app_js
+      and "if (d && state.filterOpen) clearOverlayScroll(d);" in app_js)
+check("스크롤 초기화(대상): 상세 시트의 실제 스크롤 영역은 overflow-y:auto 인 .sheet (resetOverlayScroll 대상에 .sheet 포함)",
+      re.search(r"\.sheet \{\s*width: 100%; max-width: 760px; max-height: 88vh; overflow-y: auto;", html) is not None
+      and ".sheet" in ctx.eval(APP + ".OVERLAY_SCROLLS") and ".sheet-body" in ctx.eval(APP + ".OVERLAY_SCROLLS"))
+
+sctx = new_ctx()
+sctx.eval(APP + ".boot();")
+flush(sctx)
+_s_a = events[0]["id"]
+_s_b = next(e["id"] for e in events[1:] if e["id"] != _s_a)
+sctx.eval("var __A = " + APP + "; var __ov = document.getElementById('detailOverlay'); var __sc = __ov.querySelectorAll('.sheet')[0];")
+_sr = json.loads(sctx.eval("""(function(){
+  __A.openDetail(%s);
+  var a = { open: __ov.classList.contains('open'), initial: __sc.scrollTop, title: document.getElementById('dTitle').textContent };
+  __sc.scrollTop = 999;
+  __A.closeOverlays();
+  var afterClose = __sc.scrollTop;
+  __sc.scrollTop = 999;
+  __A.openDetail(%s);
+  var afterOpen = __sc.scrollTop;
+  var rafs = __rafs.length;
+  __sc.scrollTop = 999;
+  var q = __rafs.splice(0, __rafs.length); for (var i = 0; i < q.length; i++) q[i]();
+  return JSON.stringify({ a: a, afterClose: afterClose, afterOpen: afterOpen, rafs: rafs, afterRaf: __sc.scrollTop, title: document.getElementById('dTitle').textContent });
+})()""" % (json.dumps(_s_a), json.dumps(_s_b))))
+check("스크롤 초기화: 상세 시트를 scrollTop=999 로 내려 둔 채 닫고 다른 행사 열면 scrollTop === 0 (닫을 때도 0으로 비움)",
+      _sr["a"]["open"] is True and _sr["a"]["initial"] == 0 and _sr["afterClose"] == 0 and _sr["afterOpen"] == 0
+      and _sr["title"] != _sr["a"]["title"], _sr)
+check("스크롤 초기화: rAF 안전 재적용 — 표시 뒤 WebView 가 스크롤 위치를 되돌려도 다음 프레임에 다시 0 · 타이머 없음(즉시 1회)",
+      _sr["rafs"] >= 1 and _sr["afterRaf"] == 0 and sctx.eval("__timers.length") == 0, _sr)
+_sr2 = json.loads(sctx.eval("""(function(){
+  __sc.scrollTop = 640;
+  __A.openDetail(%s);
+  return JSON.stringify({ top: __sc.scrollTop, rafs: __rafs.length });
+})()""" % json.dumps(_s_a)))
+check("스크롤 초기화: 닫지 않고 바로 다른 상세를 다시 열어도 즉시 0", _sr2["top"] == 0 and _sr2["rafs"] >= 1, _sr2)
+_sov = json.loads(sctx.eval("""(function(){
+  var ids = ['stampOverlay', 'calendarOverlay', 'locOverlay', 'alertOverlay', 'detailOverlay'];
+  var out = {};
+  for (var i = 0; i < ids.length; i++) {
+    var o = document.getElementById(ids[i]);
+    var ks = o.querySelectorAll('.sheet, .sheet-body');
+    ks[0].scrollTop = 777; ks[1].scrollTop = 888;
+    __A.openOverlay(ids[i]);
+    out[ids[i]] = [ks[0].scrollTop, ks[1].scrollTop, o.classList.contains('open')];
+  }
+  var od = document.getElementById('detailOverlay');
+  var kd = od.querySelectorAll('.sheet, .sheet-body');
+  __A.closeOverlays();
+  out.closed = [kd[0].scrollTop, kd[1].scrollTop, od.classList.contains('open')];
+  return JSON.stringify(out);
+})()"""))
+check("스크롤 초기화: 다른 바텀시트(다녀온 기록·캘린더·내 위치·알림)도 열 때 .sheet·.sheet-body scrollTop = 0 · 닫을 때도 0",
+      all(_sov[k] == [0, 0, True] for k in ["stampOverlay", "calendarOverlay", "locOverlay", "alertOverlay", "detailOverlay"])
+      and _sov["closed"] == [0, 0, False], _sov)
+_sfd = json.loads(sctx.eval("(function(){ var d = document.getElementById('filterDrawer'); d.scrollTop = 320; __A.setFilterDrawer(true); var opened = d.scrollTop; d.scrollTop = 120; __A.setFilterDrawer(false); return JSON.stringify({ opened: opened, closed: d.scrollTop, hidden: d.hidden, filterOpen: __A.state.filterOpen }); })()"))
+check("스크롤 초기화: 필터 드로어(setFilterDrawer(true))도 열 때 scrollTop = 0 (닫을 때는 건드리지 않음)",
+      _sfd["opened"] == 0 and _sfd["closed"] == 120 and _sfd["hidden"] is True and _sfd["filterOpen"] is False, _sfd)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]

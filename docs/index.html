@@ -2796,6 +2796,7 @@
     state.filterOpen = !!open;
     const d = $('filterDrawer'), b = $('filterToggle');
     if (d) d.hidden = !state.filterOpen;
+    if (d && state.filterOpen) clearOverlayScroll(d);
     if (b) {
       b.setAttribute('aria-expanded', state.filterOpen ? 'true' : 'false');
       b.classList.toggle('open', state.filterOpen);
@@ -3657,18 +3658,37 @@
     if (openOverlayCount() > 0) lockBodyScroll(); else unlockBodyScroll();
   }
   function scrollLockState() { return { locked: scrollLocked, savedY: lockSavedY }; }
+  // 시트(오버레이)마다 실제로 스크롤되는 영역이 다르다 — .sheet(상세·캘린더·알림·내 위치) · .sheet-body(다녀온 기록) · .legal-body.
+  const OVERLAY_SCROLLS = '.sheet, .sheet-body, .legal-body';
+  // 오버레이를 열거나 닫을 때 안쪽 스크롤을 맨 위로 되돌린다(닫았다가 다른 항목을 열어도 이전에 내려 둔 위치가 남지 않게).
+  function clearOverlayScroll(o) {
+    if (!o) return;
+    if (typeof o.querySelectorAll === 'function') {
+      const scrollers = o.querySelectorAll(OVERLAY_SCROLLS);
+      for (let i = 0; i < scrollers.length; i++) {
+        if (scrollers[i]) scrollers[i].scrollTop = 0;
+      }
+    }
+    if (typeof o.scrollTop === 'number' && o.scrollTop !== 0) o.scrollTop = 0;
+  }
+  function resetOverlayScroll(o) {
+    clearOverlayScroll(o);
+    // 표시 직후 Android WebView 가 이전 스크롤 위치를 한 프레임 늦게 되돌리는 경우까지 막는다(지연 타이머 없이 rAF 1회).
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { clearOverlayScroll(o); });
+  }
   function openOverlay(id) {
     document.querySelectorAll('.overlay').forEach(o => { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); });
     const o = $(id);
     o.classList.add('open');
     o.setAttribute('aria-hidden', 'false');
+    resetOverlayScroll(o);
     lockBodyScroll();
   }
   function closeOverlays() {
     releaseIcsUrl();
     hideShareBox();
     closeLightbox();
-    document.querySelectorAll('.overlay').forEach(o => { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); });
+    document.querySelectorAll('.overlay').forEach(o => { o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); clearOverlayScroll(o); });
     syncBodyScrollLock();
     renderDateBar();
   }
@@ -4382,7 +4402,7 @@
       dateFilterInfo, setDate, setDateMode, resetAllFilters, openCalendar, shiftCalMonth, buildCalHTML, renderCalendar, calMonth: () => calMonth, DATE_FILTER_KEY,
       gcalUrl, buildICS, icsFileName, calDetails, calLocation, compactDate, icsEsc, icsFold, mapQuery, mapUrl, kakaoMapUrl, googleMapUrl, copyAddress, copyWithFallback,
       SHARE_BASE, shareUrl, shareText, sharePayload, shareEvent, copyShare, showShareBox, hideShareBox, setShareBtn,
-      onDocClick, openDetail, openLightbox, closeLightbox, isLightboxOpen, posterState, setPosterState, openOverlay, closeOverlays, lockBodyScroll, unlockBodyScroll, syncBodyScrollLock, scrollLockState, cardHTML, telHref, parkingLabel, renderList,
+      onDocClick, openDetail, openLightbox, closeLightbox, isLightboxOpen, posterState, setPosterState, openOverlay, closeOverlays, OVERLAY_SCROLLS, clearOverlayScroll, resetOverlayScroll, lockBodyScroll, unlockBodyScroll, syncBodyScrollLock, scrollLockState, cardHTML, telHref, parkingLabel, renderList,
       haversineKm, fmtDist, distToMe, nearMatch, validCoord, evCoord, hasLoc, loadLoc, saveLoc, clearLoc, setRadius, toggleNear, radLabel,
       locState, LOC_KEY, RADII, DEFAULT_RADIUS, GEO_DICT, geoNorm, geoDictSearch, validLocResult, renderLocResults, runLocSearch,
       openLocSheet, renderLocSheet, renderNearPanel, useCurrentLocation, pickLocResult, pickRegChip, renderChips, locResults: () => locCandidates,
