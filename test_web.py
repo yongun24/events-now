@@ -205,7 +205,7 @@ def flush(ctx, n=60):
             break
 
 
-def new_ctx(search="", dark=False, with_L=False, ua="Mozilla/5.0 (Linux; Android 14)", data=None):
+def new_ctx(search="", dark=False, with_L=False, ua="Mozilla/5.0 (Linux; Android 14)", data=None, platform=None):
     c = quickjs.Context()
     c.set_memory_limit(512 * 1024 * 1024)
     c.eval(STUB.replace("Mozilla/5.0 (Linux; Android 14)", ua))
@@ -214,6 +214,10 @@ def new_ctx(search="", dark=False, with_L=False, ua="Mozilla/5.0 (Linux; Android
         c.eval("window.matchMedia = function(){ return { matches: true, addEventListener: function(){} }; };")
     if with_L:
         c.eval(L_STUB)
+    if platform is not None:
+        c.eval("window.__EVENTS_PLATFORM__ = " + json.dumps(platform) + ";")
+    if search:
+        c.eval("window.location.search = " + json.dumps(search) + ";")   # PLATFORM 이 평가 시점에 읽는다
     c.eval(app_js)
     if search:
         c.eval("window.location.search = " + json.dumps(search) + ";")
@@ -2079,6 +2083,152 @@ check("알림 시트 css: 건수 배지 11px 소형 알약 — 칩 스타일을 
       and ".check .cnt {\n    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;" in html
       and "font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0;" in html
       and ".check input:checked + span .cnt { background: color-mix(in srgb, var(--on-key) 18%, transparent); color: inherit; }" in html)
+
+
+# ================================================================== 2027-01-02 3차: PLATFORM 스위치 · GA4 자리 · 약관·방침 · 출시 패키지
+check("platform: 기본값 상수 PLATFORM_DEFAULT = 'web' · IS_TOSS 분기 · ?platform= 쿼리 지원",
+      "const PLATFORM_DEFAULT = 'web';" in app_js and "const IS_TOSS = PLATFORM === 'toss';" in app_js
+      and "replace(/^\\?/, '').split('&')" in app_js and "=== 'platform'" in app_js
+      and "(q === 'web' || q === 'play' || q === 'toss' || q === 'pickle')" in app_js
+      and "const PLATFORM = (function () {" in app_js)
+check("platform: 기본(웹) PLATFORM='web' · IS_TOSS=false · applyPlatformCopy()는 아무것도 바꾸지 않음",
+      ctx.eval(APP + ".PLATFORM") == "web" and ctx.eval(APP + ".IS_TOSS") is False and ctx.eval(APP + ".applyPlatformCopy()") is False)
+check("platform: 웹 알림 카드·시트 정적 제목은 기본 그대로(내 관심 분야 알림 설정) + 분기용 id(alertCardTitle·alertNotice·alertSwitchRow)",
+      'id="alertCardTitle">내 관심 분야 알림 설정</h2>' in html and 'id="aTitle">내 관심 분야 알림 설정</h2>' in html
+      and 'id="alertSwitchRow" for="alertOn"' in html and 'id="alertNotice"' in html
+      and 'id="alertSummary">관심 분야와 지역을 골라 두면 안드로이드 앱 출시 때 새 행사 알림으로 이어져요.</p>' in html)
+
+# ?platform=toss 쿼리로 전환
+tq = new_ctx(search="?platform=toss")
+tq.eval(APP + ".boot();")
+flush(tq)
+check("platform(toss): ?platform=toss 쿼리 → PLATFORM='toss' · IS_TOSS=true",
+      tq.eval(APP + ".PLATFORM") == "toss" and tq.eval(APP + ".IS_TOSS") is True)
+check("platform(toss): 상단 알림 버튼 aria-label → '내 관심 분야 저장'",
+      tq.eval("document.getElementById('openAlert').getAttribute('aria-label')") == "내 관심 분야 저장")
+check("platform(toss): 카드 제목·시트 제목 → '내 관심 분야 저장' (알림 문구 없음)",
+      tq.eval("document.getElementById('alertCardTitle').textContent") == "내 관심 분야 저장"
+      and tq.eval("document.getElementById('aTitle').textContent") == "내 관심 분야 저장"
+      and "알림" not in tq.eval("document.getElementById('alertCardTitle').textContent + document.getElementById('aTitle').textContent"))
+_nt = tq.eval("document.getElementById('alertNotice').innerHTML")
+check("platform(toss): 안내 문구에서 '안드로이드 앱 출시' 제거 → '이 기기에만 저장'+'내 관심사' 안내로 교체",
+      "안드로이드" not in _nt and "이 기기에만 저장" in _nt and "내 관심사" in _nt, _nt)
+check("platform(toss): 푸시 알림 스위치 행 숨김(hidden + display:none)",
+      tq.eval("document.getElementById('alertSwitchRow').hidden") is True
+      and tq.eval("document.getElementById('alertSwitchRow').style.display") == "none")
+_sm0 = tq.eval("document.getElementById('alertSummary').textContent")
+check("platform(toss): 관심사 없을 때 요약 문구도 알림 대신 '내 관심사 필터' 안내",
+      "안드로이드" not in _sm0 and "알림" not in _sm0 and "내 관심사" in _sm0, _sm0)
+_tt = json.loads(tq.eval("(function(){ var A = window.__eventsApp; var tid = A.ALERT_TOPICS[0].id; A.setAlertTopic(tid, true); A.setAlertRegion('서울', true); A.renderAlertSheet(); return JSON.stringify({ summary: document.getElementById('alertSummary').textContent, hasOn: document.getElementById('openAlert').classList.contains('has-on'), interest: A.alertHasInterest(), region: A.alertHasRegion(), topics: A.alertState.topics.size, regs: A.alertState.regs.size, swHidden: document.getElementById('alertSwitchRow').hidden, notice: document.getElementById('alertNotice').innerHTML }); })()"))
+check("platform(toss): 주제·지역 저장은 그대로 동작(내 관심사 필터용) — 요약 '저장한 관심사: …', 벨 has-on, 스위치·안내는 유지",
+      _tt["interest"] is True and _tt["region"] is True and _tt["topics"] == 1 and _tt["regs"] == 1
+      and _tt["summary"].startswith("저장한 관심사: ") and "내 관심사 필터" in _tt["summary"]
+      and "안드로이드" not in _tt["summary"] and _tt["hasOn"] is True and _tt["swHidden"] is True
+      and "안드로이드" not in _tt["notice"], _tt)
+
+# ?platform=play: 알림 UI 유지
+pq = new_ctx(search="?platform=play")
+pq.eval(APP + ".boot();")
+flush(pq)
+_pl = json.loads(pq.eval("(function(){ var A = window.__eventsApp; var tid = A.ALERT_TOPICS[0].id; A.setAlertTopic(tid, true); A.setAlertOn(true); A.renderAlertSheet(); return JSON.stringify({ platform: A.PLATFORM, toss: A.IS_TOSS, summary: document.getElementById('alertSummary').textContent, swHidden: document.getElementById('alertSwitchRow').hidden, copy: A.applyPlatformCopy(), label: document.getElementById('openAlert').getAttribute('aria-label') }); })()"))
+check("platform(play): PLATFORM='play' · 알림 UI 유지(스위치 표시 · '알림 조건' 요약 · applyPlatformCopy no-op)",
+      _pl["platform"] == "play" and _pl["toss"] is False and _pl["swHidden"] is False and _pl["copy"] is False
+      and _pl["summary"].startswith("알림 조건: ") and "안드로이드 정식 앱 출시 때" in _pl["summary"]
+      and _pl["label"] is None, _pl)
+
+# ---- GA4 방문 통계 자리 ----
+check("GA4: 상수 GA_MEASUREMENT_ID = '' 빈 값 + 로더(initGA4·ga4ScriptUrl) · 정적 HTML 에 gtag <script> 없음",
+      "const GA_MEASUREMENT_ID = '';" in app_js and "function initGA4(" in app_js and "function ga4ScriptUrl(" in app_js
+      and app_js.count("googletagmanager.com/gtag/js") == 1
+      and re.search(r"<script[^>]*googletagmanager", html) is None and "googletagmanager" not in html[:html.index("<script>")])
+check("GA4: boot() 가 initGA4() 를 호출한다", "  function boot() {\n    applyPlatformCopy();\n    initGA4();" in app_js)
+gctx = new_ctx()
+gctx.eval("""
+var __appended = [];
+document.createElement = function (t) { return { tagName: String(t).toUpperCase(), id: '', src: '', async: false }; };
+document.head = { appendChild: function (el) { __appended.push(el); return el; } };
+""")
+_g0 = json.loads(gctx.eval("(function(){ var A = window.__eventsApp; return JSON.stringify({ url: A.ga4ScriptUrl(), init: A.initGA4(), n: __appended.length, gtag: typeof window.gtag, layer: typeof window.dataLayer }); })()"))
+check("GA4: GA_MEASUREMENT_ID 빈 값이면 initGA4() false · 스크립트 미로드(gtag·dataLayer 없음)",
+      _g0["url"] == "" and _g0["init"] is False and _g0["n"] == 0 and _g0["gtag"] == "undefined" and _g0["layer"] == "undefined", _g0)
+_gbad = json.loads(gctx.eval("(function(){ var A = window.__eventsApp; return JSON.stringify({ url: A.ga4ScriptUrl('not-a-ga-id'), init: A.initGA4('not-a-ga-id'), n: __appended.length }); })()"))
+check("GA4: 형식이 아닌 값은 거부(스크립트 미로드)", _gbad["url"] == "" and _gbad["init"] is False and _gbad["n"] == 0, _gbad)
+_g1 = json.loads(gctx.eval("(function(){ var A = window.__eventsApp; var r = A.initGA4('G-TEST123456'); return JSON.stringify({ r: r, n: __appended.length, src: __appended.length ? __appended[0].src : '', async: __appended.length ? __appended[0].async : null, id: __appended.length ? __appended[0].id : '', layer: (window.dataLayer || []).map(function (a) { return Array.prototype.slice.call(a); }), again: A.initGA4('G-TEST123456'), n2: __appended.length }); })()"))
+check("GA4: 측정 ID 한 줄을 넣으면 gtag.js 1회 로드 + js·config(기본 page_view) 전송 준비 · 중복 로드 없음",
+      _g1["r"] is True and _g1["n"] == 1 and _g1["src"] == "https://www.googletagmanager.com/gtag/js?id=G-TEST123456" and _g1["async"] is True
+      and _g1["id"] == "ga4-gtag" and len(_g1["layer"]) == 2 and _g1["layer"][0][0] == "js" and _g1["layer"][1] == ["config", "G-TEST123456"]
+      and _g1["again"] is True and _g1["n2"] == 1, _g1)
+bb = new_ctx()
+bb.eval("var __appended = []; document.createElement = function (t) { return { tagName: String(t).toUpperCase(), id: '', src: '', async: false }; }; document.head = { appendChild: function (el) { __appended.push(el); return el; } };")
+bb.eval(APP + ".boot();")
+flush(bb)
+check("GA4: boot() 를 실제로 돌려도 빈 값이면 gtag 스크립트 0건(쿠키·트래킹 0)",
+      bb.eval("__appended.length") == 0 and bb.eval("typeof window.gtag") == "undefined")
+
+# ---- P0-3: 개인정보처리방침 · 이용약관 정적 페이지 ----
+PRIV_PATH = os.path.join(BASE, "docs", "privacy.html")
+TERMS_PATH = os.path.join(BASE, "docs", "terms.html")
+check("약관: docs/privacy.html · docs/terms.html 존재", os.path.exists(PRIV_PATH) and os.path.exists(TERMS_PATH))
+priv = open(PRIV_PATH, encoding="utf-8").read() if os.path.exists(PRIV_PATH) else ""
+terms = open(TERMS_PATH, encoding="utf-8").read() if os.path.exists(TERMS_PATH) else ""
+check("privacy.html: 서비스명 지금 행사 · 문의 yongun2437@gmail.com · 시행일 2027-01-02",
+      "지금 행사" in priv and "yongun2437@gmail.com" in priv and "2027-01-02" in priv and "개인정보처리방침" in priv)
+check("privacy.html: 수집하는 개인정보 없음 · 회원가입·로그인 없음",
+      "개인정보를 수집하지 않는" in priv and "회원가입·로그인" in priv and "수집하거나 저장하지 않습니다" in priv)
+check("privacy.html: 기기 내 저장(localStorage) — 찜·다녀온 스탬프·관심 주제·등록 위치",
+      "localStorage" in priv and "찜" in priv and "스탬프" in priv and "관심 주제" in priv and "등록한 위치" in priv and "sessionStorage" in priv)
+check("privacy.html: 위치 — '내 주변'에서 누를 때만 1회성 요청 · 서버 미저장",
+      "내 주변" in priv and "1회성" in priv and "서버에 저장하지 않습니다" in priv and "현재 위치 사용하기" in priv)
+check("privacy.html: 제3자 제공 없음 + 외부 연동(GitHub Pages·OpenStreetMap/Nominatim·출처 기관 공개 이미지)",
+      "제3자" in priv and "판매·대여·제공하지 않습니다" in priv and "GitHub Pages" in priv and "Nominatim" in priv
+      and "OpenStreetMap" in priv and "한국관광공사" in priv and "언론사" in priv)
+check("privacy.html: 이용자 권리(브라우저·앱 데이터 삭제로 즉시 삭제) · 광고/통계 없음",
+      "이용자의 권리" in priv and "사이트 데이터" in priv and "즉시" in priv and "광고" in priv and "쿠키" in priv)
+check("terms.html: 서비스 소개(단기 행사 정보 큐레이션) · 시행일 2027-01-02 · 문의처",
+      "단기 행사" in terms and "큐레이션" in terms and "2027-01-02" in terms and "yongun2437@gmail.com" in terms)
+check("terms.html: 정보 정확성·변동 면책(주최 측 사정·공식 페이지 확인 안내)",
+      "정확성" in terms and "변동" in terms and "주최 측 사정" in terms and "공식 페이지" in terms and "책임지지 않습니다" in terms)
+check("terms.html: 외부 링크·저작권(원천 출처 표기) · 스폰서(AD) 표시 원칙",
+      "저작권" in terms and "출처" in terms and "AD" in terms and "스폰서" in terms and "광고" in terms)
+for nm, src in [("privacy.html", priv), ("terms.html", terms)]:
+    check("%s: 모바일 뷰포트 · 라이트/다크 대응 · 파스텔 핑크 포인트 · 외부 CDN 0건" % nm,
+          'name="viewport"' in src and "prefers-color-scheme: dark" in src and ("#FFD6E0" in src and "#FFECF2" in src)
+          and "<script" not in src and "fonts.googleapis" not in src and "cdn." not in src and "@import" not in src
+          and "http://" not in src)
+check("푸터(웹): 목록·공유 랜딩 모두 개인정보처리방침 · 이용약관 링크(./privacy.html · ./terms.html)",
+      html.count('href="./privacy.html"') == 2 and html.count('href="./terms.html"') == 2
+      and html.count('<p class="foot-legal"><a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a></p>') == 2
+      and '<p class="foot-legal"><a href="./privacy.html">개인정보처리방침</a> · <a href="./terms.html">이용약관</a></p>' in ctx.eval(APP + ".footerHTML()"))
+_rc = new_ctx(search="?event=" + ev_id)
+_rc.eval(APP + ".boot();")
+flush(_rc)
+check("푸터(공유 랜딩): 렌더된 랜딩 푸터에도 정책 링크 2개",
+      _rc.eval("document.getElementById('landingWrap').innerHTML").count('href="./privacy.html"') == 1
+      and _rc.eval("document.getElementById('landingWrap').innerHTML").count('href="./terms.html"') == 1)
+
+# ---- 출시 패키지 문서 ----
+CHK_PATH = os.path.join(BASE, "LAUNCH_CHECKLIST.md")
+chk = open(CHK_PATH, encoding="utf-8").read() if os.path.exists(CHK_PATH) else ""
+check("LAUNCH_CHECKLIST.md 존재", os.path.exists(CHK_PATH) and len(chk) > 1500)
+check("LAUNCH_CHECKLIST: Google Play Data safety 답안(수집 없음 · 위치 기기 내 일회성 · 광고 없음)",
+      "Data safety" in chk and "수집·공유하는 데이터 없음" in chk and "기기에서 일회성 처리" in chk
+      and "광고 없음" in chk and "데이터 공유" in chk and "데이터 삭제" in chk)
+_m_short = re.search(r"### 짧은 설명[^\n]*\n```\n(.+?)\n```", chk)
+_short = _m_short.group(1).strip() if _m_short else ""
+_m_long = re.search(r"### 긴 설명[^\n]*\n```\n(.+?)\n```", chk, re.S)
+_long = _m_long.group(1).strip() if _m_long else ""
+_m_kw = re.search(r"### 키워드\n```\n(.+?)\n```", chk)
+_kw = _m_kw.group(1).strip() if _m_kw else ""
+check("LAUNCH_CHECKLIST: 짧은 설명 80자 이내 · 긴 설명 1문단 · 키워드 목록",
+      bool(_short) and len(_short) <= 80 and len(_long) >= 120 and "\n\n" not in _long and "지금 행사" in _long
+      and all(k in _kw for k in ["전시", "박람회", "축제", "공연", "팝업", "K-pop"]), (len(_short), len(_long)))
+check("LAUNCH_CHECKLIST: 자산 경로 — icon-512.png · og-image.png · privacy.html · terms.html",
+      all(a in chk for a in ["docs/assets/icon-512.png", "docs/assets/og-image.png", "docs/privacy.html", "docs/terms.html"]))
+check("LAUNCH_CHECKLIST: 출시 직전 수동 입력 3곳 체크박스(STORE_URLS · GA_MEASUREMENT_ID · PLATFORM)",
+      all(a in chk for a in ["- [ ] **① `STORE_URLS`**", "- [ ] **② `GA_MEASUREMENT_ID`**", "- [ ] **③ `PLATFORM_DEFAULT`**"]))
+check("LAUNCH_CHECKLIST: P0-2 미니앱 데이터 동기화 안내(수동 빌드 절차 + 정기 액션 등록 안 함)",
+      "P0-2" in chk and "build_app.py" in chk and "build_image_map.py" in chk and "cp work/events-now/docs/events.json mini-apps/events-now/events.json" in chk
+      and "정기 액션 등록은 하지 않았습니다" in chk and "mini-app update e45e8f52-d1a2-4c15-b940-483a91664ffe" in chk)
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
