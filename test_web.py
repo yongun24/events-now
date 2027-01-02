@@ -2443,6 +2443,118 @@ _sfd = json.loads(sctx.eval("(function(){ var d = document.getElementById('filte
 check("스크롤 초기화: 필터 드로어(setFilterDrawer(true))도 열 때 scrollTop = 0 (닫을 때는 건드리지 않음)",
       _sfd["opened"] == 0 and _sfd["closed"] == 120 and _sfd["hidden"] is True and _sfd["filterOpen"] is False, _sfd)
 
+# ================================================================== 스킨 미리보기 (?skin=)
+_skin_path = os.path.join(BASE, "docs", "assets", "skin.js")
+_skin_js = open(_skin_path, encoding="utf-8").read() if os.path.exists(_skin_path) else ""
+check("skin: 기본 HTML 태그는 그대로 — 정적 <html lang=\"ko\" data-wide> 에 data-skin 속성이 없다(?skin= 없으면 기본 화면 100% 동일)",
+      '<html lang="ko" data-wide>' in html and '<html' in html and 'data-skin=' not in html[html.index('<html'):html.index('<head>')])
+check("skin: <head>에서 ./assets/skin.js 로드(본문 페인트 전에 data-skin 적용) · 로컬 파일 존재",
+      '<script src="./assets/skin.js"></script>' in html[html.index('<head>'):html.index('</head>')]
+      and html.index('<script src="./assets/skin.js"></script>') < html.index('<style>') and len(_skin_js) > 500)
+_skin_a = html.index('/* 하단 플로팅 스킨 전환 바')
+_skin_b = html.index('</style>')
+_skin_css = html[_skin_a:_skin_b]
+check("skin: 전환 바 기본 숨김(.skin-preview-bar { display: none; }) · html[data-skin] 일 때만 보임",
+      ".skin-preview-bar { display: none; }" in html and "html[data-skin] .skin-preview-bar {" in html
+      and "display: flex; position: fixed; left: 50%; transform: translateX(-50%);" in html
+      and "z-index: 1500;" in html and "bottom: calc(14px + env(safe-area-inset-bottom));" in html
+      and "rgb(17 18 20 / .78)" in html)
+_bar_a = html.index('<nav class="skin-preview-bar" id="skinPreviewBar"')
+_bar_b = html.index('</nav>', _bar_a)
+_bar_mk = html[_bar_a:_bar_b]
+check("skin: 전환 바 #skinPreviewBar — 원본 · A 핑크 · B 미니멀 · C 다크 4버튼(순서·data-skin-pick)",
+      all(x in _bar_mk for x in ['data-skin-pick="orig"', 'data-skin-pick="pink"', 'data-skin-pick="editorial"', 'data-skin-pick="dark"', '>원본<', '>A 핑크<', '>B 미니멀<', '>C 다크<'])
+      and _bar_mk.index('data-skin-pick="orig"') < _bar_mk.index('data-skin-pick="pink"') < _bar_mk.index('data-skin-pick="editorial"') < _bar_mk.index('data-skin-pick="dark"')
+      and _bar_mk.count('<button') == 4)
+check("skin CSS: 모든 오버라이드가 html[data-skin=...] 로만 스코프(접두 선택자 없는 스킨 색 규칙 없음)",
+      'html[data-skin="pink"]' in _skin_css and 'html[data-skin="editorial"]' in _skin_css and 'html[data-skin="dark"]' in _skin_css
+      and _skin_css.count('html[data-skin') >= 40)
+check("skin CSS A안 pink: 라이트 #FAF7F8 지면 · 흰 카드(#FFFFFF) · 로즈 --key #E11D48 / --on-key #FFFFFF · 카드 16px·검색/필터 14px · 다크 #0D0E12/#171920 + #FB7185",
+      re.search(r'html\[data-skin="pink"\] \{\s*--ground: #FAF7F8;\s*--card: #FFFFFF;', _skin_css) is not None
+      and re.search(r'html\[data-skin="pink"\] \{[^}]*--key: #E11D48;\s*--on-key: #FFFFFF;', _skin_css) is not None
+      and '--skin-line: rgb(225 29 72 / .06);' in _skin_css
+      and '--skin-shadow: 0 2px 10px rgb(17 18 20 / .05);' in _skin_css
+      and 'html[data-skin="pink"] .card { border-radius: 16px; }' in _skin_css
+      and 'html[data-skin="pink"] .filter-btn { border-radius: 14px;' in _skin_css
+      and 'html[data-skin="pink"] .search:focus-within { box-shadow: inset 0 0 0 2px var(--key); }' in _skin_css
+      and 'html[data-skin="pink"] .d-stamp .stamp-btn { background: var(--key); color: var(--on-key);' in _skin_css
+      and re.search(r'@media \(prefers-color-scheme: dark\) \{\s*html\[data-skin="pink"\] \{\s*--ground: #0D0E12;\s*--card: #171920;', _skin_css) is not None
+      and '--key: #FB7185;\n      --on-key: #0D0E12;' in _skin_css)
+check("skin CSS B안 editorial: #FFFFFF 지면 · --key #111214 · 얇은 #EAECEF 테두리·그림자 없음 · 라운드 12px · 검색 #F4F5F7 · 헤더 헤어라인 · 장미 포인트는 점/배지/링 · 다크 #101114/#14161A",
+      re.search(r'html\[data-skin="editorial"\] \{\s*--ground: #FFFFFF;\s*--card: #FFFFFF;', _skin_css) is not None
+      and '--key: #111214;' in _skin_css and '--skin-line: #EAECEF;' in _skin_css and '--skin-rose: #E11D48;' in _skin_css
+      and 'html[data-skin="editorial"] header.top { border-bottom: 1px solid var(--skin-line); }' in _skin_css
+      and 'html[data-skin="editorial"] .search { background: #F4F5F7; border-radius: 10px; }' in _skin_css
+      and 'border-radius: 12px; box-shadow: none; }' in _skin_css
+      and 'html[data-skin="editorial"] .icon-btn .dot { background: var(--skin-rose); }' in _skin_css
+      and re.search(r'@media \(prefers-color-scheme: dark\) \{\s*html\[data-skin="editorial"\] \{\s*--ground: #101114;\s*--card: #14161A;', _skin_css) is not None)
+_dark_css = _skin_css[_skin_css.index('C안 · 다크 페스티벌형'):]
+check("skin CSS C안 dark: OS 라이트에서도 강제 다크 — #0D0E12 지면 · #171920 카드 · 테두리 rgb(255 255 255 / .08) · 그림자 0 4px 16px · --text/#F5F6F8 --quiet/#B8BCC8 --faint/#8F95A3 --fill/.08 --key/#FB7185 --on-key/#0D0E12 · 활성 칩 로즈 글로우",
+      'html[data-skin="dark"] {\n    color-scheme: dark;\n    --ground: #0D0E12;' in _dark_css
+      and '--card: #171920;' in _dark_css and '--fill: rgb(255 255 255 / .08);' in _dark_css
+      and '--text: #F5F6F8;' in _dark_css and '--quiet: #B8BCC8;' in _dark_css and '--faint: #8F95A3;' in _dark_css
+      and '--key: #FB7185;' in _dark_css and '--on-key: #0D0E12;' in _dark_css
+      and 'border: 1px solid rgb(255 255 255 / .08); box-shadow: 0 4px 16px rgb(0 0 0 / .32);' in _dark_css
+      and 'box-shadow: 0 0 0 1px rgb(251 113 133 / .50), 0 0 14px rgb(251 113 133 / .42);' in _dark_css
+      and 'html[data-skin="dark"] .thumb-cat' in _dark_css
+      and '@media' not in _dark_css)
+
+SKIN_STUB = r"""
+var __skin = { url: null, rootAttrs: {}, metas: [] };
+function __mkMeta(media, content) {
+  return { a: { media: media, content: content }, getAttribute: function (k) { return this.a[k] === undefined ? null : this.a[k]; }, setAttribute: function (k, v) { this.a[k] = String(v); } };
+}
+var __metas = [__mkMeta('(prefers-color-scheme: light)', '#F6F7F9'), __mkMeta('(prefers-color-scheme: dark)', '#101114')];
+var __bar = {
+  querySelectorAll: function () { return this.__btns; },
+  addEventListener: function (t, fn) { if (t === 'click') this.__click = fn; }
+};
+__bar.__btns = ['orig', 'pink', 'editorial', 'dark'].map(function (k) {
+  return { a: { 'data-skin-pick': k, 'aria-pressed': 'false' }, getAttribute: function (n) { return this.a[n] === undefined ? null : this.a[n]; }, setAttribute: function (n, v) { this.a[n] = String(v); }, parentNode: __bar };
+});
+var document = {
+  readyState: 'complete',
+  documentElement: { getAttribute: function (k) { return __skin.rootAttrs[k] === undefined ? null : __skin.rootAttrs[k]; }, setAttribute: function (k, v) { __skin.rootAttrs[k] = String(v); } },
+  getElementById: function (id) { return id === 'skinPreviewBar' ? __bar : null; },
+  querySelectorAll: function (sel) { return sel === 'meta[name="theme-color"]' ? __metas : []; },
+  addEventListener: function () {}
+};
+var window = {
+  location: { search: '', pathname: '/events-now/', hash: '' },
+  history: { replaceState: function (a, b, url) { __skin.url = url; } }
+};
+"""
+
+
+def run_skin(search, after=""):
+    c = quickjs.Context()
+    c.eval(SKIN_STUB)
+    c.eval("window.location.search = " + json.dumps(search) + ";")
+    c.eval(_skin_js)
+    if after:
+        c.eval(after)
+    return json.loads(c.eval("JSON.stringify({ skin: __skin.rootAttrs['data-skin'] === undefined ? null : __skin.rootAttrs['data-skin'], metas: __metas.map(function(m){return m.a.content;}), pressed: __bar.__btns.map(function(b){return b.a['aria-pressed'];}), url: __skin.url })"))
+
+_r0 = run_skin("")
+_r1 = run_skin("?event=tour-4144229")
+check("skin JS: ?skin= 이 없으면 아무 것도 안 함 — data-skin 미설정·theme-color 미변경·주소 미변경", _r0["skin"] is None and _r0["url"] is None and _r0["metas"] == ['#F6F7F9', '#101114'] and _r1["skin"] is None and _r1["url"] is None, (_r0, _r1))
+_r2 = run_skin("?skin=pink")
+_r3 = run_skin("?skin=editorial")
+_r4 = run_skin("?skin=dark")
+check("skin JS: ?skin=pink|editorial|dark → documentElement data-skin 설정 + 활성 버튼 aria-pressed + theme-color 교체", _r2["skin"] == "pink" and _r2["metas"] == ['#FAF7F8', '#0D0E12'] and _r2["pressed"] == ['false', 'true', 'false', 'false'], _r2)
+check("skin JS: ?skin=editorial → data-skin editorial · 테마색 #FFFFFF · 버튼 B 활성", _r3["skin"] == "editorial" and _r3["metas"] == ['#FFFFFF', '#101114'] and _r3["pressed"] == ['false', 'false', 'true', 'false'], _r3)
+check("skin JS: ?skin=dark → data-skin dark · 라이트/다크 테마색 모두 #0D0E12 · 버튼 C 활성", _r4["skin"] == "dark" and _r4["metas"] == ['#0D0E12', '#0D0E12'] and _r4["pressed"] == ['false', 'false', 'false', 'true'], _r4)
+_r5 = run_skin("?skin=default")
+_r6 = run_skin("?skin=")
+check("skin JS: ?skin=default · ?skin= (빈 값) → 원본(orig) 취급, 전환 바는 보이고 원본 버튼 활성", _r5["skin"] == "orig" and _r5["pressed"] == ['true', 'false', 'false', 'false'] and _r5["metas"] == ['#F6F7F9', '#101114'] and _r6["skin"] == "orig" and _r6["pressed"][0] == 'true', (_r5, _r6))
+_r7 = run_skin("?event=abc&skin=pink&platform=toss", after="__bar.__click({ target: __bar.__btns[3] });")
+check("skin JS: 전환 바 클릭 → data-skin 교체 + history.replaceState 로 ?skin= 만 바꾸고 다른 쿼리(?event·?platform) 보존", _r7["skin"] == "dark" and _r7["url"] == "/events-now/?event=abc&skin=dark&platform=toss" and _r7["pressed"] == ['false', 'false', 'false', 'true'] and _r7["metas"] == ['#0D0E12', '#0D0E12'], _r7)
+_r8 = run_skin("?skin=pink", after="window.__eventsSkinPreview.set('orig');")
+check("skin JS: 원본으로 되돌리면 data-skin=orig + 기본 테마색 복원 · 주소는 ?skin=orig", _r8["skin"] == "orig" and _r8["metas"] == ['#F6F7F9', '#101114'] and _r8["url"] == "/events-now/?skin=orig", _r8)
+_r9 = run_skin("?skin=PINK")
+_r10 = run_skin("?skin=nope")
+check("skin JS: 대소문자 무시(PINK→pink) · 모르는 값(nope)은 orig", _r9["skin"] == "pink" and _r10["skin"] == "orig", (_r9, _r10))
+
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]
 print("checks:", len(checks), "passed:", len(checks) - len(fails), "failed:", len(fails))

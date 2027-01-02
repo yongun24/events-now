@@ -27,6 +27,8 @@
 <!-- Leaflet 1.9.4 + markercluster 로컬 번들(외부 CDN 없이 GitHub Pages에서 바로 로드) -->
 <link rel="stylesheet" href="./vendor/leaflet.css">
 <link rel="stylesheet" href="./vendor/MarkerCluster.css">
+<!-- 스킨 미리보기(?skin=pink|editorial|dark|orig) — 주소에 ?skin= 이 없으면 아무 것도 하지 않는다(기본 화면 그대로) -->
+<script src="./assets/skin.js"></script>
 <style>
   :root {
     --ground: #F6F7F9;
@@ -909,6 +911,214 @@
     html[data-wide] .sheet { border-radius: 24px; max-width: 560px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ==================================================================
+     스킨 미리보기 (?skin=pink | editorial | dark | orig) — CSS 전용 오버레이
+     · html[data-skin] 속성이 있을 때만 매칭된다. 속성이 없으면(기본 주소) 아래 규칙은 하나도 적용되지 않는다.
+     · 레이아웃·마크업·기능은 그대로 두고 색·라운드·그림자만 바꾼다.
+     ================================================================== */
+  /* 하단 플로팅 스킨 전환 바 — ?skin= 이 있을 때만 보인다 */
+  .skin-preview-bar { display: none; }
+  html[data-skin] .skin-preview-bar {
+    display: flex; position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 1500;
+    align-items: center; gap: 2px; padding: 4px; max-width: calc(100vw - 16px);
+    border-radius: 999px; background: rgb(17 18 20 / .78);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
+    box-shadow: 0 6px 22px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(255 255 255 / .14);
+  }
+  html[data-skin] .skin-preview-bar button {
+    position: relative; flex: 0 0 auto; height: 36px; padding: 0 11px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 700; color: rgb(255 255 255 / .74); white-space: nowrap;
+    transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+  }
+  html[data-skin] .skin-preview-bar button::after { content: ""; position: absolute; inset: -4px -2px; }
+  html[data-skin] .skin-preview-bar button[aria-pressed="true"] { background: #FFFFFF; color: #111214; }
+  html[data-skin] .skin-preview-bar button:active { transform: scale(.96); }
+  html[data-skin] .wrap { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+
+  /* ---------- A안 · 로즈 핑크 카드형 (pink) ---------- */
+  html[data-skin="pink"] {
+    --ground: #FAF7F8;
+    --card: #FFFFFF;
+    --fill: #F4EFF1;
+    --text: #19171B;
+    --quiet: #6B626C;
+    --faint: #746B76;
+    --key: #E11D48;
+    --on-key: #FFFFFF;
+    --skin-line: rgb(225 29 72 / .06);
+    --skin-shadow: 0 2px 10px rgb(17 18 20 / .05);
+  }
+  html[data-skin="pink"] .card,
+  html[data-skin="pink"] .alert-card,
+  html[data-skin="pink"] .promo,
+  html[data-skin="pink"] .filter-drawer,
+  html[data-skin="pink"] .state,
+  html[data-skin="pink"] .landing-card { border: 1px solid var(--skin-line); box-shadow: var(--skin-shadow); }
+  html[data-skin="pink"] .card { border-radius: 16px; }
+  html[data-skin="pink"] .alert-card,
+  html[data-skin="pink"] .promo,
+  html[data-skin="pink"] .filter-drawer,
+  html[data-skin="pink"] .state,
+  html[data-skin="pink"] .landing-card { border-radius: 18px; }
+  html[data-skin="pink"] .search,
+  html[data-skin="pink"] .filter-btn { border-radius: 14px; border: 1px solid var(--skin-line); box-shadow: 0 1px 5px rgb(17 18 20 / .04); }
+  html[data-skin="pink"] .search:focus-within { box-shadow: inset 0 0 0 2px var(--key); }
+  html[data-skin="pink"] .chip { border: 1px solid var(--skin-line); }
+  html[data-skin="pink"] .chip[aria-pressed="true"],
+  html[data-skin="pink"] .toggle[aria-pressed="true"],
+  html[data-skin="pink"] .filter-btn.on,
+  html[data-skin="pink"] .filter-btn[aria-expanded="true"] {
+    border-color: transparent; box-shadow: 0 2px 8px rgb(225 29 72 / .26);
+  }
+  html[data-skin="pink"] .d-stamp .stamp-btn { background: var(--key); color: var(--on-key); box-shadow: 0 2px 10px rgb(225 29 72 / .24); }
+  html[data-skin="pink"] .d-stamp .stamp-btn[aria-pressed="true"] { background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+  html[data-skin="pink"] .d-stamp .stamp-btn[disabled],
+  html[data-skin="pink"] .d-stamp .stamp-btn[aria-disabled="true"] { background: var(--fill); color: var(--quiet); box-shadow: none; }
+  html[data-skin="pink"] .d-actions .open-link,
+  html[data-skin="pink"] .promo-btn,
+  html[data-skin="pink"] .alert-save,
+  html[data-skin="pink"] .loc-geo,
+  html[data-skin="pink"] .loc-go,
+  html[data-skin="pink"] .mp-detail,
+  html[data-skin="pink"] .stamp-share-btn { box-shadow: 0 2px 10px rgb(225 29 72 / .24); }
+  html[data-skin="pink"] .sheet { border-radius: 22px 22px 0 0; }
+  @media (prefers-color-scheme: dark) {
+    html[data-skin="pink"] {
+      --ground: #0D0E12;
+      --card: #171920;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F5F6F8;
+      --quiet: #B8BCC8;
+      --faint: #9AA0AD;
+      --key: #FB7185;
+      --on-key: #0D0E12;
+      --skin-line: rgb(255 255 255 / .07);
+      --skin-shadow: 0 2px 12px rgb(0 0 0 / .30);
+    }
+    html[data-skin="pink"] .search,
+    html[data-skin="pink"] .filter-btn { box-shadow: none; }
+    html[data-skin="pink"] .chip[aria-pressed="true"],
+    html[data-skin="pink"] .toggle[aria-pressed="true"],
+    html[data-skin="pink"] .filter-btn.on,
+    html[data-skin="pink"] .filter-btn[aria-expanded="true"] { box-shadow: 0 2px 10px rgb(251 113 133 / .30); }
+    html[data-skin="pink"] .d-stamp .stamp-btn { box-shadow: 0 2px 10px rgb(251 113 133 / .26); }
+    html[data-skin="pink"] .sheet { border-radius: 24px 24px 0 0; }
+  }
+
+  /* ---------- B안 · 미니멀 매거진형 (editorial) ---------- */
+  html[data-skin="editorial"] {
+    --ground: #FFFFFF;
+    --card: #FFFFFF;
+    --fill: #F4F5F7;
+    --text: #111214;
+    --quiet: #5F646C;
+    --faint: #6E737C;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --skin-line: #EAECEF;
+    --skin-rose: #E11D48;
+  }
+  html[data-skin="editorial"] header.top { border-bottom: 1px solid var(--skin-line); }
+  html[data-skin="editorial"] .search { background: #F4F5F7; border-radius: 10px; }
+  html[data-skin="editorial"] .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--skin-rose); }
+  html[data-skin="editorial"] .filter-btn { border-radius: 10px; background: var(--card); border: 1px solid var(--skin-line); }
+  html[data-skin="editorial"] .filter-btn.on,
+  html[data-skin="editorial"] .filter-btn[aria-expanded="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
+  html[data-skin="editorial"] .icon-btn { border: 1px solid var(--skin-line); }
+  html[data-skin="editorial"] .icon-btn .dot { background: var(--skin-rose); }
+  html[data-skin="editorial"] .view-seg { border-radius: 10px; }
+  html[data-skin="editorial"] .view-seg button { border-radius: 8px; }
+  html[data-skin="editorial"] .view-seg button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--skin-line); }
+  html[data-skin="editorial"] .chip { border-radius: 10px; border: 1px solid var(--skin-line); }
+  html[data-skin="editorial"] .chip[aria-pressed="true"] { border-color: var(--key); }
+  html[data-skin="editorial"] .chip.small { border-radius: 10px; }
+  html[data-skin="editorial"] .toggle { border-radius: 10px; }
+  html[data-skin="editorial"] .card,
+  html[data-skin="editorial"] .alert-card,
+  html[data-skin="editorial"] .promo,
+  html[data-skin="editorial"] .filter-drawer,
+  html[data-skin="editorial"] .state,
+  html[data-skin="editorial"] .landing-card,
+  html[data-skin="editorial"] .near-panel { border: 1px solid var(--skin-line); border-radius: 12px; box-shadow: none; }
+  html[data-skin="editorial"] .card .thumb { border-radius: 8px; }
+  html[data-skin="editorial"] .badge { border-radius: 6px; }
+  html[data-skin="editorial"] .badge.new { background: var(--skin-rose); color: #FFFFFF; }
+  html[data-skin="editorial"] .heart[aria-pressed="true"] { color: var(--skin-rose); }
+  html[data-skin="editorial"] .cal-day.is-today .d { box-shadow: inset 0 0 0 1.5px var(--skin-rose); }
+  html[data-skin="editorial"] .more { border-radius: 10px; background: var(--card); border: 1px solid var(--skin-line); }
+  html[data-skin="editorial"] .sheet { border-radius: 16px 16px 0 0; }
+  @media (prefers-color-scheme: dark) {
+    html[data-skin="editorial"] {
+      --ground: #101114;
+      --card: #14161A;
+      --fill: rgb(255 255 255 / .06);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #8A909B;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --skin-line: rgb(255 255 255 / .10);
+      --skin-rose: #FB7185;
+    }
+    html[data-skin="editorial"] .search { background: var(--fill); }
+    html[data-skin="editorial"] .badge.new { color: #0D0E12; }
+    html[data-skin="editorial"] .sheet { border-radius: 24px 24px 0 0; }
+  }
+
+  /* ---------- C안 · 다크 페스티벌형 (dark) — OS 라이트 모드에서도 강제 다크 ---------- */
+  html[data-skin="dark"] {
+    color-scheme: dark;
+    --ground: #0D0E12;
+    --card: #171920;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F5F6F8;
+    --quiet: #B8BCC8;
+    --faint: #8F95A3;
+    --key: #FB7185;
+    --on-key: #0D0E12;
+    --red: #FF8A80; --red-bg: rgb(255 99 88 / .16);
+    --green: #7DDBA4; --green-bg: rgb(70 200 130 / .16);
+    --amber: #FFD27A; --amber-bg: rgb(255 196 80 / .16);
+    --teal: #6FD3EE; --teal-bg: rgb(70 190 230 / .16);
+    --c-전시: #9C8FF0; --c-박람회: #6FB1E8; --c-축제: #F08A63; --c-공연: #E389CC; --c-팝업: #E3BC55; --c-스타: #fb7185; --c-문화행사: #63B8A5;
+    background: #0D0E12;
+  }
+  html[data-skin="dark"] body { background: #0D0E12; color: var(--text); }
+  html[data-skin="dark"] .thumb-cat {
+    color: color-mix(in srgb, var(--c, #555) 78%, #fff);
+    background: color-mix(in srgb, var(--c, #555) 20%, var(--card));
+  }
+  html[data-skin="dark"] .card,
+  html[data-skin="dark"] .alert-card,
+  html[data-skin="dark"] .promo,
+  html[data-skin="dark"] .filter-drawer,
+  html[data-skin="dark"] .state,
+  html[data-skin="dark"] .landing-card,
+  html[data-skin="dark"] .near-panel {
+    background: var(--card); border: 1px solid rgb(255 255 255 / .08); box-shadow: 0 4px 16px rgb(0 0 0 / .32);
+  }
+  html[data-skin="dark"] .search,
+  html[data-skin="dark"] .filter-btn,
+  html[data-skin="dark"] .chip:not(.theme),
+  html[data-skin="dark"] .icon-btn { border: 1px solid rgb(255 255 255 / .08); }
+  html[data-skin="dark"] .chip[aria-pressed="true"],
+  html[data-skin="dark"] .chip.small[aria-pressed="true"],
+  html[data-skin="dark"] .filter-btn.on,
+  html[data-skin="dark"] .filter-btn[aria-expanded="true"],
+  html[data-skin="dark"] .toggle[aria-pressed="true"] {
+    background: var(--key); color: var(--on-key); border-color: transparent;
+    box-shadow: 0 0 0 1px rgb(251 113 133 / .50), 0 0 14px rgb(251 113 133 / .42);
+  }
+  html[data-skin="dark"] .view-seg button[aria-pressed="true"] { box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+  html[data-skin="dark"] .sheet { background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / .5); }
+  html[data-skin="dark"] .overlay { background: rgb(0 0 0 / .62); }
+  html[data-skin="dark"] .map-canvas .leaflet-control-attribution { background: rgb(13 14 18 / .78); color: #B8BCC8; }
+  html[data-skin="dark"] .map-canvas .leaflet-control-attribution a { color: #8AB4F8; }
+  html[data-skin="dark"] .thumb.d-poster,
+  html[data-skin="dark"] .thumb.d-poster img { background: var(--card); }
 </style>
 </head>
 <body>
@@ -1265,6 +1475,14 @@
     <button type="button" class="alert-save" id="alertDone">저장하고 닫기</button>
   </div>
 </div>
+
+<!-- 스킨 미리보기 전환 바 — 주소에 ?skin= 이 있을 때만 CSS(html[data-skin])로 보인다 -->
+<nav class="skin-preview-bar" id="skinPreviewBar" aria-label="스킨 미리보기 전환">
+  <button type="button" data-skin-pick="orig" aria-pressed="false">원본</button>
+  <button type="button" data-skin-pick="pink" aria-pressed="false">A 핑크</button>
+  <button type="button" data-skin-pick="editorial" aria-pressed="false">B 미니멀</button>
+  <button type="button" data-skin-pick="dark" aria-pressed="false">C 다크</button>
+</nav>
 
 <script src="./vendor/leaflet.js"></script>
 <script src="./vendor/leaflet.markercluster.js"></script>
