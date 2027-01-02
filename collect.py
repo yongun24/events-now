@@ -1227,6 +1227,7 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     prev_events = load_prev_events()
     clean_only = "--clean-only" in argv
+    failed = []
     if clean_only:
         # 수집 없이 기존 events.json 에 저장 직전 정리(종료 제외·오타 보정·중복·동적 window)만 다시 적용한다.
         print("collect clean-only:", len(prev_events), "건")
@@ -1237,19 +1238,35 @@ def main(argv=None):
     else:
         allrows = []
         counts = {}
-        for name, fn in [("TourAPI", collect_tourapi), ("KOPIS", collect_kopis), ("서울시", collect_seoul),
-                         ("KINTEX", collect_kintex), ("COEX", collect_coex),
-                         ("팝업큐레이션", collect_popup_curated),
-                         (AUTO_RSS_SOURCE, collect_auto_rss)]:
+        sources = [("TourAPI", collect_tourapi), ("KOPIS", collect_kopis), ("서울시", collect_seoul),
+                   ("KINTEX", collect_kintex), ("COEX", collect_coex),
+                   ("팝업큐레이션", collect_popup_curated),
+                   (AUTO_RSS_SOURCE, collect_auto_rss)]
+        for name, fn in sources:
             print("collect", name)
-            rows = fn()
+            try:
+                rows = fn()
+            except Exception as ex:  # noqa: BLE001 — 한 소스가 실패해도 나머지 소스 수집은 계속한다
+                # 실패한 소스는 기존 events.json 의 활성 행(endDate >= TODAY)을 그대로 보존해 병합한다.
+                print("[WARN] %s failed: %s -> keeping previous rows" % (name, ex))
+                failed.append(name)
+                rows = [dict(e) for e in prev_events
+                        if e.get("source") == name and str(e.get("endDate") or "") >= TODAY]
+                counts[name] = len(rows)
+                allrows += rows
+                continue
             counts[name] = len(rows)
             allrows += rows
+        # 모든 소스가 실패했고 보존할 이전 행도 하나도 없으면 기존 events.json 을 덮어쓰지 않는다.
+        if len(failed) == len(sources) and not allrows:
+            print("[WARN] all %d sources failed and no rows to keep -> not overwriting %s" % (len(sources), OUT))
+            return 1
     data, stats = finalize_rows(allrows, counts, prev_events, TODAY)
     write_events(data)
     print("dropped dup", stats["dropped_dup"])
     dump_events(data)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -697,7 +697,7 @@ PY_TOPIC_KWS = {i: kws for i, _, kws in PY_TOPICS}
 # 주제별 제외어(not): 제목·장르에 이 낱말이 들어 있으면 그 주제로 보지 않는다
 PY_TOPIC_NOT = {
     "kids": ["팬미팅", "팬사인회", "팬콘", "하이터치"],
-    "art": ["조각보", "조각조각"],
+    "art": ["조각보", "조각조각", "조각들"],
     "classic": ["국악관현악"],
 }
 _W_FIELDS = ("title", "description", "program", "venue", "genre", "category")
@@ -1918,6 +1918,58 @@ check("collect.py: finalize_rows — 꽃본듯이·소마미술관 중복은 병
       (_fx_ids, _fx_k1.get("contact")))
 check("collect.py: finalize_rows — window 메타는 동적 계산값", _fx_data.get("window") == {"start": _cmod.WINDOW_START, "end": _cmod.WINDOW_END}, _fx_data.get("window"))
 
+# ---- collect.py: 소스별 격리 — 한 소스가 예외로 실패해도 나머지는 계속 수집하고, 실패 소스는 이전 활성 행을 보존 ----
+import io as _io, contextlib as _ctxlib, tempfile as _tempfile
+_iso_names = ["collect_tourapi", "collect_kopis", "collect_seoul", "collect_kintex", "collect_coex", "collect_popup_curated", "collect_auto_rss"]
+
+def _iso_run(cmod, prev_rows, fakes):
+    td = _tempfile.mkdtemp(prefix="events_iso_")
+    outp = os.path.join(td, "events.json")
+    with open(outp, "w", encoding="utf-8") as f:
+        json.dump({"events": prev_rows}, f, ensure_ascii=False)
+    saved = {n: getattr(cmod, n) for n in _iso_names}
+    saved_out = cmod.OUT
+    buf = _io.StringIO()
+    rc = None
+    try:
+        cmod.OUT = outp
+        for n, fake in zip(_iso_names, fakes):
+            setattr(cmod, n, fake)
+        with _ctxlib.redirect_stdout(buf):
+            rc = cmod.main([])
+    finally:
+        for n, v in saved.items():
+            setattr(cmod, n, v)
+        cmod.OUT = saved_out
+    raw = open(outp, encoding="utf-8").read()
+    return rc, raw, buf.getvalue()
+
+def _mkrow(id_, source, title, venue, end="2099-12-31"):
+    return {"id": id_, "title": title, "category": "전시", "region": "서울", "venue": venue, "startDate": "2027-01-01", "endDate": end, "source": source}
+
+_iso_prev = [_mkrow("old-tour", "TourAPI", "지난 투어행사", "테스트홀A"), _mkrow("kin-keep", "KINTEX", "킨텍스 보존 행사", "테스트홀B"), _mkrow("kin-ended", "KINTEX", "킨텍스 끝난 행사", "테스트홀C", end="2020-01-01")]
+def _iso_timeout():
+    raise TimeoutError("timed out")
+_iso_rc, _iso_raw, _iso_log = _iso_run(_cmod, [dict(x) for x in _iso_prev], [
+    lambda: [_mkrow("new-tour", "TourAPI", "새 투어행사", "테스트홀D")], lambda: [], lambda: [],
+    _iso_timeout, lambda: [], lambda: [], lambda: []])
+_iso = json.loads(_iso_raw) if _iso_raw else {}
+_iso_ids = [e["id"] for e in _iso.get("events", [])]
+check("collect.py 소스별 격리: KINTEX 예외 시 [WARN] 로그를 남기고 나머지 소스는 계속 수집한다(TourAPI 새 행 new-tour 저장·rc 0)",
+      _iso_rc == 0 and "[WARN] KINTEX failed: timed out -> keeping previous rows" in _iso_log
+      and "new-tour" in _iso_ids and _iso.get("sourceCollected", {}).get("TourAPI") == 1, (_iso_rc, _iso_log.splitlines()[-8:], _iso_ids))
+check("collect.py 소스별 격리: 실패 소스(KINTEX)는 기존 events.json 의 활성 행(kin-keep)만 보존 — 끝난 행(kin-ended)·성공 소스의 옛 행(old-tour)은 남기지 않는다",
+      "kin-keep" in _iso_ids and "kin-ended" not in _iso_ids and "old-tour" not in _iso_ids
+      and _iso.get("sourceCollected", {}).get("KINTEX") == 1 and _iso["sources"].get("KINTEX") == 1,
+      (_iso_ids, _iso.get("sourceCollected"), _iso.get("sources")))
+_iso2_prev = [_mkrow("kin-ended", "KINTEX", "킨텍스 끝난 행사", "테스트홀C", end="2020-01-01")]
+def _iso_boom():
+    raise RuntimeError("boom")
+_iso2_rc, _iso2_raw, _iso2_log = _iso_run(_cmod, [dict(x) for x in _iso2_prev], [_iso_boom] * 7)
+check("collect.py 소스별 격리: 모든 소스가 실패하고 보존할 행도 0건이면 기존 events.json 을 덮어쓰지 않는다(rc 1)",
+      _iso2_rc == 1 and json.loads(_iso2_raw) == {"events": _iso2_prev} and "[WARN] all 7 sources failed" in _iso2_log
+      and _iso2_log.count("[WARN] ") >= 8, (_iso2_rc, _iso2_log.splitlines()[-4:], _iso2_raw[:80]))
+
 # ---- 상설 라벨(끝이 1년 넘게 남은 행사) — 상세 상태줄·상태 라벨 ----
 _wb = _web_ctx()
 _r = json.loads(_wb.eval(r"""
@@ -1973,7 +2025,7 @@ _r = json.loads(_wb.eval(r"""
   var out = {
     kpopIllu: hits({title:'K-일러스트레이션페어 서울 2027'}), kpopS: hits({title:'스트레이 키즈 월드투어 서울'}),
     artMed: hits({title:'제42회 국제 의료기기 및 병원설비 전시회'}), artJogak: hits({title:'조각조각 가족이야기 엮기'}),
-    artBo: hits({title:'2026 생활문화전시회 조각보 展'}), artSculpt: hits({title:'야외조각전 《저 지평선을 어지럽혀라》'}),
+    artBo: hits({title:'2026 생활문화전시회 조각보 展'}), artJogakDeul: hits({title:'[서울역사박물관] 다시 모은 조각들, 인사동의 시간'}), artSculpt: hits({title:'야외조각전 《저 지평선을 어지럽혀라》'}),
     classicGukak: hits({title:'국립국악관현악단, 신년 음악회', genre:'한국음악(국악)'}), classicSym: hits({title:'[서울시립교향악단] 2027 서울시향 신년 음악회'}),
     kidsYooa: hits({title:'유아 첫 아시아 팬미팅: 서울', genre:'팬미팅'}), kidsChild: hits({title:'어린이 서커스 쇼 [양주]', genre:'서커스/마술'}),
     tradDance: hits({title:'공생', genre:'무용(서양/한국무용)'}), tradGukak: hits({title:'토요명품', genre:'한국음악(국악)'})
@@ -1985,18 +2037,18 @@ _r = json.loads(_wb.eval(r"""
 """))
 check("오탐 제거 kpop: '스트레이 키즈'만 매칭 — K-일러스트레이션페어는 kpop 아님",
       "kpop" not in _r["kpopIllu"] and "kpop" in _r["kpopS"], _r["kpopIllu"])
-check("오탐 제거 art: 의료기기 전시회·조각보·조각조각 비매칭, 야외조각전은 매칭(제외어만 거름)",
-      "art" not in _r["artMed"] and "art" not in _r["artJogak"] and "art" not in _r["artBo"] and "art" in _r["artSculpt"],
-      (_r["artMed"], _r["artJogak"], _r["artBo"], _r["artSculpt"]))
+check("오탐 제거 art: 의료기기 전시회·조각보·조각조각·조각들 비매칭, 야외조각전은 매칭(제외어만 거름)",
+      "art" not in _r["artMed"] and "art" not in _r["artJogak"] and "art" not in _r["artBo"] and "art" not in _r["artJogakDeul"] and "art" in _r["artSculpt"],
+      (_r["artMed"], _r["artJogak"], _r["artBo"], _r["artJogakDeul"], _r["artSculpt"]))
 check("오탐 제거 classic: 국악관현악단은 비매칭(국악으로 분류), 교향악단은 클래식 매칭",
       "classic" not in _r["classicGukak"] and "classic" in _r["classicSym"] and "trad" in _r["classicGukak"], (_r["classicGukak"], _r["classicSym"]))
 check("오탐 제거 kids: 가수 유아 팬미팅은 비매칭, 어린이 공연은 매칭",
       "kids" not in _r["kidsYooa"] and "kids" in _r["kidsChild"], (_r["kidsYooa"], _r["kidsChild"]))
 check("오탐 제거 trad: 무용(서양/한국무용) 장르는 비매칭(한국무용 키워드 제거), 국악 공연은 매칭",
       "trad" not in _r["tradDance"] and "trad" in _r["tradGukak"], (_r["tradDance"], _r["tradGukak"]))
-check("오탐 제거 실데이터: kpop 에 일러스트레이션 없음 · art 에 의료기기/조각보/조각조각 없음 · classic 에 국악관현악 없음 · kids 에 유아 팬미팅 없음 · trad 에 무용 장르 없음",
+check("오탐 제거 실데이터: kpop 에 일러스트레이션 없음 · art 에 의료기기/조각보/조각조각/조각들 없음 · classic 에 국악관현악 없음 · kids 에 유아 팬미팅 없음 · trad 에 무용 장르 없음",
       not any("일러스트레이션" in x for x in _r["live"]["kpop"])
-      and not any(any(w in x for w in ("의료기기", "조각보", "조각조각")) for x in _r["live"]["art"])
+      and not any(any(w in x for w in ("의료기기", "조각보", "조각조각", "조각들")) for x in _r["live"]["art"])
       and not any("국악관현악" in x for x in _r["live"]["classic"])
       and not any("유아 첫 아시아 팬미팅" in x for x in _r["live"]["kids"])
       and not any("무용(서양/한국무용)" in x for x in _r["live"]["trad"]),
