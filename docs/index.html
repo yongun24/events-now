@@ -946,6 +946,7 @@
 
     <footer class="sources">
       <p><b>자료 출처</b> · 한국관광공사 TourAPI(공공누리 1유형) · (재)예술경영지원센터 KOPIS 공연예술통합전산망(www.kopis.or.kr) · 서울특별시 서울문화포털·서울 열린데이터광장(공공누리 1유형) · KINTEX · COEX</p>
+      <p>지도 © OpenStreetMap contributors · © Esri · 팝업·스타 일정 출처: 언론 보도(팝업·스타)</p>
       <p id="footMeta"></p>
       <div class="foot-links">
         <a href="https://www.data.go.kr/data/15101578/openapi.do" target="_blank" rel="noopener">TourAPI</a>
@@ -1024,7 +1025,7 @@
         <span id="dFavTxt">관심</span>
       </button>
       <a class="open-link" id="dOpen" href="#" target="_blank" rel="noopener">
-        공식 페이지·예매 열기
+        <span id="dOpenTxt">공식 페이지·예매 열기</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
     </div>
@@ -1174,7 +1175,33 @@
   function isStarEmpty() { return state.cat === '스타' && !EVENTS.some(e => e.category === '스타'); }
   const REG_FILTERS = ['전국', '서울', '경기', '기타'];
   const REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
-  const SOURCE_LABEL = { TourAPI: '한국관광공사', KOPIS: 'KOPIS', '서울시': '서울시', KINTEX: 'KINTEX', COEX: 'COEX', '뉴스 검증(자동)': '뉴스 검증' };
+  const SOURCE_LABEL = { TourAPI: '한국관광공사', KOPIS: 'KOPIS', '서울시': '서울시', KINTEX: 'KINTEX', COEX: 'COEX', '팝업큐레이션': '팝업 정보', '뉴스 검증(자동)': '뉴스 검증' };
+  // 뉴스 검증(자동) 항목은 기사 URL 도메인으로 언론사 이름을 붙인다(모르는 도메인은 '뉴스 검증').
+  const NEWS_OUTLET = {
+    'topstarnews.net': '톱스타뉴스', 'hansbiz.co.kr': '한스경제', 'enewstoday.co.kr': '이뉴스투데이',
+    'xportsnews.com': '엑스포츠뉴스', 'tenasia.co.kr': '텐아시아', 'chosun.com': '조선일보',
+    'joongang.co.kr': '중앙일보', 'fashionbiz.co.kr': '패션비즈', 'specialtimes.co.kr': '스페셜타임스',
+    'consumernews.co.kr': '컨슈머뉴스'
+  };
+  function newsOutletName(url) {
+    const host = String(url || '').replace(/^https?:\/\//i, '').split('/')[0].split('?')[0].split(':')[0].replace(/^www\./i, '').toLowerCase();
+    if (!host) return '';
+    const keys = Object.keys(NEWS_OUTLET);
+    for (let i = 0; i < keys.length; i++) {
+      if (host === keys[i] || host.slice(-(keys[i].length + 1)) === '.' + keys[i]) return NEWS_OUTLET[keys[i]];
+    }
+    return '';
+  }
+  // 출처 표시 이름: 팝업큐레이션 → '팝업 정보', 뉴스 검증(자동) → 기사 도메인의 언론사명(모르면 '뉴스 검증')
+  function sourceLabel(ev) {
+    if (!ev) return '';
+    if (ev.source === '뉴스 검증(자동)') return newsOutletName(ev.officialUrl || ev.link) || '뉴스 검증';
+    return SOURCE_LABEL[ev.source] || ev.source || '';
+  }
+  // 상세 CTA 문구: 뉴스 검증 항목의 링크는 기사 원문이라 '기사 원문 보기'
+  function detailCtaText(ev) {
+    return ev && ev.source === '뉴스 검증(자동)' ? '기사 원문 보기' : '공식 페이지·예매 열기';
+  }
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const PAGE = 40;
 
@@ -1229,13 +1256,22 @@
     if (dEnd < 0) return { key: 'ended', label: '종료', dEnd: dEnd, dStart: dStart };
     if (dStart > 0) return { key: 'upcoming', label: 'D-' + dStart, dEnd: dEnd, dStart: dStart };
     if (dEnd <= 3) return { key: 'closing', label: dEnd === 0 ? '곧 마감 · 오늘까지' : '곧 마감 · D-' + dEnd, dEnd: dEnd, dStart: dStart };
+    // 종료일이 오늘부터 1년을 넘기는 상설·초장기 행사는 'N일 남음' 대신 '상설'로 표시한다.
+    if (dEnd > 365) return { key: 'ongoing', label: '상설', dEnd: dEnd, dStart: dStart };
     return { key: 'ongoing', label: '진행중', dEnd: dEnd, dStart: dStart };
+  }
+  function isLongRunning(ev, today) {
+    if (!ev || !ev.endDate) return false;
+    return diffDays(today || TODAY, ev.endDate) > 365;
   }
   function statusLine(ev) {
     const st = statusOf(ev, TODAY);
     if (st.key === 'upcoming') return 'D-' + st.dStart + ' · ' + fmtShort(ev.startDate) + ' 시작';
     if (st.key === 'closing') return '곧 마감 · ' + (st.dEnd === 0 ? '오늘까지' : st.dEnd + '일 남음');
-    if (st.key === 'ongoing') return '진행중 · ' + st.dEnd + '일 남음';
+    if (st.key === 'ongoing') {
+      if (isLongRunning(ev, TODAY)) return '상설 · ' + ev.endDate.replace(/-/g, '.') + '까지';
+      return '진행중 · ' + st.dEnd + '일 남음';
+    }
     return '종료';
   }
 
@@ -1725,22 +1761,25 @@
     { id: 'aqua', label: '관상어·수족관', kws: ['관상어', '수족관', '아쿠아', '수초', '비바리움', '열대어', '물고기', '아쿠아리움', '금붕어'] },
     { id: 'auto', label: '자동차·모빌리티', kws: ['자동차', '모터쇼', '모빌리티', '튜닝', '슈퍼카', '전기차', '오토살롱', '드론', '바이크'] },
     { id: 'camp', label: '캠핑·아웃도어', kws: ['캠핑', '아웃도어', '등산', '트레킹', '낚시', '백패킹', '차박', '골프'] },
-    { id: 'kids', label: '육아·키즈', kws: ['육아', '키즈', '어린이', '유아', '베이비', '아동', '동화', '장난감', '체험전'] },
+    // '유아'는 가수 유아(팬미팅)에 걸리므로 팬미팅·사인회 계열 글은 뺀다.
+    { id: 'kids', label: '육아·키즈', kws: ['육아', '키즈', '어린이', '유아', '베이비', '아동', '동화', '장난감', '체험전'], not: ['팬미팅', '팬사인회', '팬콘', '하이터치'] },
     { id: 'food', label: '푸드·베이커리', kws: ['푸드', '베이커리', '빵', '디저트', '커피', '맥주', '와인', '미식', '먹거리', '요리'] },
     { id: 'beauty', label: '뷰티·패션', kws: ['뷰티', '화장품', '코스메틱', '패션', '향수', '올리브영', '스타일', '주얼리'] },
     { id: 'living', label: '리빙·인테리어', kws: ['인테리어', '가구', '홈데코', '건축', '소품', '도자기', '공예', '가드닝', '식물', '원예'] },
     { id: 'game', label: '게임·애니', kws: ['게임', '애니', '캐릭터', '닌텐도', '포켓몬', '치이카와', '피규어', '코믹', '웹툰', '보드게임', '캡콤'] },
-    { id: 'art', label: '사진·미술', kws: ['사진', '미술', '회화', '조각', '드로잉', '전시회', '아트페어', '갤러리', '현대미술'] },
+    // '전시회'는 산업 전시회(의료기기 등) 오탐이 커서 뺐고, '조각'은 조각보·조각조각 같은 비미술 제목을 제외어로 거른다.
+    { id: 'art', label: '사진·미술', kws: ['사진', '미술', '회화', '조각', '드로잉', '아트페어', '갤러리', '현대미술'], not: ['조각보', '조각조각'] },
     { id: 'biz', label: '재테크·창업', kws: ['재테크', '창업', '프랜차이즈', '부동산', '투자', '스타트업', '비즈니스'] },
-    { id: 'kpop', label: 'K-POP·콘서트', kws: ['K-POP', '케이팝', '아이돌', '대중음악', '팬미팅', '팬콘', '쇼케이스', 'BT21', 'BTS', '방탄', '스트레이', '블랙핑크', '트와이스', '엔시티', '세븐틴'] },
+    { id: 'kpop', label: 'K-POP·콘서트', kws: ['K-POP', '케이팝', '아이돌', '대중음악', '팬미팅', '팬콘', '쇼케이스', 'BT21', 'BTS', '방탄', '스트레이 키즈', '스트레이키즈', '블랙핑크', '트와이스', '엔시티', '세븐틴'] },
     // 스타 일정 확장으로 추가한 2종 — kpop 안에 섞여 있던 팬미팅·팬콘·쇼케이스를 '팬미팅·사인회'로 따로 묶고, 영화 무대인사·시사회·GV는 '무대인사·시사회'로 찾는다
     //   (GV는 영문 단어 경계로 찾아 CGV에 걸리지 않는다 — hayHasTerm/hayTermIndex)
     { id: 'fanmeet', label: '팬미팅·사인회', kws: ['팬미팅', '팬콘', '팬사인회', '하이터치'] },
     { id: 'greeting', label: '무대인사·시사회', kws: ['무대인사', '시사회', 'GV', '관객과의 대화', '제작발표회'] },
     // 지금 411건에서 실제로 많이·정확히 잡히는 주제 4종 추가(공연 장르·전시 분야 중심)
     { id: 'theater', label: '연극·뮤지컬', kws: ['뮤지컬', '연극', '아동극', '마당극', '넌버벌'] },
-    { id: 'classic', label: '클래식·재즈', kws: ['클래식', '교향악', '오케스트라', '필하모닉', '재즈', '실내악', '소나타', '협주곡', '심포니', '리사이틀', '피아노', '바이올린', '첼로', '성악', '현악', '관현악'] },
-    { id: 'trad', label: '전통·국악', kws: ['국악', '한국음악', '판소리', '사물놀이', '민요', '가야금', '해금', '농악', '한국무용', '전통무용', '한옥', '한복', '서예', '궁중'] },
+    // '관현악'·'현악'은 국악관현악단에도 걸리므로 제외어로 국악관현악을 뺀다. '한국무용'은 KOPIS 합본 장르 '무용(서양/한국무용)' 때문에 모든 무용이 걸려 제외했다.
+    { id: 'classic', label: '클래식·재즈', kws: ['클래식', '교향악', '오케스트라', '필하모닉', '재즈', '실내악', '소나타', '협주곡', '심포니', '리사이틀', '피아노', '바이올린', '첼로', '성악', '현악', '관현악'], not: ['국악관현악'] },
+    { id: 'trad', label: '전통·국악', kws: ['국악', '한국음악', '판소리', '사물놀이', '민요', '가야금', '해금', '농악', '전통무용', '한옥', '한복', '서예', '궁중'] },
     { id: 'sci', label: '과학·IT·AI', kws: ['인공지능', 'AI', '로봇', '과학', '미디어아트', '디지털', '우주', '메타버스', '가상현실', 'VR', 'AR'] }
   ];
   const ALERT_KW_MIN = 2;         // 한 글자 키워드는 너무 넓게 걸려 받지 않는다
@@ -2486,7 +2525,7 @@
       (dKm !== null ? '<span class="badge dist">' + esc(fmtDist(dKm)) + '</span>' : '') +
       (ev.isFree === true ? '<span class="badge free">무료</span>' : '') +
       (ev.parking === true ? '<span class="badge park" aria-label="주차 가능">🅿️</span>' : '') +
-      '<span class="badge src">' + esc(SOURCE_LABEL[ev.source] || ev.source) + '</span>';
+      '<span class="badge src">' + esc(sourceLabel(ev)) + '</span>';
     const meta2 = esc(ev.venue || '');
     return '<li class="card" data-id="' + esc(ev.id) + '">' +
       '<button type="button" class="card-main" aria-label="' + esc(ev.title) + ' 자세히 보기">' +
@@ -2703,7 +2742,7 @@
     rows.push('요금: ' + calPrice(ev));
     if (ev.timeText) rows.push('시간: ' + ev.timeText);
     if (ev.officialUrl) rows.push('공식 페이지: ' + ev.officialUrl);
-    rows.push('출처: ' + (SOURCE_LABEL[ev.source] || ev.source));
+    rows.push('출처: ' + sourceLabel(ev));
     return rows.join('\n');
   }
   function gcalUrl(ev) {
@@ -3002,7 +3041,7 @@
       '<span class="badge ' + st.key + '"><span class="dot"></span>' + esc(badgeText(ev, st)) + '</span>' +
       hotBadges(ev, st) +
       (ev.isFree === true ? '<span class="badge free">무료</span>' : ev.isFree === false ? '<span class="badge">유료</span>' : '') +
-      '<span class="badge src">' + esc(SOURCE_LABEL[ev.source] || ev.source) + '</span>';
+      '<span class="badge src">' + esc(sourceLabel(ev)) + '</span>';
   }
   // 상세(시트·공유 랜딩 공용): 장소(주소 복사·지도 3사)·기간·지역·지하철·주차·요금·문의 등 행 목록
   function detailRowsHTML(ev) {
@@ -3045,7 +3084,7 @@
       contactHtml = '<div class="d-row d-row-contact"><dt>문의</dt><dd>' +
         (tel ? '<a class="d-contact-link" href="' + esc(tel) + '">' + esc(ev.contact) + '</a>' : esc(ev.contact)) + '</dd></div>';
     }
-    rows.push(['출처', SOURCE_LABEL[ev.source] || ev.source]);
+    rows.push(['출처', sourceLabel(ev)]);
     return locHtml + rows.map(r => '<div class="d-row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + contactHtml;
   }
   // 상세(시트·공유 랜딩 공용): 프로그램·상세 소개 블록
@@ -3093,8 +3132,10 @@
     $('dStatus').style.color = st.key === 'closing' ? 'var(--red)' : st.key === 'ongoing' ? 'var(--green)' : 'var(--text)';
     $('dRows').innerHTML = detailRowsHTML(ev);
     $('dBlocks').innerHTML = detailBlocksHTML(ev);
-    $('dOpen').href = ev.officialUrl || '#';
-    $('dOpen').style.display = ev.officialUrl ? '' : 'none';
+    const openUrl = safeUrl(ev.officialUrl);
+    $('dOpen').href = openUrl || '#';
+    $('dOpen').style.display = openUrl ? '' : 'none';
+    if ($('dOpenTxt')) $('dOpenTxt').textContent = detailCtaText(ev);
     $('dGcal').href = gcalUrl(ev);
     setIcsLink(ev);
     hideShareBox();
@@ -3117,7 +3158,7 @@
   const TILE_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const TILE_ESRI_DARK = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
   const TILE_ESRI_STREET = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-  const ATTR_MAP = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>';
+  const ATTR_MAP = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>';
   const KR_CENTER = [36.4, 127.8];
   const KR_DEFAULT_ZOOM = 7;
   const mapState = { map: null, tile: null, tileKind: '', tileErrors: 0, cluster: null, markers: {}, me: null, ring: null, selectedId: null, sig: '', points: [] };
@@ -3489,6 +3530,9 @@
   function alertTopicHayMatch(hay, topicId) {
     const t = topicById(topicId);
     if (!t) return false;
+    if (t.not && t.not.length) {
+      for (let i = 0; i < t.not.length; i++) if (hayHasTerm(hay, t.not[i])) return false;
+    }
     for (let i = 0; i < t.kws.length; i++) {
       if (hayHasTerm(hay, t.kws[i])) return true;
     }
@@ -3901,6 +3945,7 @@
     const srcText = Object.keys(srcs).sort(function (a, b) { return srcs[b] - srcs[a]; }).map(function (k) { return k + ' ' + srcs[k]; }).join(' · ');
     return '<footer class="sources">' +
       '<p><b>자료 출처</b> · ' + esc(srcText) + '</p>' +
+      '<p>지도 © OpenStreetMap contributors · © Esri · 팝업·스타 일정 출처: 언론 보도(팝업·스타)</p>' +
       '<p>' + esc(footMetaText()) + '</p>' +
       '<p><a href="./events.json">events.json</a></p>' +
       '</footer>';
@@ -3943,7 +3988,7 @@
       '<div class="d-status" style="color:' + statusColor + '">' + esc(statusTxt) + '</div>' +
       '<dl class="d-rows">' + detailRowsHTML(ev) + '</dl>' +
       '<div class="d-blocks">' + detailBlocksHTML(ev) + '</div>' +
-      (official ? '<div class="d-actions"><a class="open-link" href="' + esc(official) + '" target="_blank" rel="noopener">공식 페이지·예매 열기' + ICON_EXT + '</a></div>' : '') +
+      (official ? '<div class="d-actions"><a class="open-link" href="' + esc(official) + '" target="_blank" rel="noopener">' + esc(detailCtaText(ev)) + ICON_EXT + '</a></div>' : '') +
       '<div class="d-cal">' +
         '<p class="d-cal-label">내 캘린더에 저장 <span>행사 기간 전체 · 종일 일정</span></p>' +
         '<div class="d-cal-row">' +
@@ -4113,6 +4158,7 @@
       ensureLeafletMap, mapClusterGroup, mapAttachTiles, mapTileLayer, mapTileKind, mapFallbackKind, TILE_OSM, TILE_ESRI_DARK, TILE_ESRI_STREET, ATTR_MAP, KR_CENTER, prefersDark,
       STORE_URLS, NOMINATIM_URL, nominatimToLocResult, storeUrl, storeLabel, openStore, showToast, promoHTML, footerHTML, footMetaText, setMeta, landingArticleHTML,
       renderLanding, renderLandingMissing, renderListError, updateLandingFav, shareLanding, landingShell, queryParam, boot, initList, imgTag, safeUrl, fmtToday,
+      sourceLabel, newsOutletName, detailCtaText, NEWS_OUTLET, isLongRunning, statusLine,
       detailBadgesHTML, detailRowsHTML, detailBlocksHTML, data: () => DATA, bootState: () => ({ data: !!DATA, events: EVENTS.length, landing: !!(landingEvent && landingEvent.id) }) };
   }
 })();

@@ -31,10 +31,37 @@ OUT = os.environ.get("EVENTS_OUT") or os.path.join(BASE, "docs", "events.json")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 KOPIS_UA = "Mozilla/5.0 (compatible; EventCollector/1.0)"
 
-WINDOW_START = "2027-01-01"
-WINDOW_END = "2027-03-31"
 KST = timezone(timedelta(hours=9))
-TODAY = datetime.now(KST).strftime("%Y-%m-%d")
+_NOW_KST = datetime.now(KST)
+TODAY = _NOW_KST.strftime("%Y-%m-%d")
+# 수집 창: 실행일(KST) 오늘부터 90일 뒤까지 — 날짜를 코드에 박아 두면 그 기간이 지난 뒤 무인 갱신이 멈춘다.
+WINDOW_DAYS = 90
+WINDOW_START = TODAY
+WINDOW_END = (_NOW_KST.date() + timedelta(days=WINDOW_DAYS)).strftime("%Y-%m-%d")
+WINDOW_START_C = WINDOW_START.replace("-", "")          # 20270102 (TourAPI·KOPIS YYYYMMDD)
+WINDOW_END_C = WINDOW_END.replace("-", "")
+WINDOW_START_DOT = WINDOW_START.replace("-", ".")       # 2027.01.02 (COEX)
+WINDOW_END_NEXT_DOT = (_NOW_KST.date() + timedelta(days=WINDOW_DAYS + 1)).strftime("%Y.%m.%d")
+WINDOW_START_YM = WINDOW_START[:7].replace("-", "")     # 202701 (KINTEX)
+WINDOW_END_YM = WINDOW_END[:7].replace("-", "")
+
+
+def window_months():
+    """수집 창이 걸치는 연월(YYYYMM) 목록 — KINTEX 캘린더 조회용."""
+    y, m = int(WINDOW_START[:4]), int(WINDOW_START[5:7])
+    ey, em = int(WINDOW_END[:4]), int(WINDOW_END[5:7])
+    out = []
+    while (y, m) <= (ey, em):
+        out.append("%04d%02d" % (y, m))
+        m += 1
+        if m > 12:
+            y, m = y + 1, 1
+    return out
+
+
+def kintex_list_cache_name(st):
+    """KINTEX 공식 행사 목록(list.do) 캐시 파일 이름 — enrich_images.py 와 같은 규칙을 쓴다."""
+    return "kintex_list_%s_%s_%s.html" % (WINDOW_START.replace("-", ""), WINDOW_END.replace("-", ""), st)
 
 # Gemini 무인 검증을 통과한 RSS 행사(뉴스 검증 자동) — docs/auto_rss_events.json
 AUTO_RSS_EVENTS = os.path.join(BASE, "docs", "auto_rss_events.json")
@@ -175,6 +202,52 @@ def overlap_window(start, end):
     return end >= WINDOW_START and start <= WINDOW_END
 
 
+def fix_end_year_typo(start, end):
+    """원천 종료일 연도 오타 보정. 연도가 시작일보다 100년 이상 크거나 2100년을 넘으면(예: 2026-08-08 → 2626-08-08)
+    시작일과 같은 연도로 고친다. 고칠 수 없으면 "" 를 돌려 제외한다."""
+    if not start or not end or len(start) < 10 or len(end) < 10:
+        return end
+    try:
+        sy, ey = int(start[:4]), int(end[:4])
+    except ValueError:
+        return end
+    if ey > 2100 or ey - sy > 100:
+        cand = "%04d" % sy + end[4:]
+        try:
+            datetime.strptime(cand, "%Y-%m-%d")
+        except ValueError:
+            return ""
+        if cand < start:
+            return ""
+        return cand
+    return end
+
+
+def filter_active_rows(rows, today=None):
+    """저장 직전 최종 정리: 종료일 연도 오타를 보정하고, 이미 끝난 행사(endDate < 오늘 KST)는 버린다.
+    반환: (남은 행 목록, {'ended': 버린 종료 행사 수, 'typo': 연도 오타 보정 수})."""
+    today = today or TODAY
+    kept = []
+    ended = typo = 0
+    for r in rows:
+        start = r.get("startDate") or ""
+        end = r.get("endDate") or start
+        fixed = fix_end_year_typo(start, end)
+        if not fixed:
+            typo += 1
+            continue
+        if fixed != end:
+            typo += 1
+            r["endDate"] = fixed
+        if start and r["endDate"] < start:
+            r["endDate"] = start
+        if r["endDate"] < today:
+            ended += 1
+            continue
+        kept.append(r)
+    return kept, {"ended": ended, "typo": typo}
+
+
 # ------------------------------------------------------------------ TourAPI
 def collect_tourapi():
     key = os.environ["DATA_GO_KR_API_KEY"]
@@ -182,7 +255,7 @@ def collect_tourapi():
     for page in (1, 2):
         p = {"serviceKey": key, "MobileOS": "ETC", "MobileApp": "events-now", "_type": "json",
              "pageNo": str(page), "numOfRows": "100",
-             "eventStartDate": "20270101", "eventEndDate": "20270331"}
+             "eventStartDate": WINDOW_START_C, "eventEndDate": WINDOW_END_C}
         url = "https://apis.data.go.kr/B551011/KorService2/searchFestival2?" + urllib.parse.urlencode(p, safe="")
         d = json.loads(cache_get(f"tour_list_{page}.json", url).decode("utf-8"))
         body = d["response"]["body"]
@@ -284,7 +357,7 @@ def collect_kopis():
     key = os.environ["KOPIS_API_KEY"]
     allrows = []
     for page in range(1, 30):
-        p = {"service": key, "stdate": "20270101", "eddate": "20270331", "cpage": str(page), "rows": "100"}
+        p = {"service": key, "stdate": WINDOW_START_C, "eddate": WINDOW_END_C, "cpage": str(page), "rows": "100"}
         url = "https://kopis.or.kr/openApi/restful/pblprfr?" + urllib.parse.urlencode(p, safe="")
         raw = cache_get(f"kopis_list_{page}.xml", url, headers={"User-Agent": KOPIS_UA})
         root = ET.fromstring(raw.decode("utf-8", "replace"))
@@ -397,7 +470,7 @@ def collect_kopis():
 
 
 # ------------------------------------------------------------------ 서울시 (서울문화포털)
-SEOUL_LIST_URL = "https://culture.seoul.go.kr/culture/culture/cultureEvent/list.do?menuNo=200110&sdate=2027-01-01&edate=2027-03-31"
+SEOUL_LIST_URL = "https://culture.seoul.go.kr/culture/culture/cultureEvent/list.do?menuNo=200110&sdate=%s&edate=%s" % (WINDOW_START, WINDOW_END)
 SEOUL_JSON_URL = "https://culture.seoul.go.kr/culture/culture/cultureEvent/jsonList.json"
 SEOUL_DETAIL = "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode={code}&menuNo=200110"
 
@@ -413,7 +486,7 @@ def collect_seoul():
         body = urllib.parse.urlencode({
             "pageIndex": str(page), "menuNo": "200110", "isSearched": "", "searchDist": "",
             "searchCost": "", "searchField": "", "searchAge": "",
-            "sdate": "2027-01-01", "edate": "2027-03-31", "searchStr": "",
+            "sdate": WINDOW_START, "edate": WINDOW_END, "searchStr": "",
         }).encode()
         raw = cache_get(f"seoul_list_{page}.json", SEOUL_JSON_URL,
                         headers={"User-Agent": UA, "Referer": SEOUL_LIST_URL,
@@ -498,7 +571,7 @@ KINTEX_LAT, KINTEX_LNG = 37.668814, 126.748115
 
 def collect_kintex():
     q = urllib.parse.urlencode({
-        "searchType": "11,23,12,D", "searchStartMon": "202701", "searchEndMon": "202703",
+        "searchType": "11,23,12,D", "searchStartMon": WINDOW_START_YM, "searchEndMon": WINDOW_END_YM,
         "searchStartDt": "", "searchEndDt": "",
     })
     xls_url = "https://www.kintex.com/web/ko/event/downExcel.do?" + q
@@ -565,7 +638,7 @@ def collect_kintex():
     print("  KINTEX excel rows:", len(out))
     # 캘린더 JSON에서 엑셀에 없는 행사 보강
     cal_names = {}
-    for ym in ("202701", "202702", "202703"):
+    for ym in window_months():
         for st in ("11", "12", "23", "D"):
             url = f"https://www.kintex.com/web/ko/event/calendarEventList.do?yearMonth={ym}&searchType={st}"
             try:
@@ -618,9 +691,9 @@ def collect_kintex():
     # 공식 행사 목록(list.do)의 썸네일로 대표 이미지 보강(제목 키로 매칭)
     kmap = {}
     for st in ("12", "11", "23", "D"):
-        url = ("https://www.kintex.com/web/ko/event/list.do?searchType=%s&searchStartDt=2027-01-01&searchEndDt=2027-03-31" % st)
+        url = ("https://www.kintex.com/web/ko/event/list.do?searchType=%s&searchStartDt=%s&searchEndDt=%s" % (st, WINDOW_START, WINDOW_END))
         try:
-            raw = cache_get(f"kintex_list_2027q1_{st}.html", url, headers={"User-Agent": UA}, timeout=20)
+            raw = cache_get(kintex_list_cache_name(st), url, headers={"User-Agent": UA}, timeout=20)
             hs = raw.decode("utf-8", "replace")
         except Exception as e:  # noqa
             print("  kintex list fail", st, e)
@@ -653,8 +726,8 @@ def collect_coex():
     seen = set()
     for page in range(1, 8):
         q = urllib.parse.urlencode({
-            "var_page": str(page), "search_start_date": "2027.01.01",
-            "search_end_date": "2027.04.01", "list_type": "LIST",
+            "var_page": str(page), "search_start_date": WINDOW_START_DOT,
+            "search_end_date": WINDOW_END_NEXT_DOT, "list_type": "LIST",
         })
         raw = cache_get(f"coex_list_{page}.html", COEX_URL + "?" + q, headers={"User-Agent": UA})
         s = raw.decode("utf-8", "replace")
@@ -822,10 +895,40 @@ def collect_auto_rss():
 
 
 # ------------------------------------------------------------------ merge
+def venue_key(s):
+    return re.sub(r"[\s\(\)\[\]·,~\-–—/]+", "", s or "").lower()
+
+
 def norm_title(t):
-    t = re.sub(r"\[[^\]]*\]|\([^)]*\)|〈[^〉]*〉|<[^>]*>", "", t or "")
-    t = re.sub(r"[^0-9A-Za-z가-힣]", "", t)
+    """제목 비교용 키. 괄호 안 내용도 남긴다 — '연극 [꽃본듯이]' 의 [꽃본듯이] 같은 작품명을 지우면
+    제목이 '연극' 처럼 2자로 붕괴해 다른 작품과 구분이 사라진다(꽃본듯이 ↔ 연극 [꽃본듯이] 중복 누락의 원인)."""
+    t = re.sub(r"[^0-9A-Za-z가-힣]", "", t or "")
     return t.lower()
+
+
+# 중복 판정에서 변별력이 없는 제목 낱말(행사 종류·지역·기관 일반어)
+_DUP_STOPWORDS = frozenset((
+    "전시", "기획전", "특별전", "기획전시", "상설전", "초대전", "개인전", "단체전", "전시회", "초대기획전",
+    "공연", "콘서트", "축제", "행사", "박람회", "팝업", "팝업스토어", "프로그램", "운영", "개최", "안내",
+    "서울", "서울시", "경기", "인천", "부산", "대구", "대전", "광주", "울산", "세종", "강원", "충북", "충남",
+    "전북", "전남", "경북", "경남", "제주", "한국", "코리아", "korea", "국립", "시립", "문화", "예술", "센터",
+    "미술관", "박물관", "국제", "세계", "글로벌", "world", "엑스포", "expo", "페어", "fair", "쇼", "show",
+    "컨퍼런스", "conference", "포럼", "forum", "서밋", "summit", "위크", "week", "페스티벌", "festival", "시즌", "season",
+    "특별", "기획", "초대", "상설", "개막", "폐막",
+))
+
+
+def dup_title_tokens(title, venue=""):
+    """같은 기간·장소의 두 행사가 같은 행사인지 볼 때 쓰는 변별력 있는 제목 낱말(2자 이상, 장소명·일반어·숫자 제외)."""
+    vflat = norm_title(venue)
+    out = set()
+    for w in re.split(r"[^0-9A-Za-z가-힣]+", (title or "").lower()):
+        if len(w) < 2 or w in _DUP_STOPWORDS or re.fullmatch(r"\d+", w):
+            continue
+        if vflat and norm_title(w) in vflat:
+            continue
+        out.add(w)
+    return out
 
 
 SPONSORED_FIELDS = ("sponsored", "sponsoredUntil")
@@ -947,57 +1050,72 @@ def apply_star_category(rows):
     return changed
 
 
-def main():
-    allrows = []
-    counts = {}
-    for name, fn in [("TourAPI", collect_tourapi), ("KOPIS", collect_kopis), ("서울시", collect_seoul),
-                     ("KINTEX", collect_kintex), ("COEX", collect_coex),
-                     ("팝업큐레이션", collect_popup_curated),
-                     (AUTO_RSS_SOURCE, collect_auto_rss)]:
-        print("collect", name)
-        rows = fn()
-        counts[name] = len(rows)
-        allrows += rows
+def finalize_rows(allrows, counts, prev_events=None, today=None):
+    """수집 결과(또는 기존 events.json 행)에 저장 직전 정리를 한 번에 적용해 events.json 데이터를 만든다.
+    - 종료일 연도 오타 보정·이미 끝난 행사(endDate < today) 제외
+    - 중복 정리(정확 중복 + 같은 기간·장소의 근접 중복)
+    - 스타 분류, firstSeen · sponsored 승계
+    반환: (data dict, stats dict)"""
+    today = today or TODAY
+    prev_events = prev_events or []
+    rows, removed = filter_active_rows([dict(r) for r in allrows], today)
+    if removed["ended"] or removed["typo"]:
+        print("정리: 종료 행사 제외", removed["ended"], "· 날짜 오타 보정", removed["typo"])
     # 중복 제거: 같은 제목+같은 시작일 → 우선순위 팝업큐레이션 > 뉴스 검증(자동) > TourAPI > KOPIS > 서울시 > KINTEX > COEX
     prio = {"팝업큐레이션": 0, AUTO_RSS_SOURCE: 1, "TourAPI": 2, "KOPIS": 3, "서울시": 4, "KINTEX": 5, "COEX": 6}
-    allrows.sort(key=lambda r: (r["startDate"], prio.get(r["source"], 9), r["title"]))
+    rows.sort(key=lambda r: (r["startDate"], prio.get(r["source"], 9), r["title"]))
     seen = {}
     dedup = []
     dropped = 0
+    merged = []
+    _venue_key = venue_key
 
-    def _venue_key(s):
-        return re.sub(r"[\s\(\)\[\]·,~\-–—/]+", "", s or "").lower()
-
-    def _near_dup(r):
-        """제목이 살짝 다른 같은 행사: 기간(시작·종료)·지역이 같고, 제목이 한쪽을 포함하며(4자 이상)
-        장소도 한쪽이 다른 쪽을 포함(3자 이상)할 때만 중복으로 본다.
-        예: '[서울시] 2026 서울라이트 광화문 [윤슬 : 시간의 수면]' ↔ '서울라이트 광화문'."""
+    def _near_dup_reason(r, q):
+        """r 이 q 의 같은 행사인지(근접 중복) 판정해 이유 문자열 또는 None.
+        기간(시작·종료)·지역이 같고 장소가 겹치며, ① 제목이 한쪽을 품거나(4자 이상)
+        ② 변별력 있는 제목 낱말을 2개 이상(합 4자 이상) 나눠 쓰면 같은 행사로 본다."""
         nt = norm_title(r["title"])
-        if len(nt) < 4:
-            return None
         nv = _venue_key(r.get("venue", ""))
         if len(nv) < 3:
             return None
+        qv = _venue_key(q.get("venue", ""))
+        if len(qv) < 3:
+            return None
+        venue_ok = False
+        if nv in qv or qv in nv:
+            venue_ok = True
+        else:
+            # 같은 장소 권역(공통 접두 3자 이상)까지 허용: '광화문광장 북측' ↔ '광화문광장 일대'
+            lcp = 0
+            for ca, cb in zip(nv, qv):
+                if ca != cb:
+                    break
+                lcp += 1
+            venue_ok = lcp >= 3
+        if not venue_ok:
+            return None
+        qt = norm_title(q["title"])
+        if len(nt) >= 4 and len(qt) >= 4 and (nt in qt or qt in nt):
+            return "근접 제목"
+        shared = dup_title_tokens(r["title"], r.get("venue", "")) & dup_title_tokens(q["title"], q.get("venue", ""))
+        if len(shared) >= 2 and sum(len(x) for x in shared) >= 4:
+            return "같은 기간·장소·낱말(%s)" % " ".join(sorted(shared))[:30]
+        return None
+
+    def _near_dup(r):
+        """제목이 살짝 다른 같은 행사. 예: '[서울시] 2026 서울라이트 광화문 [윤슬 : 시간의 수면]' ↔ '서울라이트 광화문',
+        '[소마미술관] … 《군락: 여섯 개의 뜰》' ↔ '군락: 여섯 개의 뜰 Cluster: Six Scenes'."""
+        if len(norm_title(r["title"])) < 4:
+            return None, None
+        if len(_venue_key(r.get("venue", ""))) < 3:
+            return None, None
         for q in dedup:
             if q["startDate"] != r["startDate"] or q["endDate"] != r["endDate"] or q.get("region") != r.get("region"):
                 continue
-            qt = norm_title(q["title"])
-            if len(qt) < 4 or not (nt in qt or qt in nt):
-                continue
-            qv = _venue_key(q.get("venue", ""))
-            if len(qv) < 3:
-                continue
-            if not (nv in qv or qv in nv):
-                # 같은 장소 권역(공통 접두 3자 이상)까지 허용: '광화문광장 북측' ↔ '광화문광장 일대'
-                lcp = 0
-                for ca, cb in zip(nv, qv):
-                    if ca != cb:
-                        break
-                    lcp += 1
-                if lcp < 3:
-                    continue
-            return q
-        return None
+            why = _near_dup_reason(r, q)
+            if why:
+                return q, why
+        return None, None
 
     def _merge_into(keep, drop):
         """버릴 중복 항목이 가진 빈 필드를 남길 항목에 보강(내용 있는 값은 안 덮음)."""
@@ -1009,18 +1127,23 @@ def main():
             if not keep.get(kk):
                 keep[kk] = vv
 
-    for r in allrows:
+    for r in rows:
         k = (norm_title(r["title"]), r["startDate"])
         if k[0] and k in seen:
             dropped += 1
             continue
-        near = _near_dup(r)
+        near, why = _near_dup(r)
         if near is not None:
             _merge_into(near, r)
+            merged.append((r["id"], near["id"], why))
             dropped += 1
             continue
         seen[k] = r["id"]
         dedup.append(r)
+    if merged:
+        print("근접 중복 병합", len(merged), "건")
+        for did, kid, why in merged:
+            print("  -", did, "→", kid, "(%s)" % why)
     # id 중복 방지
     ids = set()
     for r in dedup:
@@ -1028,21 +1151,14 @@ def main():
         n = 1
         while r["id"] in ids:
             n += 1
-            r["id"] = f"{base}-{n}"
+            r["id"] = "%s-%d" % (base, n)
         ids.add(r["id"])
     dedup.sort(key=lambda r: (r["startDate"], r["endDate"], r["title"]))
     # 스타 분류: 제목·장르에 팬미팅·무대인사·팬사인회·쇼케이스·포토월·제작발표회가 든 국내 공식 홍보 일정 → '스타'
     star_n = apply_star_category(dedup)
     print("star category:", star_n)
     # firstSeen 추적: 기존 events.json 의 id→firstSeen 맵을 유지하고, 처음 보는 신규 id 에만 오늘 날짜를 기록한다.
-    prev_events = []
-    if os.path.exists(OUT):
-        try:
-            with open(OUT, encoding="utf-8") as pf:
-                prev_events = json.load(pf).get("events", [])
-        except Exception as ex:
-            print("firstSeen: 기존 파일을 읽지 못했습니다:", ex)
-    kept, new_ids = apply_first_seen(dedup, prev_events, TODAY)
+    kept, new_ids = apply_first_seen(dedup, prev_events, today)
     print("firstSeen: 기존", kept, "유지 · 신규", new_ids)
     # sponsored 상단 고정 스위치: 기존 events.json 의 sponsored · sponsoredUntil 을 id 로 이어 받는다.
     sp_kept = apply_sponsored(dedup, prev_events)
@@ -1064,13 +1180,75 @@ def main():
         "window": {"start": WINDOW_START, "end": WINDOW_END},
         "events": dedup,
     }
+    stats = {"total": len(dedup), "dropped_dup": dropped, "merged": merged, "removed": removed,
+             "star": star_n, "new_ids": new_ids}
+    return data, stats
+
+
+def write_events(data):
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
-    print("TOTAL", len(dedup), "dropped dup", dropped)
-    print("sources", sources_counts)
-    print("categories", cats)
-    print("->", OUT, os.path.getsize(OUT), "bytes")
+
+
+def dump_events(data):
+    print("TOTAL", data["totalCount"])
+    print("sources", data["sources"])
+    print("categories", data["categories"])
+    print("window", data["window"])
+    print("->", OUT, os.path.getsize(OUT) if os.path.exists(OUT) else 0, "bytes")
+
+
+def load_prev_data():
+    """기존 events.json (sourceCollected · events 등)."""
+    if os.path.exists(OUT):
+        try:
+            with open(OUT, encoding="utf-8") as pf:
+                return json.load(pf)
+        except Exception as ex:  # noqa: BLE001
+            print("기존 events.json 을 읽지 못했습니다:", ex)
+    return {}
+
+
+def load_prev_events():
+    """기존 events.json 의 events 목록(firstSeen · sponsored 승계용)."""
+    if os.path.exists(OUT):
+        try:
+            with open(OUT, encoding="utf-8") as pf:
+                prev_events = json.load(pf).get("events", [])
+            if isinstance(prev_events, list):
+                return prev_events
+        except Exception as ex:  # noqa: BLE001
+            print("기존 events.json 을 읽지 못했습니다:", ex)
+    return []
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    prev_events = load_prev_events()
+    clean_only = "--clean-only" in argv
+    if clean_only:
+        # 수집 없이 기존 events.json 에 저장 직전 정리(종료 제외·오타 보정·중복·동적 window)만 다시 적용한다.
+        print("collect clean-only:", len(prev_events), "건")
+        prev_data = load_prev_data()
+        counts = prev_data.get("sourceCollected") if isinstance(prev_data, dict) else {}
+        allrows = [dict(e) for e in prev_events]
+        counts = counts if isinstance(counts, dict) else {}
+    else:
+        allrows = []
+        counts = {}
+        for name, fn in [("TourAPI", collect_tourapi), ("KOPIS", collect_kopis), ("서울시", collect_seoul),
+                         ("KINTEX", collect_kintex), ("COEX", collect_coex),
+                         ("팝업큐레이션", collect_popup_curated),
+                         (AUTO_RSS_SOURCE, collect_auto_rss)]:
+            print("collect", name)
+            rows = fn()
+            counts[name] = len(rows)
+            allrows += rows
+    data, stats = finalize_rows(allrows, counts, prev_events, TODAY)
+    write_events(data)
+    print("dropped dup", stats["dropped_dup"])
+    dump_events(data)
 
 
 if __name__ == "__main__":

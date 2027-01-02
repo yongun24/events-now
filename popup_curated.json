@@ -160,8 +160,8 @@
    "imageUrl": "",
    "officialUrl": "https://www.edaily.co.kr/News/Read?newsId=02381286645680816&mediaCodeNo=257",
    "source": "팝업큐레이션",
-   "lat": null,
-   "lng": null,
+   "lat": 37.543109,
+   "lng": 127.053481,
    "timeText": "매일 12:00~20:00 (입장 마감 19:30)"
   },
   {
@@ -197,8 +197,8 @@
    "imageUrl": "",
    "officialUrl": "https://www.instagram.com/p/DhB-sewk3oJ/",
    "source": "팝업큐레이션",
-   "lat": null,
-   "lng": null,
+   "lat": 37.54367,
+   "lng": 127.05374,
    "description": "마리오·동물의 숲·커비·피크민 굿즈를 한자리에서 고르는 팝업. 팝업 한정 제품도 있다."
   },
   {
@@ -474,8 +474,8 @@
    "imageUrl": "",
    "officialUrl": "https://www.slist.kr/news/articleView.html?idxno=790255",
    "source": "팝업큐레이션",
-   "lat": null,
-   "lng": null
+   "lat": 37.555754,
+   "lng": 126.92167
   },
   {
    "id": "popup-urugo",

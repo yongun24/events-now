@@ -59,8 +59,8 @@ check("html: Leaflet pane 격리(.map-surface z-index:1 + isolation:isolate)", r
 check("html: 문서 z-index 순서 — 헤더 1200 · 오버레이 2000 · 포스터 라이트박스 2200", "position: sticky; top: 0; z-index: 1200;" in html and "position: fixed; inset: 0; z-index: 2000;" in html and "position: fixed; inset: 0; z-index: 2200;" in html)
 check("html: 핀 미리보기는 지도 표면 안쪽 하단 플로팅 카드(absolute·1001)", re.search(r"\.map-preview \{\s*position: absolute; left: 10px; right: 10px; bottom: 26px; z-index: 1001;", html) is not None and html.index('id="mapPreview"') < html.index('id="mapLegend"') and html.index('id="mapCanvas"') < html.index('id="mapPreview"'))
 check("html: Leaflet 타일 — 라이트 OSM(기본) · 다크 Esri Dark Gray · 실패 시 Esri Street 폴백, CARTO 미사용", "https://tile.openstreetmap.org/{z}/{x}/{y}.png" in html and "Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}" in html and "World_Street_Map/MapServer/tile/{z}/{y}/{x}" in html and "basemaps.cartocdn.com" not in html and "jsDelivr" not in html)
-check("html: 지도 저작권 표기 © OpenStreetMap · © Esri", "OpenStreetMap</a> · &copy; <a href=\"https://www.esri.com/\" target=\"_blank\" rel=\"noopener\">Esri</a>" in html)
-check("events.json: %d건(>=411) + 주차 필드 포함" % N_EVENTS, len(events) >= 411 and sum(1 for e in events if "parking" in e) >= 150 and sum(1 for e in events if "parkingText" in e) >= 150,
+check("html: 지도 저작권 표기 © OpenStreetMap contributors · © Esri", "OpenStreetMap contributors</a> · &copy; <a href=\"https://www.esri.com/\" target=\"_blank\" rel=\"noopener\">Esri</a>" in html and "CARTO" not in re.search(r"const ATTR_MAP = '[^']*'", html).group(0))
+check("events.json: %d건(>=400) + 주차 필드 포함" % N_EVENTS, len(events) >= 400 and sum(1 for e in events if "parking" in e) >= 150 and sum(1 for e in events if "parkingText" in e) >= 150,
       (len(events), sum(1 for e in events if "parking" in e), sum(1 for e in events if "parkingText" in e)))
 check("events.json: parking 은 bool, parkingText 는 문자열", all(isinstance(e.get("parking"), bool) for e in events if "parking" in e) and all(isinstance(e.get("parkingText"), str) for e in events if "parkingText" in e))
 check("enrich_details.py: 주차 추출 로직 반영", "def text_parking(" in open(os.path.join(BASE, "enrich_details.py"), encoding="utf-8").read() and '"parking", "parkingText")' in open(os.path.join(BASE, "enrich_details.py"), encoding="utf-8").read())
@@ -648,17 +648,23 @@ PY_TOPICS = [
     ("beauty", "뷰티·패션", ["뷰티", "화장품", "코스메틱", "패션", "향수", "올리브영", "스타일", "주얼리"]),
     ("living", "리빙·인테리어", ["인테리어", "가구", "홈데코", "건축", "소품", "도자기", "공예", "가드닝", "식물", "원예"]),
     ("game", "게임·애니", ["게임", "애니", "캐릭터", "닌텐도", "포켓몬", "치이카와", "피규어", "코믹", "웹툰", "보드게임", "캡콤"]),
-    ("art", "사진·미술", ["사진", "미술", "회화", "조각", "드로잉", "전시회", "아트페어", "갤러리", "현대미술"]),
+    ("art", "사진·미술", ["사진", "미술", "회화", "조각", "드로잉", "아트페어", "갤러리", "현대미술"]),
     ("biz", "재테크·창업", ["재테크", "창업", "프랜차이즈", "부동산", "투자", "스타트업", "비즈니스"]),
-    ("kpop", "K-POP·콘서트", ["K-POP", "케이팝", "아이돌", "대중음악", "팬미팅", "팬콘", "쇼케이스", "BT21", "BTS", "방탄", "스트레이", "블랙핑크", "트와이스", "엔시티", "세븐틴"]),
+    ("kpop", "K-POP·콘서트", ["K-POP", "케이팝", "아이돌", "대중음악", "팬미팅", "팬콘", "쇼케이스", "BT21", "BTS", "방탄", "스트레이 키즈", "스트레이키즈", "블랙핑크", "트와이스", "엔시티", "세븐틴"]),
     ("fanmeet", "팬미팅·사인회", ["팬미팅", "팬콘", "팬사인회", "하이터치"]),
     ("greeting", "무대인사·시사회", ["무대인사", "시사회", "GV", "관객과의 대화", "제작발표회"]),
     ("theater", "연극·뮤지컬", ["뮤지컬", "연극", "아동극", "마당극", "넌버벌"]),
     ("classic", "클래식·재즈", ["클래식", "교향악", "오케스트라", "필하모닉", "재즈", "실내악", "소나타", "협주곡", "심포니", "리사이틀", "피아노", "바이올린", "첼로", "성악", "현악", "관현악"]),
-    ("trad", "전통·국악", ["국악", "한국음악", "판소리", "사물놀이", "민요", "가야금", "해금", "농악", "한국무용", "전통무용", "한옥", "한복", "서예", "궁중"]),
+    ("trad", "전통·국악", ["국악", "한국음악", "판소리", "사물놀이", "민요", "가야금", "해금", "농악", "전통무용", "한옥", "한복", "서예", "궁중"]),
     ("sci", "과학·IT·AI", ["인공지능", "AI", "로봇", "과학", "미디어아트", "디지털", "우주", "메타버스", "가상현실", "VR", "AR"]),
 ]
 PY_TOPIC_KWS = {i: kws for i, _, kws in PY_TOPICS}
+# 주제별 제외어(not): 제목·장르에 이 낱말이 들어 있으면 그 주제로 보지 않는다
+PY_TOPIC_NOT = {
+    "kids": ["팬미팅", "팬사인회", "팬콘", "하이터치"],
+    "art": ["조각보", "조각조각"],
+    "classic": ["국악관현악"],
+}
 _W_FIELDS = ("title", "description", "program", "venue", "genre", "category")
 _W_TOPIC_FIELDS = ("title", "genre")   # 관심 주제는 제목·장르에서만 찾는다
 _W_NEG_CUES = ("금지", "제한", "불가", "불허", "금함", "불가능", "안 됨", "안됨", "안돼")
@@ -724,6 +730,8 @@ def _w_kw_hit(h, k):
 
 def _w_topic_hit(e, tid, hay=None):
     h = hay if hay is not None else _w_topic_hay(e)
+    if any(_w_has(h, x) for x in PY_TOPIC_NOT.get(tid, [])):
+        return False
     return any(_w_has(h, k) for k in PY_TOPIC_KWS[tid])
 
 
@@ -1739,6 +1747,149 @@ check("collect.py: main 이 apply_sponsored(dedup, prev_events) 로 스위치를
       "def apply_sponsored(dedup, prev_events):" in c_src and "apply_sponsored(dedup, prev_events)" in c_src
       and 'SPONSORED_FIELDS = ("sponsored", "sponsoredUntil")' in c_src)
 check("collect.py: enrich_rss_gemini 병합도 뉴스 검증(자동) 항목의 sponsored 를 잃지 않는다", "prev_sponsored" in _g_src and "ev.setdefault(k, v)" in _g_src)
+
+# ================================================================== 1차 보완: 동적 날짜 창 · 종료 정리 · 상설 라벨 · norm_title · 오탐 · safeUrl
+import os as _os
+from datetime import datetime as _dtnow, timedelta as _td, timezone as _tz
+_now_kst = _dtnow.now(_tz(_td(hours=9)))
+_kst_today = _now_kst.strftime("%Y-%m-%d")
+_kst_end = (_now_kst.date() + _td(days=90)).strftime("%Y-%m-%d")
+check("collect.py: 수집 창은 실행일(KST) 오늘~+90일 슬라이딩 (하드코딩 날짜 제거)",
+      _cmod.WINDOW_START == _kst_today and _cmod.WINDOW_END == _kst_end
+      and _cmod.WINDOW_START_C == _kst_today.replace("-", "") and _cmod.WINDOW_END_C == _kst_end.replace("-", "")
+      and all(x not in c_src for x in ("2027-01-01", "2027-03-31", "20270101", "20270331", '"202701"', '"202703"', "2027q1"))
+      and '"eventStartDate": WINDOW_START_C' in c_src and '"stdate": WINDOW_START_C' in c_src
+      and '"sdate": WINDOW_START, "edate": WINDOW_END' in c_src and '"searchStartMon": WINDOW_START_YM' in c_src
+      and "for ym in window_months():" in c_src and "searchStartDt=%s&searchEndDt=%s" in c_src
+      and "WINDOW_START_DOT" in c_src and "WINDOW_END_NEXT_DOT" in c_src and "kintex_list_cache_name(st)" in c_src
+      and _cmod.window_months()[0] == _kst_today[:7].replace("-", "") and _cmod.window_months()[-1] == _kst_end[:7].replace("-", ""),
+      (_cmod.WINDOW_START, _cmod.WINDOW_END))
+_eg_src = open(_os.path.join(BASE, "enrich_images.py"), encoding="utf-8").read()
+check("enrich_images.py: KINTEX 목록 요청도 같은 동적 창·캐시 이름 (하드코딩 날짜 제거)",
+      "2027-01-01" not in _eg_src and "2027-03-31" not in _eg_src and "2027q1" not in _eg_src
+      and '"searchStartDt": WINDOW_START, "searchEndDt": WINDOW_END' in _eg_src and "kintex_list_cache_name(st)" in _eg_src)
+check("events.json: window 메타가 동적 계산값 · 종료 행사(endDate < 오늘 KST) 0건 · 날짜 이상 없음",
+      d.get("window") == {"start": _kst_today, "end": _kst_end} and d["totalCount"] == len(events)
+      and sum(1 for e in events if e["endDate"] < _kst_today) == 0
+      and all(e["startDate"] <= e["endDate"] for e in events) and all(e["endDate"] <= "2100-12-31" for e in events)
+      and sum(1 for e in events if e["endDate"] > (_now_kst.date() + _td(days=365)).strftime("%Y-%m-%d")) >= 1, d.get("window"))
+check("events.json: 2626년 종료일 오타(seoul-158497) 없음 · 꽃본듯이([꽃본듯이])·소마미술관(군락) 중복 정리",
+      not any(e["id"] == "seoul-158497" for e in events) and not any(e["id"] == "seoul-160619" for e in events)
+      and not any(e["id"] == "seoul-160194" for e in events) and sum(1 for e in events if e["id"] == "kopis-PF307143") == 1
+      and all(e.get("lat") is not None and e.get("lng") is not None for e in events)
+      and all(e.get("lat") is not None for e in events if e["id"] in ("popup-bt21-love-house", "popup-luvfume-gift-hotel", "popup-nintendo-character", "rss-512f549f80", "rss-c4d3727135", "rss-050bc41812", "rss-86201c617a"))
+      and all(e.get("address") and "초량3동 초량동" not in e.get("address", "") for e in events if e["id"] == "rss-86201c617a"))
+check("collect.py: norm_title 은 괄호 안 작품명을 남긴다 (연극 [꽃본듯이] → 연극이 아니라 꽃본듯이 포함)",
+      "꽃본듯이" in _cmod.norm_title("연극 [꽃본듯이]") and _cmod.norm_title("연극 [꽃본듯이]") != "연극"
+      and _cmod.norm_title("연극 [A]") != _cmod.norm_title("연극 [B]"), _cmod.norm_title("연극 [꽃본듯이]"))
+check("collect.py: fix_end_year_typo — 2626-08-08 → 2026-08-08 보정, 2099 상설은 그대로",
+      _cmod.fix_end_year_typo("2026-07-18", "2626-08-08") == "2026-08-08"
+      and _cmod.fix_end_year_typo("2023-10-06", "2099-12-31") == "2099-12-31")
+_fx_rows = [
+    {"id": "k1", "title": "꽃본듯이", "category": "공연", "region": "서울", "venue": "세종문화회관", "startDate": "2027-01-08", "endDate": "2027-02-07", "source": "KOPIS", "lat": 37.57, "lng": 126.97},
+    {"id": "s1", "title": "연극 [꽃본듯이]", "category": "공연", "region": "서울", "venue": "세종문화회관 세종S씨어터", "startDate": "2027-01-08", "endDate": "2027-02-07", "source": "서울시", "contact": "02-000-0000", "lat": 37.57, "lng": 126.97},
+    {"id": "s2", "title": "[소마미술관] 국립현대미술관미술은행 소장품기획전 《군락: 여섯 개의 뜰》", "category": "전시", "region": "서울", "venue": "소마미술관 2관 기획전시실", "startDate": "2026-10-09", "endDate": "2027-05-30", "source": "서울시"},
+    {"id": "s3", "title": "군락: 여섯 개의 뜰 Cluster: Six Scenes", "category": "전시", "region": "서울", "venue": "소마미술관", "startDate": "2026-10-09", "endDate": "2027-05-30", "source": "서울시"},
+    {"id": "bad", "title": "오타 행사", "category": "문화행사", "region": "서울", "venue": "어딘가", "startDate": "2026-07-18", "endDate": "2626-08-08", "source": "서울시"},
+    {"id": "end", "title": "끝난 행사", "category": "축제", "region": "서울", "venue": "어딘가", "startDate": "2026-12-31", "endDate": "2027-01-01", "source": "서울시"},
+    {"id": "live", "title": "살아있는 행사", "category": "전시", "region": "서울", "venue": "어딘가", "startDate": "2027-01-01", "endDate": "2027-01-31", "source": "서울시"},
+    {"id": "other", "title": "코리아 스마트 그리드 엑스포 2027", "category": "박람회", "region": "서울", "venue": "코엑스 Hall A, B", "startDate": "2027-02-02", "endDate": "2027-02-04", "source": "COEX"},
+    {"id": "other2", "title": "일렉스 코리아 2027", "category": "박람회", "region": "서울", "venue": "코엑스 Hall A", "startDate": "2027-02-02", "endDate": "2027-02-04", "source": "COEX"},
+]
+_fx_data, _fx_stats = _cmod.finalize_rows(_fx_rows, {}, [], today="2027-01-02")
+_fx_ids = [e["id"] for e in _fx_data["events"]]
+check("collect.py: finalize_rows — 종료(end<today)·연도 오타(2626) 행사는 저장 전 제외",
+      "end" not in _fx_ids and "bad" not in _fx_ids and "live" in _fx_ids and _fx_stats["removed"]["ended"] == 2 and _fx_stats["removed"]["typo"] == 1, (_fx_stats, _fx_ids))
+_fx_k1 = next((e for e in _fx_data["events"] if e["id"] == "k1"), {})
+check("collect.py: finalize_rows — 꽃본듯이·소마미술관 중복은 병합(빈 필드 보강), 같은 기간 코엑스의 다른 두 박람회는 유지",
+      "k1" in _fx_ids and "s1" not in _fx_ids and "s2" in _fx_ids and "s3" not in _fx_ids
+      and "other" in _fx_ids and "other2" in _fx_ids and _fx_k1.get("contact") == "02-000-0000",
+      (_fx_ids, _fx_k1.get("contact")))
+check("collect.py: finalize_rows — window 메타는 동적 계산값", _fx_data.get("window") == {"start": _cmod.WINDOW_START, "end": _cmod.WINDOW_END}, _fx_data.get("window"))
+
+# ---- 상설 라벨(끝이 1년 넘게 남은 행사) — 상세 상태줄·상태 라벨 ----
+_wb = _web_ctx()
+_r = json.loads(_wb.eval(r"""
+(function(){ var A = window.__eventsApp;
+  var longEv = {startDate:'2023-10-06', endDate:'2099-12-31'};
+  var longEv2 = {startDate:'2025-10-23', endDate:'2028-08-31'};
+  var shortEv = {startDate:'2027-01-01', endDate:'2027-01-31'};
+  var liveLong = (__DATA.events || []).filter(function(e){ return A.statusOf(e, A.TODAY).key !== 'ended' && A.isLongRunning(e, A.TODAY); });
+  return JSON.stringify({ longLabel: A.statusOf(longEv, A.TODAY).label, longLine: A.statusLine(longEv), longLine2: A.statusLine(longEv2),
+    shortLabel: A.statusOf(shortEv, A.TODAY).label, shortLine: A.statusLine(shortEv), longFlag: A.isLongRunning(longEv, A.TODAY), shortFlag: A.isLongRunning(shortEv, A.TODAY),
+    liveLong: liveLong.map(function(e){ return A.statusLine(e); }) }); })()
+"""))
+check("상설 라벨: 1년 넘게 남은 행사는 '상설'(N일 남음 없음), 보통 진행중은 '진행중 · N일 남음'",
+      _r["longLabel"] == "상설" and _r["longLine"].startswith("상설 · 2099.12.31") and "일 남음" not in _r["longLine"]
+      and _r["longLine2"].startswith("상설 · ") and "일 남음" not in _r["longLine2"]
+      and _r["shortLabel"] == "진행중" and _r["shortLine"].startswith("진행중 · ") and _r["shortLine"].endswith("일 남음")
+      and _r["longFlag"] is True and _r["shortFlag"] is False, _r)
+check("상설 라벨: 실제 데이터의 초장기 행사(%d건)도 모두 '상설'로 표시되고 '일 남음'이 없다" % len(_r["liveLong"]),
+      len(_r["liveLong"]) >= 1 and all(x.startswith("상설 · ") and "일 남음" not in x for x in _r["liveLong"]), _r["liveLong"])
+
+# ---- 출처 표기 · 기사 원문 CTA · safeUrl ----
+_r = json.loads(_wb.eval(r"""
+(function(){ var A = window.__eventsApp; return JSON.stringify({
+  popup: A.sourceLabel({source:'팝업큐레이션'}),
+  news: A.sourceLabel({source:'뉴스 검증(자동)', officialUrl:'https://www.topstarnews.net/news/articleView.html?idxno=1'}),
+  newsSub: A.sourceLabel({source:'뉴스 검증(자동)', officialUrl:'https://news.chosun.com/x'}),
+  newsUnknown: A.sourceLabel({source:'뉴스 검증(자동)', link:'https://unknown.example.com/a'}),
+  ctaNews: A.detailCtaText({source:'뉴스 검증(자동)'}), ctaKopis: A.detailCtaText({source:'KOPIS'}),
+  safeJs: A.safeUrl('javascript:alert(1)'), safeData: A.safeUrl('data:text/html,hi'), safeHttp: A.safeUrl('http://ticket.interpark.com/x'), safeHttps: A.safeUrl('https://example.com/a')
+}); })()
+"""))
+check("출처 표기: 팝업큐레이션 → '팝업 정보', 뉴스 검증은 기사 도메인 기반 언론사명(모르면 '뉴스 검증')",
+      _r["popup"] == "팝업 정보" and _r["news"] == "톱스타뉴스" and _r["newsSub"] == "조선일보" and _r["newsUnknown"] == "뉴스 검증", _r)
+check("뉴스 검증 CTA 문구는 '기사 원문 보기', 일반 행사는 '공식 페이지·예매 열기'",
+      _r["ctaNews"] == "기사 원문 보기" and _r["ctaKopis"] == "공식 페이지·예매 열기", _r)
+check("safeUrl: http(s)만 허용(javascript:·data: 차단)",
+      _r["safeJs"] == "" and _r["safeData"] == "" and _r["safeHttp"].startswith("http://") and _r["safeHttps"].startswith("https://"), _r)
+check("openDetail: dOpen href·표시에 safeUrl 적용 + CTA 문구를 detailCtaText 로 설정",
+      "const openUrl = safeUrl(ev.officialUrl);" in html and "$('dOpen').href = openUrl || '#';" in html
+      and "$('dOpen').style.display = openUrl ? '' : 'none';" in html and "$('dOpenTxt').textContent = detailCtaText(ev);" in html
+      and 'id="dOpenTxt"' in html and "esc(detailCtaText(ev))" in html)
+check("지도 저작권 표기 상시: ATTR_MAP 에 CARTO 없음 · OpenStreetMap contributors · © Esri",
+      re.search(r"const ATTR_MAP = '([^']*)'", html) is not None
+      and "OpenStreetMap contributors" in re.search(r"const ATTR_MAP = '([^']*)'", html).group(1)
+      and "CARTO" not in re.search(r"const ATTR_MAP = '([^']*)'", html).group(1)
+      and "Esri" in re.search(r"const ATTR_MAP = '([^']*)'", html).group(1))
+
+# ---- ALERT_TOPICS 오탐 5종(단위 + 실제 데이터) ----
+_r = json.loads(_wb.eval(r"""
+(function(){ var A = window.__eventsApp;
+  function ev(o){ var e = {id:'t', title:'', startDate:'2027-01-01', endDate:'2027-01-02', region:'서울', category:'전시'}; for (var k in o) e[k] = o[k]; return e; }
+  function hits(o){ var e = ev(o), h = A.alertTopicHay(e); return A.ALERT_TOPICS.filter(function(t){ return A.alertTopicHayMatch(h, t.id); }).map(function(t){ return t.id; }); }
+  var out = {
+    kpopIllu: hits({title:'K-일러스트레이션페어 서울 2027'}), kpopS: hits({title:'스트레이 키즈 월드투어 서울'}),
+    artMed: hits({title:'제42회 국제 의료기기 및 병원설비 전시회'}), artJogak: hits({title:'조각조각 가족이야기 엮기'}),
+    artBo: hits({title:'2026 생활문화전시회 조각보 展'}), artSculpt: hits({title:'야외조각전 《저 지평선을 어지럽혀라》'}),
+    classicGukak: hits({title:'국립국악관현악단, 신년 음악회', genre:'한국음악(국악)'}), classicSym: hits({title:'[서울시립교향악단] 2027 서울시향 신년 음악회'}),
+    kidsYooa: hits({title:'유아 첫 아시아 팬미팅: 서울', genre:'팬미팅'}), kidsChild: hits({title:'어린이 서커스 쇼 [양주]', genre:'서커스/마술'}),
+    tradDance: hits({title:'공생', genre:'무용(서양/한국무용)'}), tradGukak: hits({title:'토요명품', genre:'한국음악(국악)'})
+  };
+  function live(id){ return __DATA.events.filter(function(e){ return A.statusOf(e, A.TODAY).key !== 'ended' && A.alertTopicHayMatch(A.alertTopicHay(e), id); }).map(function(e){ return (e.title || '') + '|' + (e.genre || ''); }); }
+  out.live = {};
+  ['kpop','art','classic','kids','trad'].forEach(function(id){ out.live[id] = live(id); });
+  return JSON.stringify(out); })()
+"""))
+check("오탐 제거 kpop: '스트레이 키즈'만 매칭 — K-일러스트레이션페어는 kpop 아님",
+      "kpop" not in _r["kpopIllu"] and "kpop" in _r["kpopS"], _r["kpopIllu"])
+check("오탐 제거 art: 의료기기 전시회·조각보·조각조각 비매칭, 야외조각전은 매칭(제외어만 거름)",
+      "art" not in _r["artMed"] and "art" not in _r["artJogak"] and "art" not in _r["artBo"] and "art" in _r["artSculpt"],
+      (_r["artMed"], _r["artJogak"], _r["artBo"], _r["artSculpt"]))
+check("오탐 제거 classic: 국악관현악단은 비매칭(국악으로 분류), 교향악단은 클래식 매칭",
+      "classic" not in _r["classicGukak"] and "classic" in _r["classicSym"] and "trad" in _r["classicGukak"], (_r["classicGukak"], _r["classicSym"]))
+check("오탐 제거 kids: 가수 유아 팬미팅은 비매칭, 어린이 공연은 매칭",
+      "kids" not in _r["kidsYooa"] and "kids" in _r["kidsChild"], (_r["kidsYooa"], _r["kidsChild"]))
+check("오탐 제거 trad: 무용(서양/한국무용) 장르는 비매칭(한국무용 키워드 제거), 국악 공연은 매칭",
+      "trad" not in _r["tradDance"] and "trad" in _r["tradGukak"], (_r["tradDance"], _r["tradGukak"]))
+check("오탐 제거 실데이터: kpop 에 일러스트레이션 없음 · art 에 의료기기/조각보/조각조각 없음 · classic 에 국악관현악 없음 · kids 에 유아 팬미팅 없음 · trad 에 무용 장르 없음",
+      not any("일러스트레이션" in x for x in _r["live"]["kpop"])
+      and not any(any(w in x for w in ("의료기기", "조각보", "조각조각")) for x in _r["live"]["art"])
+      and not any("국악관현악" in x for x in _r["live"]["classic"])
+      and not any("유아 첫 아시아 팬미팅" in x for x in _r["live"]["kids"])
+      and not any("무용(서양/한국무용)" in x for x in _r["live"]["trad"]),
+      {k: len(v) for k, v in _r["live"].items()})
 
 # ================================================================== 결과
 fails = [c for c in checks if not c[1]]

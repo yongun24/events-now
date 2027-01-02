@@ -15,6 +15,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(BASE, "raw")
@@ -22,6 +23,15 @@ EVENTS = os.environ.get("EVENTS_JSON") or os.path.join(BASE, "docs", "events.jso
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 SEOUL_HOST = "https://culture.seoul.go.kr"
 KINTEX_HOST = "https://www.kintex.com"
+
+# 수집 창은 collect.py 와 같은 규칙: 실행일(KST) 오늘부터 90일 뒤까지 (collect.py 와 같은 KINTEX 목록 캐시를 재사용한다)
+_NOW_KST = datetime.now(timezone(timedelta(hours=9)))
+WINDOW_START = _NOW_KST.strftime("%Y-%m-%d")
+WINDOW_END = (_NOW_KST.date() + timedelta(days=90)).strftime("%Y-%m-%d")
+
+
+def kintex_list_cache_name(st):
+    return "kintex_list_%s_%s_%s.html" % (WINDOW_START.replace("-", ""), WINDOW_END.replace("-", ""), st)
 
 
 def norm_title(t):
@@ -42,10 +52,10 @@ def seoul_image(code):
 
 
 def fetch_kintex_list(st):
-    """KINTEX 공식 행사 목록(2027-01-01~2027-03-31)을 raw/에 캐시하며 읽는다."""
-    path = os.path.join(RAW, f"kintex_list_2027q1_{st}.html")
+    """KINTEX 공식 행사 목록(수집 창: 오늘~+90일)을 raw/에 캐시하며 읽는다."""
+    path = os.path.join(RAW, kintex_list_cache_name(st))
     if not (os.path.exists(path) and os.path.getsize(path) > 0):
-        q = urllib.parse.urlencode({"searchType": st, "searchStartDt": "2027-01-01", "searchEndDt": "2027-03-31"})
+        q = urllib.parse.urlencode({"searchType": st, "searchStartDt": WINDOW_START, "searchEndDt": WINDOW_END})
         req = urllib.request.Request(KINTEX_HOST + "/web/ko/event/list.do?" + q, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=20) as r:
             body = r.read()

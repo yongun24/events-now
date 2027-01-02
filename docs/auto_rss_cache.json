@@ -1529,7 +1529,7 @@
       "startDate": "2026-12-31",
       "endDate": "2027-01-03",
       "genre": "팝업스토어",
-      "address": "서울특별시 성동구 성수역 인근",
+      "address": "서울특별시 성동구 아차산로 116",
       "confidence": "high",
       "reason": "2026-12-31부터 2027-01-03까지 성수역 노바포탈에서 개최",
       "cast": "",
@@ -1538,10 +1538,10 @@
       "hours": "",
       "isFree": null,
       "status": "accepted",
-      "lat": 37.5665,
-      "lng": 126.978,
-      "geoAddress": "",
-      "geoSource": "지역중심(서울)"
+      "lat": 37.544027,
+      "lng": 127.056611,
+      "geoAddress": "서울특별시 성동구 아차산로 116",
+      "geoSource": "사전(노바포탈)"
     },
     "https://news.google.com/rss/articles/CBMic0FVX3lxTFB2T0U5ZEFLc1ptYjk1MlByUU1sNjhQQ0N2YVJnVDNKcDJUejRETUxTbXBEQV9mZ2FGWWw2bk0wcE8zd1cwb1BNcTk1YXVNWHVqMVpUak0zbkVFVWp5ZGNBbFdteFZUQ3ZBWjVrNkVDdEl4dk0": {
       "id": "rss-46ef042d4d",
@@ -2235,23 +2235,23 @@
       "title": "영화 정가네 무대인사",
       "category": "스타",
       "region": "부산",
-      "venue": "부산",
+      "venue": "롯데시네마 광복",
       "startDate": "2027-01-02",
       "endDate": "2027-01-17",
       "genre": "무대인사",
-      "address": "부산광역시 동구 초량3동 초량동 중앙대로214번길 1187-21",
+      "address": "부산광역시 중구 중앙대로 2",
       "confidence": "high",
       "reason": "영화 정가네 무대인사가 2027년 1월 2일부터 17일까지 개최 확정됨.",
       "cast": "류승룡, 박해준, 옹성우, 이상희",
-      "description": "영화 정가네의 주연 배우들과 김지현 감독이 개봉을 앞두고 부산, 대구, 서울 지역 극장을 방문하는 무대인사 일정을 발표했다. 1월 2일부터 17일까지 이어지는 이번 행사를 통해 관객들에게 감사 인사를 전하고 홍보 활동을 펼칠 예정이다.",
+      "description": "영화 정가네의 주연 배우들과 김지현 감독이 개봉을 앞두고 부산, 대구, 서울 지역 극장을 방문하는 무대인사 일정을 발표했다. 1월 2일부터 17일까지 이어지는 이번 행사를 통해 관객들에게 감사 인사를 전하고 홍보 활동을 펼칠 예정이다. 전체 일정 장소: 1월 2일 부산(롯데시네마 광복·CGV 서면·롯데시네마 부산본점·롯데시네마 동래·CGV 동래), 1월 3일 대구, 1월 13일~17일 서울 주요 극장.",
       "price": "",
       "hours": "",
       "isFree": null,
       "status": "accepted",
-      "lat": 35.115553,
-      "lng": 129.042587,
-      "geoAddress": "부산광역시 동구 초량3동 초량동 중앙대로214번길 1187-21",
-      "geoSource": "Nominatim"
+      "lat": 35.0973,
+      "lng": 129.03637,
+      "geoAddress": "부산광역시 중구 중앙대로 2",
+      "geoSource": "사전(롯데시네마 광복)"
     },
     "https://news.google.com/rss/articles/CBMickFVX3lxTE9Gb252WXVocGxTTndtUXF3ZFBxZ2R1NnhVbmZFY3pPSEc2VV8zRVlBMDYzSWhlUjl1QWhPVkd6b0ZBeHFzaVRORU1RdjBEbkItR0VrVU45dHd1Y2dhQ1M4MDR3TG1keDlSQnh6WW1xQ0Z1UQ": {
       "id": "rss-050bc41812",
@@ -2288,7 +2288,7 @@
       "startDate": "2027-01-17",
       "endDate": "2027-01-17",
       "genre": "팬미팅",
-      "address": "",
+      "address": "서울특별시 강남구 선릉로111길 6 (성암아트센터 3층)",
       "confidence": "high",
       "reason": "2027년 1월 17일 성암아트홀에서 열리는 유아 팬미팅 정보 확인",
       "cast": "유아",
@@ -2297,10 +2297,10 @@
       "hours": "",
       "isFree": null,
       "status": "accepted",
-      "lat": 37.5665,
-      "lng": 126.978,
-      "geoAddress": "",
-      "geoSource": "지역중심(서울)"
+      "lat": 37.511053,
+      "lng": 127.043021,
+      "geoAddress": "서울특별시 강남구 선릉로111길 6 (성암아트센터 3층)",
+      "geoSource": "사전(성암아트홀)"
     },
     "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBObnBZUFVXc3VMcy1PVGNtX1hjWGNLNWZ4MG1uMGNyV2dfcm0yMklwblBnNEdFRjdjQ2ppUmRiZWcydVEzSUMteTdGRkhIWThsYkFOUFdwM2s3b0taYzZRNnpoY212dG9h": {
       "id": "rss-a6a7d522ff",
@@ -2417,7 +2417,7 @@
       "startDate": "2026-12-26",
       "endDate": "2027-01-03",
       "genre": "GV",
-      "address": "",
+      "address": "서울특별시 서대문구 이화여대길 52 (이화캠퍼스복합단지 ECC 지하)",
       "confidence": "high",
       "reason": "영화 '그래도, 사랑해.' GV 일정이 확정되어 날짜와 대표 장소가 명시됨",
       "cast": "김준석, 손소라, 김하람",
@@ -2426,10 +2426,10 @@
       "hours": "",
       "isFree": null,
       "status": "accepted",
-      "lat": 37.5665,
-      "lng": 126.978,
-      "geoAddress": "",
-      "geoSource": "지역중심(서울)"
+      "lat": 37.56121,
+      "lng": 126.946586,
+      "geoAddress": "서울특별시 서대문구 이화여대길 52 (이화캠퍼스복합단지 ECC 지하)",
+      "geoSource": "사전(아트하우스 모모)"
     },
     "https://news.google.com/rss/articles/CBMickFVX3lxTE1Md1AtUFRqYVkxUHRUbzhHMzJwbTNJQ2tOczhBWlo1eGZIZ1Yxc2RueGp5bW1BRWN4Zi1ZMUotcU1veWx3ME5jNHpNTjRBMHVQZ2FMZWJvZjY2Wk82YV9ReEhzRjVmeF9CQzh4VkJKQmVNZw": {
       "id": "rss-9f11e94a0d",
@@ -2561,30 +2561,27 @@
       "t": 1798848257
     },
     "노바포탈 서울": {
-      "lat": null,
-      "lng": null,
-      "missAt": 1798848451.91305
+      "lat": 37.544027,
+      "lng": 127.056611,
+      "missAt": 1798848451.91305,
+      "address": "서울특별시 성동구 아차산로 116"
     },
     "메가박스 고양스타필드 경기": {
       "lat": null,
       "lng": null,
       "missAt": 1798851356.9155066
     },
-    "부산 부산": {
-      "lat": 35.115553,
-      "lng": 129.042587,
-      "address": "부산광역시 동구 초량3동 초량동 중앙대로214번길 1187-21",
-      "t": 1798851463
-    },
     "성암아트홀 서울": {
-      "lat": null,
-      "lng": null,
-      "missAt": 1798851467.7206979
+      "lat": 37.511053,
+      "lng": 127.043021,
+      "missAt": 1798851467.7206979,
+      "address": "서울특별시 강남구 선릉로111길 6 (성암아트센터 3층)"
     },
     "아트하우스 모모 서울": {
-      "lat": null,
-      "lng": null,
-      "missAt": 1798851514.7768302
+      "lat": 37.56121,
+      "lng": 126.946586,
+      "missAt": 1798851514.7768302,
+      "address": "서울특별시 서대문구 이화여대길 52 (이화캠퍼스복합단지 ECC 지하)"
     },
     "세종대학교 대양홀 서울": {
       "lat": null,

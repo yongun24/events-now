@@ -176,6 +176,13 @@ VENUE_DICT = [
      "서울특별시 광진구 능동로 209"),
     (("건대입구", "커먼그라운드", "건대"), "건대입구", 37.5404, 127.0694, "서울특별시 광진구 아차산로 243"),
     (("강남역", "강남"), "강남역", 37.4979, 127.0276, "서울특별시 강남구 강남대로 396"),
+    # 2027-01-02 보완 — 서울시청 기본 좌표로 떨어지던 장소 3곳 (좌표·주소 확인: Nominatim·OSM·TourAPI)
+    (("아트하우스 모모", "아트하우스모모"), "아트하우스 모모", 37.561210, 126.946586,
+     "서울특별시 서대문구 이화여대길 52 (이화캠퍼스복합단지 ECC 지하)"),
+    (("성암아트홀", "성암아트센터", "gb성암아트홀"), "성암아트홀", 37.511053, 127.043021,
+     "서울특별시 강남구 선릉로111길 6 (성암아트센터 3층)"),
+    (("노바포탈", "노바 포탈", "nova portal"), "노바포탈", 37.544027, 127.056611,
+     "서울특별시 성동구 아차산로 116"),
 ]
 
 # venue 가 이 값뿐이면 '구체적 장소'가 아니다 (지어내기 방지 게이트)
@@ -998,6 +1005,14 @@ def geocode(venue, region, cache, state):
     hit = match_venue_dict(venue, region)
     if hit:
         return hit
+    # 장소가 도시·지역 이름뿐이면(스타 다지역 일정의 대표 도시 등) Nominatim 검색이 엉뚱한 주소를 돌려준다
+    # (예: '부산 부산' → '부산광역시 동구 초량3동 초량동 중앙대로214번길 1187-21'). 검색하지 않고 지역 중심으로.
+    vn = norm_key(venue)
+    if not vn or vn == norm_key(region) or vn in {norm_key(w) for w in VAGUE_VENUE_WORDS}:
+        center = REGION_CENTER.get(region)
+        if center:
+            return {"lat": center[0], "lng": center[1], "address": "", "geoSource": "지역중심(%s)" % region}
+        return {"lat": None, "lng": None, "address": "", "geoSource": "없음"}
     geo = cache.setdefault("geo", {})
     q = clean_ws("%s %s" % (venue, region if region in REGIONS else ""))
     now_ts = time.time()
